@@ -1,0 +1,24 @@
+{
+  "name": "@tadpole/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env --watch src/index.ts",
+    "start": "node src/index.ts",
+    "migrate": "node --env-file-if-exists=../../.env src/migrate.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tadpole/db": "workspace:*",
+    "@tadpole/schema": "workspace:*",
+    "graphile-worker": "0.18.0",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@tadpole/tsconfig": "workspace:*",
+    "@types/pg": "8.23.1",
+    "vitest": "5.1.1"
+  }
+}

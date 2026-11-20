@@ -1,0 +1,4 @@
+{
+  "extends": "@tadpole/tsconfig/base.json",
+  "include": ["src", "test"]
+}
