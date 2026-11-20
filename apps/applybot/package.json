@@ -1,0 +1,22 @@
+{
+  "name": "@tadpole/applybot",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env --watch src/server.ts",
+    "start": "node src/server.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.9",
+    "@tadpole/schema": "workspace:*",
+    "hono": "4.13.19",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tadpole/tsconfig": "workspace:*",
+    "vitest": "5.1.1"
+  }
+}
