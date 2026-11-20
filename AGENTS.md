@@ -15,7 +15,11 @@ Don't add unnecessary comments. Code should explain itself through names and str
 ## Commits
 
 - Make small, incremental commits, each leaving the repo building and its tests passing.
-- One logical change per commit. Commit message: short imperative subject, body only when the why isn't obvious.
+- One logical change per commit.
+- Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`, lowercase imperative subject, no trailing period. Add a body only when the why isn't obvious.
+  - Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`.
+  - Scopes: `web`, `worker`, `applybot`, `crawler`, `db`, `schema`, `matching`, `llm`, `storage`, `infra`. Omit the scope for changes across several.
+  - Breaking changes: `feat(db)!: ...` plus a `BREAKING CHANGE:` footer.
 - Run `pnpm lint && pnpm typecheck && pnpm test` before committing. Run `pnpm codegen:check` if you touched the schema.
 
 ## Secrets
