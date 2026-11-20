@@ -1,0 +1,82 @@
+// Command crawler is the tadpole ingestion daemon.
+package main
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/wendoj/tadpole/services/crawler/internal/config"
+	"github.com/wendoj/tadpole/services/crawler/internal/crawl"
+	"github.com/wendoj/tadpole/services/crawler/internal/ratelimit"
+	"github.com/wendoj/tadpole/services/crawler/internal/server"
+	"github.com/wendoj/tadpole/services/crawler/internal/source"
+	"github.com/wendoj/tadpole/services/crawler/internal/store"
+)
+
+var version = "dev"
+
+func main() {
+	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	if err := run(log); err != nil {
+		log.Error("crawler stopped", "err", err)
+		os.Exit(1)
+	}
+}
+
+func run(log *slog.Logger) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	st, err := store.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer st.Close()
+
+	c := &crawl.Crawler{
+		Store:       st,
+		Sources:     source.Registry{"greenhouse": source.Greenhouse{}, "lever": source.Lever{}},
+		Limiter:     ratelimit.New(cfg.HostRPS, 4),
+		Concurrency: cfg.Concurrency,
+		Interval:    cfg.Interval,
+		Log:         log,
+	}
+
+	srv := &http.Server{
+		Addr:              cfg.Addr,
+		Handler:           (&server.Server{DB: st, Crawler: c, AdminToken: cfg.AdminToken, Version: version, Log: log, BaseCtx: ctx}).Handler(),
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+	go func() {
+		log.Info("listening", "addr", cfg.Addr, "version", version)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Error("http server", "err", err)
+			stop()
+		}
+	}()
+
+	if cfg.Enabled {
+		if err := st.WaitForGraphile(ctx, 2*time.Second); err != nil {
+			return err
+		}
+		go c.Loop(ctx)
+	} else {
+		log.Info("scheduled crawling disabled (CRAWL_ENABLED=false); admin crawls still work")
+	}
+
+	<-ctx.Done()
+	log.Info("shutting down")
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	return srv.Shutdown(shutdownCtx)
+}
