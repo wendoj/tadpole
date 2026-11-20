@@ -9,7 +9,7 @@ Don't add unnecessary comments. Code should explain itself through names and str
 - Don't restate what the code does (`// increment counter`, `// return the result`).
 - Don't narrate changes (`// added for X`, `// new`, `// fixed bug`). That belongs in the commit message.
 - Don't leave commented-out code.
-- Do comment *why* when the reason isn't visible in the code: a constraint, a workaround, a non-obvious invariant, or a pointer to a spec section (`spec §3.3`).
+- Do comment _why_ when the reason isn't visible in the code: a constraint, a workaround, a non-obvious invariant, or a pointer to a spec section (`spec §3.3`).
 - Keep `TODO(Mn)` markers only for work scheduled in a named milestone.
 
 ## Commits
