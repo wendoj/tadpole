@@ -1,0 +1,113 @@
+{
+  "atsTypes": [
+    "greenhouse",
+    "lever",
+    "ashby",
+    "smartrecruiters",
+    "workable",
+    "workday",
+    "custom"
+  ],
+  "crawlStatuses": [
+    "ok",
+    "not_modified",
+    "not_found",
+    "error"
+  ],
+  "crawlTriggers": [
+    "schedule",
+    "admin",
+    "retry"
+  ],
+  "workModes": [
+    "onsite",
+    "hybrid",
+    "remote",
+    "unknown"
+  ],
+  "opportunityTypes": [
+    "summer_internship",
+    "placement",
+    "spring_week",
+    "off_cycle_internship",
+    "coop",
+    "graduate_scheme",
+    "apprenticeship",
+    "other_early_careers",
+    "not_early_careers"
+  ],
+  "currencies": [
+    "GBP",
+    "USD",
+    "CAD"
+  ],
+  "salaryPeriods": [
+    "year",
+    "month",
+    "week",
+    "day",
+    "hour"
+  ],
+  "eligibleYears": [
+    "first",
+    "penultimate",
+    "final",
+    "graduate",
+    "placement_year"
+  ],
+  "yearsOfStudy": [
+    "first",
+    "penultimate",
+    "final",
+    "graduate"
+  ],
+  "rightToWork": [
+    "required",
+    "sponsorship_available",
+    "student_visa_ok",
+    "unknown"
+  ],
+  "jobStatuses": [
+    "open",
+    "closed"
+  ],
+  "countries": [
+    "GB",
+    "US",
+    "CA"
+  ],
+  "cvStatuses": [
+    "uploaded",
+    "parsed",
+    "needs_ocr",
+    "failed"
+  ],
+  "modes": [
+    "scan",
+    "assist",
+    "auto"
+  ],
+  "applicationModes": [
+    "manual",
+    "assist",
+    "auto"
+  ],
+  "applicationStatuses": [
+    "draft",
+    "verifying",
+    "generating",
+    "awaiting_approval",
+    "submitting",
+    "submitted",
+    "needs_human",
+    "failed",
+    "job_closed",
+    "expired"
+  ],
+  "notificationKinds": [
+    "digest",
+    "deadline_7d",
+    "deadline_1d",
+    "application_update"
+  ]
+}
