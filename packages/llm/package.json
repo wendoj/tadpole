@@ -1,0 +1,21 @@
+{
+  "name": "@tadpole/llm",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "prompts"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@tadpole/tsconfig": "workspace:*",
+    "vitest": "5.1.1"
+  }
+}
