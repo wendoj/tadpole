@@ -1,4 +1,4 @@
-# tadpole.careers: scaffold spec
+# tadpole.work: scaffold spec
 
 Status: draft v0.2 (replaces the Cloudflare Workers design in v0.1)
 Scope: monorepo layout, tooling, data model, service contracts, deployment and acceptance criteria for the scaffold (M0), with enough detail on later milestones that M0 leaves the right seams.
@@ -689,7 +689,7 @@ Anything under 0.8 is decided by the LLM in `job_enrich`. Ordering matters: "Sum
 
 ### 5.4 Politeness
 
-- `User-Agent: tadpole-bot/0.1 (+https://tadpole.careers/bot)`; the `/bot` page explains what is crawled and gives a contact address.
+- `User-Agent: tadpole-bot/0.1 (+https://tadpole.work/bot)`; the `/bot` page explains what is crawled and gives a contact address.
 - Public ATS JSON APIs only. robots.txt is checked for any HTML fetch (custom career pages, M7).
 - No LinkedIn, Indeed, Bright Network, RateMyPlacement, Gradcracker or other aggregators.
 
@@ -894,21 +894,21 @@ Required before any real user signs up (M2):
 
 ### 11.1 Services
 
-| Service    | Source                                            | Exposed                       | Notes                                                                                    |
-| ---------- | ------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------- |
-| `postgres` | Dokploy database, `pgvector/pgvector:pg17` image  | No                            | Daily backups to R2 `backups/postgres/`, 14-day retention. Test a restore before launch. |
-| `web`      | `apps/web/Dockerfile` (Next.js standalone output) | `tadpole.careers` via Traefik | Runs `drizzle-kit migrate` as a pre-start step; the only service that migrates.          |
-| `worker`   | `apps/worker/Dockerfile`                          | No                            | Starts after `web` migrations.                                                           |
-| `crawler`  | `services/crawler/Dockerfile`                     | No                            |                                                                                          |
-| `applybot` | `apps/applybot/Dockerfile`                        | No                            | Memory limit 2 GB, restart on failure.                                                   |
+| Service    | Source                                            | Exposed                    | Notes                                                                                    |
+| ---------- | ------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------- |
+| `postgres` | Dokploy database, `pgvector/pgvector:pg17` image  | No                         | Daily backups to R2 `backups/postgres/`, 14-day retention. Test a restore before launch. |
+| `web`      | `apps/web/Dockerfile` (Next.js standalone output) | `tadpole.work` via Traefik | Runs `drizzle-kit migrate` as a pre-start step; the only service that migrates.          |
+| `worker`   | `apps/worker/Dockerfile`                          | No                         | Starts after `web` migrations.                                                           |
+| `crawler`  | `services/crawler/Dockerfile`                     | No                         |                                                                                          |
+| `applybot` | `apps/applybot/Dockerfile`                        | No                         | Memory limit 2 GB, restart on failure.                                                   |
 
 Builds use Turborepo `prune --docker` so each TS image only contains its own dependencies.
 
-Deploys: Dokploy auto-deploy from `main` on GitHub. A `staging` branch deploys to `staging.tadpole.careers` with its own database and bucket prefix once there are real users (M3).
+Deploys: Dokploy auto-deploy from `main` on GitHub. A `staging` branch deploys to `staging.tadpole.work` with its own database and bucket prefix once there are real users (M3).
 
 ### 11.2 Edge and box
 
-- Cloudflare proxies `tadpole.careers` (orange cloud, Full (strict) TLS). The VPS firewall allows 80/443 only from Cloudflare IP ranges, plus SSH from your IP.
+- Cloudflare proxies `tadpole.work` (orange cloud, Full (strict) TLS). The VPS firewall allows 80/443 only from Cloudflare IP ranges, plus SSH from your IP.
 - Turnstile on signup and CV upload.
 - Uptime check on `/api/health` and crawler `/healthz` (through an internal health aggregator route in web).
 - Unattended security upgrades on the host.
