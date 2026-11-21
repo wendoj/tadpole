@@ -6,12 +6,12 @@ import (
 )
 
 func TestDedupKeyIgnoresCaseAndPunctuation(t *testing.T) {
-	a := DedupKey("c1", "Software Engineer - Intern", []string{"gb:london"})
-	b := DedupKey("c1", "software engineer intern", []string{"gb:london"})
+	a := DedupKey("c1", "Software Engineer - Intern", []string{"London"})
+	b := DedupKey("c1", "software engineer intern", []string{"london "})
 	if a != b {
 		t.Fatal("expected equal keys")
 	}
-	if a == DedupKey("c1", "software engineer intern", []string{"gb:manchester"}) {
+	if a == DedupKey("c1", "software engineer intern", []string{"Manchester"}) {
 		t.Fatal("different place must give a different key")
 	}
 	if len(a) != 64 {

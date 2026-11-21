@@ -108,8 +108,7 @@ func ingest(ctx context.Context, q *db.Queries, o CrawlOutcome, policy EnrichPol
 		}
 
 		canonical, err := q.FindCanonical(ctx, db.FindCanonicalParams{
-			CompanyID: o.CompanyID, ID: row.ID, FirstSeenAt: row.FirstSeenAt, DedupKey: j.DedupKey,
-			Title: j.Title, PlaceIds: j.PlaceIDs, Simhash: j.SimHash,
+			CompanyID: o.CompanyID, ID: row.ID, FirstSeenAt: row.FirstSeenAt, DedupKey: j.DedupKey, Simhash: j.SimHash,
 		})
 		if err != nil {
 			return stats, err

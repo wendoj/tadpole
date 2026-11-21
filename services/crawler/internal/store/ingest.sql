@@ -54,9 +54,8 @@ RETURNING id, first_seen_at;
 SELECT id FROM jobs
 WHERE company_id = @company_id AND id <> @id AND status = 'open' AND duplicate_of IS NULL
   AND first_seen_at <= @first_seen_at
-  AND (dedup_key = @dedup_key
-       OR (lower(title) = lower(@title) AND place_ids && @place_ids::text[]
-           AND bit_count((simhash # @simhash::bigint)::bit(64)) <= 3))
+  AND dedup_key = @dedup_key
+  AND bit_count((simhash # @simhash::bigint)::bit(64)) <= 3
 ORDER BY first_seen_at, id
 LIMIT 1;
 

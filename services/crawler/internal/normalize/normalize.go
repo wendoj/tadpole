@@ -73,7 +73,7 @@ func Normalize(companyID string, raw source.RawJob, now time.Time) (Job, error) 
 		PostedAt:           raw.PostedAt,
 		ClosesAt:           closes,
 		Rolling:            rolling,
-		DedupKey:           DedupKey(companyID, title, loc.PlaceIDs),
+		DedupKey:           DedupKey(companyID, title, locsRaw),
 		ContentHash:        ContentHash(title + "\n" + md),
 		SimHash:            SimHash(md),
 	}, nil

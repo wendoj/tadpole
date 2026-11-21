@@ -72,9 +72,8 @@ const findCanonical = `-- name: FindCanonical :many
 SELECT id FROM jobs
 WHERE company_id = $1 AND id <> $2 AND status = 'open' AND duplicate_of IS NULL
   AND first_seen_at <= $3
-  AND (dedup_key = $4
-       OR (lower(title) = lower($5) AND place_ids && $6::text[]
-           AND bit_count((simhash # $7::bigint)::bit(64)) <= 3))
+  AND dedup_key = $4
+  AND bit_count((simhash # $5::bigint)::bit(64)) <= 3
 ORDER BY first_seen_at, id
 LIMIT 1
 `
@@ -84,8 +83,6 @@ type FindCanonicalParams struct {
 	ID          string
 	FirstSeenAt time.Time
 	DedupKey    string
-	Title       string
-	PlaceIds    []string
 	Simhash     int64
 }
 
@@ -96,8 +93,6 @@ func (q *Queries) FindCanonical(ctx context.Context, arg FindCanonicalParams) ([
 		arg.ID,
 		arg.FirstSeenAt,
 		arg.DedupKey,
-		arg.Title,
-		arg.PlaceIds,
 		arg.Simhash,
 	)
 	if err != nil {

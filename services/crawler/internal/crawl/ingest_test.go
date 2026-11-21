@@ -33,6 +33,7 @@ var (
 	ukSenior = posting("B", "Senior Backend Engineer", "London", "<p>Lead our payments platform.</p>")
 	usIntern = posting("C", "Software Engineering Intern", "New York, NY", "<p>Join our New York team.</p>")
 	ukRepost = posting("D", "Software Engineering Intern", "London", "<p>Join our London team for 10 weeks.</p>")
+	sfIntern = posting("E", "Software Engineering Intern", "San Francisco, CA", "<p>Join our New York team.</p>")
 	usEdited = posting("C", "Software Engineering Intern", "New York, NY", "<p>Join our New York team. Updated.</p>")
 	okResult = func(jobs ...source.RawJob) source.Result {
 		return source.Result{Status: source.StatusOK, HTTPStatus: 200, ETag: `"v"`, Raw: []byte(`{}`), Jobs: jobs}
@@ -91,12 +92,15 @@ func TestIngestLifecycle(t *testing.T) {
 		return out
 	}
 
-	sum := run(okResult(ukIntern, ukSenior, usIntern, ukRepost))
-	if sum.JobsNew != 4 || sum.Enqueued != 1 {
+	sum := run(okResult(ukIntern, ukSenior, usIntern, ukRepost, sfIntern))
+	if sum.JobsNew != 5 || sum.Enqueued != 1 {
 		t.Fatalf("run 1: %+v", sum)
 	}
 	if !state("D").duplicate || state("A").duplicate {
 		t.Fatal("run 1: the repost D should be a duplicate of A")
+	}
+	if state("E").duplicate {
+		t.Fatal("run 1: the same role in another city is not a duplicate")
 	}
 	if got := pendingEnrich(); len(got) != 1 || !got["A"] {
 		t.Fatalf("run 1: only the UK early-careers original should be enriched, got %v", got)
@@ -116,7 +120,7 @@ func TestIngestLifecycle(t *testing.T) {
 	}
 	run(okResult(usEdited, ukRepost))
 	sum = run(okResult(usEdited, ukRepost))
-	if sum.JobsClosed != 2 || state("A").status != "closed" || state("B").status != "closed" {
+	if sum.JobsClosed != 3 || state("A").status != "closed" || state("B").status != "closed" {
 		t.Fatalf("run 4: %+v", sum)
 	}
 	if state("D").duplicate {

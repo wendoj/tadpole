@@ -6,6 +6,7 @@ import (
 	"hash/fnv"
 	"math/bits"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -20,9 +21,17 @@ func sha(s string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// DedupKey identifies the same role at the same company and place.
-func DedupKey(companyID, title string, placeIDs []string) string {
-	return sha(companyID + "|" + normText(title) + "|" + strings.Join(placeIDs, ","))
+// DedupKey identifies the same role at the same company and posted location. It uses the
+// location text rather than place ids, which are only country-level outside the UK.
+func DedupKey(companyID, title string, locationsRaw []string) string {
+	locs := make([]string, 0, len(locationsRaw))
+	for _, l := range locationsRaw {
+		if n := normText(l); n != "" && !slices.Contains(locs, n) {
+			locs = append(locs, n)
+		}
+	}
+	slices.Sort(locs)
+	return sha(companyID + "|" + normText(title) + "|" + strings.Join(locs, ";"))
 }
 
 // ContentHash keys the enrichment cache and detects edits.
