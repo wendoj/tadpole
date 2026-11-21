@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MatchFilters, ModeSwitch } from "@/components/marketing/controls";
 import {
   Button,
   buttonClasses,
@@ -16,7 +17,6 @@ import {
   TypeChip,
   TypeSwatch,
 } from "@/components/ui";
-import { MatchFilters, ModeSwitch } from "../controls";
 
 const kinds: OpportunityKind[] = ["internship", "placement", "spring-week", "graduate", "other"];
 const statuses: StatusKind[] = ["opened", "closes-soon", "waiting", "draft-ready", "applied", "done"];

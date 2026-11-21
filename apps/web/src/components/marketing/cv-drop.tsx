@@ -3,11 +3,7 @@
 import { useId, useState } from "react";
 import { Button, buttonClasses, cx, Heading, Icon, InlineAlert, Meta, Text } from "@/components/ui";
 
-type State =
-  | { kind: "idle" }
-  | { kind: "dragging" }
-  | { kind: "reading"; name: string }
-  | { kind: "rejected" };
+type State = { kind: "idle" } | { kind: "dragging" } | { kind: "held"; name: string } | { kind: "rejected" };
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -16,31 +12,30 @@ export function CvDrop() {
   const errorId = useId();
   const [state, setState] = useState<State>({ kind: "idle" });
 
-  // Preview only: the file never leaves the browser (spec §10 applies once uploads are real).
+  // The file never leaves the browser yet. TODO(M2): post it to /api/cv and start profile_build (spec §7.1).
   function accept(file: File | undefined) {
     if (!file) return;
     if (file.type !== "application/pdf" || file.size > MAX_BYTES) {
       setState({ kind: "rejected" });
       return;
     }
-    setState({ kind: "reading", name: file.name });
+    setState({ kind: "held", name: file.name });
   }
 
-  if (state.kind === "reading") {
+  if (state.kind === "held") {
     return (
       <div className="flex min-h-70 flex-col justify-between rounded-card bg-surface-page p-6 text-fg">
         <div>
-          <Meta>Reading your CV</Meta>
+          <Meta>Your CV looks right</Meta>
           <Heading as="p" size="card-title" className="mt-2 break-all">
             {state.name}
           </Heading>
-          <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
-            <div className="h-full w-1/3 animate-loader rounded-full bg-surface-brand motion-reduce:animate-none" />
-          </div>
+          <Text tone="subtle" className="mt-3">
+            Matching opens soon. We haven't sent your file anywhere, so drop it here again when we launch.
+          </Text>
         </div>
-        <div className="flex items-end justify-between gap-4">
-          <Meta weight="regular">Preview only. Nothing was uploaded.</Meta>
-          <Button onClick={() => setState({ kind: "idle" })}>Start again</Button>
+        <div className="flex justify-end">
+          <Button onClick={() => setState({ kind: "idle" })}>Choose another file</Button>
         </div>
       </div>
     );

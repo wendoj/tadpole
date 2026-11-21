@@ -176,7 +176,7 @@ components:
 
 # Design System: tadpole
 
-Status: direction stage. This file was written from the chosen direction before the first real build, so the brand and logo work have something to build on. After the landing page ships, run `/impeccable document` to replace these values with what the build uses. The landing page's direction contract is in `apps/web/.impeccable/surfaces/src-app-page-tsx.md`, and `/preview` in `apps/web` shows the system.
+Status: direction stage. This file was written from the chosen direction before the first real build, so the brand and logo work have something to build on. After the landing page ships, run `/impeccable document` to replace these values with what the build uses. The landing page (`/`, `apps/web/src/app/(marketing)/page.tsx`) is the first real build. Its direction contract is in `apps/web/.impeccable/surfaces/src-app-page-tsx.md`.
 
 Product truth, including the voice, the mascot's placement and the no-invention rule, lives in `PRODUCT.md`. This file covers how things look.
 
@@ -283,7 +283,16 @@ Nothing has a shadow and nothing has a gradient. Depth comes from overlap, from 
 
 - There are no photos. Imagery is the product itself, plus the mascot.
 - On loud surfaces and in empty states, the mascot appears as simple ink line drawings with at most one family colour as a fill.
-- The mascot's placement rules are in `PRODUCT.md` under Brand Commitments. The drawing style is set in the logo round.
+- The mascot's placement rules are in `PRODUCT.md` under Brand Commitments.
+
+## Logo
+
+- **Mark:** "Big eye". A round body, a swept tail and a forward-looking eye with a pupil. The white of the eye is a hole, so the ground shows through it.
+- **Wordmark:** lowercase "tadpole", set in Gabarito 800 at -30 tracking and outlined. ".work" stays in the domain, not the mark.
+- **Colours:** ultramarine on paper, or paper on ultramarine. Ink is used only where colour can't print.
+- **App icon, favicon and avatar:** the mark in paper on an ultramarine tile with 13/48 corners (`apps/web/src/app/icon.svg`, `apple-icon.png`, `favicon.ico`).
+- **Source files:** `docs/brand/` holds the SVGs, a 1024 px PNG, the font licence and the trademark search sheet. In code, use `Mark`, `Wordmark` and `Lockup` from `@/components/brand/mark`.
+- **Mascot use:** the pupil can move to show where tadpole is looking. Keep the body, the tail and the eye's size fixed.
 
 ## Components
 

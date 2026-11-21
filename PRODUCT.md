@@ -73,8 +73,8 @@ Jobs come only from employers' own job boards, never from LinkedIn, Indeed or ot
 ## Brand Commitments
 
 - The name is always lowercase, **tadpole**, including at the start of a sentence.
-- Domain: tadpole.work. Open: whether ".work" appears in the brand mark or only in the domain.
-- **Mascot:** a simple tadpole that is also the logo mark. It appears in empty states, emails, the 404 page, onboarding and loading screens. It never appears on CV upload, the profile, applications or anything else to do with personal data. `DESIGN.md` covers how it is drawn.
+- Domain: tadpole.work. ".work" appears only in the domain, not in the mark.
+- **Mascot:** the "Big eye" tadpole, which is also the logo mark. It appears in empty states, emails, the 404 page, onboarding and loading screens. It never appears on CV upload, the profile, applications or anything else to do with personal data. `DESIGN.md` covers how it is drawn.
 - **Voice:** friendly and confident, like a helpful older sibling who has been through application season. Plain words. It says what happened and when, and it never hypes. It is never childish and never corporate.
 
 ## Evidence on Hand

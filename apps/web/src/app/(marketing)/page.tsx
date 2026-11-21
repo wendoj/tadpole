@@ -1,4 +1,6 @@
-import { Mark } from "@/components/brand/mark";
+import { Lockup } from "@/components/brand/mark";
+import { MatchFilters, ModeSwitch } from "@/components/marketing/controls";
+import { CvDrop } from "@/components/marketing/cv-drop";
 import {
   Button,
   buttonClasses,
@@ -17,8 +19,6 @@ import {
   TypeChip,
   TypeSwatch,
 } from "@/components/ui";
-import { MatchFilters, ModeSwitch } from "./controls";
-import { CvDrop } from "./cv-drop";
 
 // Example data only (PRODUCT.md, Evidence on Hand): fictional employers, synthetic dates.
 const RANGE = { startDay: 1, days: 44 };
@@ -205,22 +205,21 @@ function Hero() {
             className="flex items-center gap-2 text-fg-on-brand no-underline"
             aria-label="tadpole home"
           >
-            <Mark className="size-8" />
-            {/* Wordmark art, not a type role: replaced by the logo round. */}
-            <span className="font-display text-[26px] font-extrabold tracking-[-0.03em]">tadpole</span>
+            <Lockup className="text-heading" />
           </a>
           <div className="flex items-center gap-1 sm:gap-2">
             <NavLink href="#how" className="hidden sm:inline-flex">
               How it works
             </NavLink>
-            <NavLink href="#app" className="hidden sm:inline-flex">
-              The app
+            <NavLink href="#coverage" className="hidden sm:inline-flex">
+              Where we look
             </NavLink>
+            {/* TODO(M2): Sign in, once Better Auth ships. */}
             <a
               href="#start"
               className={buttonClasses({ variant: "secondary-on-brand", className: "text-body-sm" })}
             >
-              Sign in
+              Drop your CV
             </a>
           </div>
         </nav>
@@ -461,10 +460,7 @@ function AppPreview() {
 
         <Panel className="mt-14">
           <div className="flex h-12 items-center gap-6 border-b border-line px-5 text-label font-medium">
-            <span className="flex items-center gap-1.5 font-display text-[17px] font-extrabold tracking-[-0.02em]">
-              <Mark className="size-5 text-fg" eyeClassName="fill-surface-raised" />
-              tadpole
-            </span>
+            <Lockup className="text-body text-fg" />
             <span className="text-fg-link">Matches</span>
             <span className="text-fg-subtle">Applications</span>
             <span className="hidden text-fg-subtle sm:inline">Settings</span>
@@ -576,60 +572,81 @@ function AppPreview() {
   );
 }
 
-const swatches = [
-  { name: "Ultramarine", hex: "#2B3BFF", cls: "bg-surface-brand" },
-  { name: "Lime", hex: "#D4F24A", cls: "bg-action-go" },
-  { name: "Ink", hex: "#0E1030", cls: "bg-surface-inverse" },
-  { name: "Paper", hex: "#FAFAF7", cls: "bg-surface-page border border-line" },
-  { name: "Coral", hex: "#FF6B4A", cls: "bg-type-internship" },
-  { name: "Sky", hex: "#7CC4FF", cls: "bg-type-placement" },
-  { name: "Lilac", hex: "#B9A6FF", cls: "bg-type-spring-week" },
-  { name: "Mint", hex: "#7BE0B0", cls: "bg-type-graduate" },
+// Honest coverage (PRODUCT.md, "Who launch actually serves"): name the systems we read, never employers as partners.
+function Coverage() {
+  return (
+    <section id="coverage" className="bg-surface-page py-24 md:py-32">
+      <div className="mx-auto grid max-w-page gap-12 px-6 md:px-10 lg:grid-cols-2">
+        <div>
+          <Heading size="headline" className="max-w-[16ch]">
+            Straight from the employer, several times a day.
+          </Heading>
+          <Text size="lead" tone="subtle" measure className="mt-5">
+            tadpole reads employers' own careers sites, the place a role appears first. It never copies
+            listings from LinkedIn, Indeed or other job boards, so there are no stale reposts and no
+            duplicates.
+          </Text>
+        </div>
+        <div className="flex flex-col gap-4">
+          <StatementCard as="div" tone={{ tint: "internship" }}>
+            <Heading as="h3" size="card-title">
+              Ready at launch
+            </Heading>
+            <Text className="mt-2">
+              Tech and quant firms that hire through Greenhouse, Lever and Ashby. That covers summer
+              internships, placements and graduate schemes in software and trading, and spring weeks at quant
+              firms.
+            </Text>
+          </StatementCard>
+          <StatementCard as="div" tone={{ tint: "spring-week" }}>
+            <Heading as="h3" size="card-title">
+              Coming next
+            </Heading>
+            <Text className="mt-2">
+              Banks, the Big 4 and asset managers, where most first-year spring weeks are. Many of them use
+              Workday, which we're adding next.
+            </Text>
+          </StatementCard>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const promises = [
+  {
+    title: "Nothing is sent without you",
+    body: "tadpole drafts your cover letter, tailored CV and answers. You read them and you send them.",
+  },
+  {
+    title: "Your CV stays yours",
+    body: "Download everything we hold about you, or delete your account and every file, from settings.",
+  },
+  {
+    title: "Fewer, better, earlier",
+    body: "We show you the roles you're likely to get while they're still open, not a hundred you'll never hear back from.",
+  },
 ];
 
-function System() {
+function Promises() {
   return (
-    <section className="bg-surface-page py-24 md:py-28">
+    <section className="bg-surface-sunken py-24 md:py-28">
       <div className="mx-auto max-w-page px-6 md:px-10">
-        <Heading size="headline">The system</Heading>
-        <div className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-4 lg:grid-cols-8">
-          {swatches.map((s) => (
-            <div key={s.name}>
-              <div className={cx("h-20 rounded-panel", s.cls)} />
-              <Meta tone="default" className="mt-3">
-                {s.name}
-              </Meta>
-              <Meta size="caption" weight="regular" className="font-mono">
-                {s.hex}
-              </Meta>
-            </div>
+        <Heading size="headline" className="max-w-[18ch]">
+          Built for the way you apply.
+        </Heading>
+        <ul className="mt-12 grid gap-x-10 gap-y-8 md:grid-cols-3">
+          {promises.map((p) => (
+            <li key={p.title} className="border-t border-line pt-5">
+              <Heading as="h3" size="heading">
+                {p.title}
+              </Heading>
+              <Text tone="subtle" className="mt-2">
+                {p.body}
+              </Text>
+            </li>
           ))}
-        </div>
-        <div className="mt-16 grid gap-12 border-t border-line pt-12 lg:grid-cols-2">
-          <div>
-            <Meta weight="regular">Gabarito 800 · statements and card titles</Meta>
-            <Heading as="p" size="headline" className="mt-3">
-              Spring weeks, sorted.
-            </Heading>
-          </div>
-          <div>
-            <Meta weight="regular">Geist · everything you read and operate</Meta>
-            <Text size="lead" className="mt-3 max-w-[48ch]">
-              Matches arrive with the reasons they fit and the date they close. Times and dates use tabular
-              numerals: 09:12, 14 Nov, 3 of 5.
-            </Text>
-            <div className="mt-6 flex flex-wrap items-center gap-2">
-              <TypeChip kind="internship" />
-              <TypeChip kind="placement" />
-              <TypeChip kind="spring-week" />
-              <TypeChip kind="graduate" />
-              <TypeChip kind="internship" fresh={false} />
-              <Meta as="span" size="caption" tone="faint">
-                older roles fade
-              </Meta>
-            </div>
-          </div>
-        </div>
+        </ul>
       </div>
     </section>
   );
@@ -651,7 +668,7 @@ function Close() {
       </div>
       <div className="mx-auto flex max-w-page flex-wrap justify-between gap-4 border-t border-line-on-brand px-6 py-6 md:px-10">
         <Meta weight="regular" tone="on-brand-subtle">
-          Design preview of tadpole. Every employer, role, date and CV line here is an example.
+          Employers, roles, dates and CV lines on this page are examples.
         </Meta>
         <Meta weight="regular" tone="on-brand-subtle">
           tadpole.work
@@ -661,13 +678,14 @@ function Close() {
   );
 }
 
-export default function PreviewPage() {
+export default function Home() {
   return (
     <main>
       <Hero />
       <Reasons />
+      <Coverage />
       <AppPreview />
-      <System />
+      <Promises />
       <Close />
     </main>
   );

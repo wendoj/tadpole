@@ -1,48 +1,30 @@
 {
-  "src/app/layout.tsx": {
-    "rule/palette-use": {
-      "text-neutral-900": 1
-    }
-  },
-  "src/app/page.tsx": {
-    "rule/palette-use": {
-      "text-neutral-500": 1,
-      "text-neutral-600": 1
-    }
-  },
-  "src/app/preview/page.tsx": {
+  "src/app/(marketing)/page.tsx": {
     "rule/arbitrary-value": {
-      "-top-[5px]": 1,
-      "[box-decoration-break:clone]": 1,
       "border-t-[1.5px]": 1,
-      "grid-cols-[minmax(0,1fr)_360px]": 1,
-      "grid-cols-[minmax(0,1fr)_760px]": 1,
-      "grid-cols-[minmax(0,460px)_minmax(96px,1fr)_minmax(0,460px)]": 1,
-      "h-[1.5px]": 1,
+      "-top-[5px]": 1,
       "h-[9px]": 1,
-      "max-w-[14ch]": 1,
-      "max-w-[18ch]": 1,
-      "max-w-[20ch]": 1,
+      "w-[1.5px]": 2,
+      "grid-cols-[minmax(0,1fr)_760px]": 1,
       "max-w-[42ch]": 1,
-      "max-w-[48ch]": 1,
-      "mx-[-6px]": 1,
       "rotate-[5deg]": 1,
+      "mx-[-6px]": 1,
       "size-[7px]": 2,
-      "text-[17px]": 1,
-      "text-[26px]": 1,
-      "tracking-[-0.02em]": 1,
-      "tracking-[-0.03em]": 1,
-      "w-[1.5px]": 2
-    },
-    "rule/raw-value": {
-      "#0e1030": 1,
-      "#2b3bff": 1,
-      "#7be0b0": 1,
-      "#7cc4ff": 1,
-      "#b9a6ff": 1,
-      "#d4f24a": 1,
-      "#fafaf7": 1,
-      "#ff6b4a": 1
+      "h-[1.5px]": 1,
+      "max-w-[18ch]": 2,
+      "grid-cols-[minmax(0,460px)_minmax(96px,1fr)_minmax(0,460px)]": 1,
+      "max-w-[20ch]": 1,
+      "grid-cols-[minmax(0,1fr)_360px]": 1,
+      "max-w-[16ch]": 1,
+      "max-w-[14ch]": 1,
+      "[box-decoration-break:clone]": 1
+    }
+  },
+  "src/components/brand/mark.tsx": {
+    "rule/arbitrary-value": {
+      "gap-[0.3em]": 1,
+      "h-[1.2em]": 1,
+      "h-[0.95em]": 1
     }
   },
   "src/components/ui/button-classes.ts": {

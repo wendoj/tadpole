@@ -1,0 +1,14 @@
+{
+ "name": "tadpole",
+ "direction": "Big eye",
+ "palette": {
+  "ink": "#2B3BFF",
+  "paper": "#FAFAF7",
+  "accent": "#D4F24A",
+  "neutral": "#575A73",
+  "tint": "#DADEFF"
+ },
+ "fonts": [
+  "Gabarito"
+ ]
+}

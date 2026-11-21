@@ -38,5 +38,5 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Unresolved
 
-- Whether ".work" appears in the wordmark (decided in the logo round).
-- Mascot form and voice words (logo round).
+- The CV drop only validates the file in the browser until upload ships (TODO(M2) in `cv-drop.tsx`).
+- The header's "Drop your CV" link takes the place of "Sign in" until auth ships in M2.
