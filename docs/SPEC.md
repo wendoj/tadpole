@@ -629,8 +629,9 @@ services/crawler/
 │   │   ├── greenhouse.go
 │   │   ├── lever.go
 │   │   ├── ashby.go
-│   │   ├── workable.go          (M7)
-│   │   ├── smartrecruiters.go   (M7)
+│   │   ├── workday.go           (M2, §5.5)
+│   │   ├── workable.go          (M5)
+│   │   ├── smartrecruiters.go   (M5)
 │   │   └── testdata/
 │   ├── normalize/
 │   │   ├── normalize.go         Result → []NormalizedJob
@@ -694,6 +695,18 @@ Anything under 0.8 is decided by the LLM in `job_enrich`. Ordering matters: "Sum
 - `User-Agent: tadpole-bot/0.1 (+https://tadpole.work/bot)`; the `/bot` page explains what is crawled and gives a contact address.
 - Public ATS JSON APIs only. robots.txt is checked for any HTML fetch (custom career pages, M7).
 - No LinkedIn, Indeed, Bright Network, RateMyPlacement, Gradcracker or other aggregators.
+
+### 5.5 Workday (M2)
+
+Moved up from M7 because most UK spring weeks (banks, the Big 4, asset managers) are on Workday, and launch must not leave first years unserved (PRODUCT.md, "Who launch actually serves"). Ingestion only: tadpole never applies through Workday.
+
+- `board_slug` is `tenant/dc/site`, from the careers URL `https://<tenant>.<dc>.myworkdayjobs.com/<site>` (for example `blackrock/wd1/BlackRock_Professional`).
+- List: `POST https://<tenant>.<dc>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/jobs` with `{"appliedFacets":{},"limit":20,"offset":N,"searchText":""}`, paging until `offset >= total`, capped at 100 pages.
+- Detail: `GET .../wday/cxs/<tenant>/<site><externalPath>` gives the description, `startDate` (posted), `endDate` (closing date), the country's alpha-2 code and the apply URL.
+- Cost control: details are fetched only for postings whose title has no seniority word (the `opptype.go` seniority list plus "vice president", "VP", "executive director", "managing director"). Other postings are stored from the list alone, with no description, and are classified `not_early_careers` as usual.
+- Every request, list or detail, waits on the per-host limiter for the tenant's host, so one company's crawl is many requests at 2 req/s.
+- The API has no ETags, so a Workday board never returns 304. Unchanged jobs are still not re-enqueued, because `content_hash` is compared (§5.2 step 6).
+- The raw payload stored in R2 is `{"pages": [...], "details": {externalPath: {...}}}`.
 
 ---
 
@@ -802,7 +815,7 @@ Fan-out (`match_job`): select profiles whose denormalized columns pass the job's
 
 - **Scan:** matches, deadlines and reasons. Apply links out; the user can mark a job as applied (`mode=manual`).
 - **Assist:** Scan plus a cover letter, tailored CV and an answers sheet for the form's custom questions, generated on demand.
-- **Auto:** the apply pipeline below. Approval on by default; `daily_apply_cap` enforced when the application is created.
+- **Auto:** the apply pipeline below. Approval on by default; `daily_apply_cap` enforced when the application is created. **Deferred:** not scheduled until Assist has real users (PRODUCT.md, Positioning). Employers flag bot submissions, so Auto is a risk to users' applications. The schema, task names and `apps/applybot` stub stay so the seam exists; no Auto UI ships before the decision.
 
 Expect Assist to be the main mode in the UK. Many employers (especially banks and large firms on Workday or Oracle) add online tests or video interviews after the form, which auto-apply cannot and should not do.
 
@@ -832,8 +845,8 @@ apps/applybot/
 │   └── adapters/
 │       ├── adapter.ts          interface FormAdapter { detect(page); inspect(page); fill(page, req) }
 │       ├── greenhouse.ts       M6
-│       ├── lever.ts            M7
-│       ├── ashby.ts            M7
+│       ├── lever.ts            deferred (M6)
+│       ├── ashby.ts            deferred (M6)
 │       └── workday.ts          stub; returns needs_human until built
 ├── test/fixtures/              saved HTML forms per ATS for Playwright tests
 └── Dockerfile
@@ -977,11 +990,11 @@ Tests the scaffold must include:
 
 Greenhouse, Lever and Ashby adapters (Ashby moved up from M5: 14 of the seeded UK employers use it); 59 employers verified by `seeds/discover.ts` against the public APIs. A crawl writes normalized jobs with UK locations, salaries and closing dates. Re-running produces no duplicates and 304s where ETags match.
 
-Result of the first real crawl: 10,450 jobs from 59 employers in about 20 seconds, 1,647 in the UK, 107 UK early-careers jobs queued for enrichment, and all 59 boards returned 304 on the next run. Employers on Workday or their own careers sites (Google, Meta, Apple, Amazon, Microsoft, banks, most IB boutiques) are listed in `seeds/unsupported.csv` for M7.
+Result of the first real crawl: 10,450 jobs from 59 employers in about 20 seconds, 1,647 in the UK, 107 UK early-careers jobs queued for enrichment, and all 59 boards returned 304 on the next run. Employers on Workday or their own careers sites (Google, Meta, Apple, Amazon, Microsoft, banks, most IB boutiques) are listed in `seeds/unsupported.csv`. The Workday ones move to M2; custom sites stay in M7.
 
 ### M2: Scan
 
-Better Auth, CV upload, editable profile with year of study and right to work, enrichment + embeddings, funnel matches in `/matches`. Privacy policy, export and delete live.
+Better Auth, CV upload, editable profile with year of study and right to work, enrichment + embeddings, funnel matches in `/matches`. Privacy policy, export and delete live. Workday ingestion (§5.5), with the UK spring-week employers on Workday verified and seeded, so first years are served before the first signups.
 
 ### M3: Rerank with reasons, daily digest, deadline alerts. Deploy to Dokploy with backups verified.
 
@@ -989,9 +1002,9 @@ Better Auth, CV upload, editable profile with year of study and right to work, e
 
 ### M5: Crawler hardening: Workable, SmartRecruiters; metrics dashboard; failure backoff.
 
-### M6: Auto-apply for Greenhouse with approval, cap, screenshots and nightly dry-run smoke test.
+### M6: Deferred. Auto-apply for Greenhouse with approval, cap, screenshots and nightly dry-run smoke test, plus the Workday `needs_human` handoff. Not scheduled until Assist has real users and the founder decides to build it (§8.1).
 
-### M7: Workday inspect + needs_human handoff, feedback-tuned weights, custom career pages (HTML fetch + LLM extraction, robots.txt enforced).
+### M7: Feedback-tuned weights, custom career pages (HTML fetch + LLM extraction, robots.txt enforced).
 
 ### M8: US and Canada
 
@@ -1001,12 +1014,12 @@ US and CA location gazetteers and salary formats, `eligibility/us.ts` and `eligi
 
 ## 15. Open questions
 
-| #   | Question                                                              | Default                                                                             |
-| --- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| 1   | LLM provider and models                                               | One cheap model for extract/rerank, one stronger for letters; decide at M2          |
-| 2   | Sectors at launch: tech only, or also finance/consulting/engineering? | Tech + quant/fintech first (mostly Greenhouse/Lever/Ashby); banks need Workday (M7) |
-| 3   | Ireland in scope?                                                     | Not at launch. Adding `IE` later works like M8.                                     |
-| 4   | Paid tier for Assist/Auto                                             | After M4                                                                            |
+| #   | Question                                                              | Default                                                                                  |
+| --- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 1   | LLM provider and models                                               | One cheap model for extract/rerank, one stronger for letters; decide at M2               |
+| 2   | Sectors at launch: tech only, or also finance/consulting/engineering? | Tech + quant/fintech first (Greenhouse/Lever/Ashby), then Workday employers in M2 (§5.5) |
+| 3   | Ireland in scope?                                                     | Not at launch. Adding `IE` later works like M8.                                          |
+| 4   | Paid tier for Assist/Auto                                             | After M4                                                                                 |
 
 ## 16. Out of scope
 

@@ -20,13 +20,11 @@ They use tadpole during application season. Openings appear without warning acro
 
 ### Who launch actually serves
 
-Launch sectors are tech and quant/fintech, because those employers mostly use Greenhouse, Lever and Ashby. Banks and other Workday employers arrive in M7.
+The first crawlers cover tech and quant/fintech employers, because those mostly use Greenhouse, Lever and Ashby. Workday, where banks, the Big 4 and asset managers mostly post, follows in M2, before the first signups.
 
 This leaves a gap at launch. Spring weeks are the main first-year opportunity, and most of them are run by employers outside the launch set: the Big 4 (Deloitte, PwC, EY, KPMG), asset managers (BlackRock, Fidelity, Schroders and others) and banks. Many of these use Workday.
 
-Until M7, tadpole properly serves two groups: penultimate years and finalists in tech and quant, and first years who want quant trading firms (Jane Street, IMC, Optiver, DRW, Citadel Securities and others). Copy must not promise first years broad spring-week coverage before M7.
-
-Open: whether to bring Workday forward from M7 to close this gap.
+Decided: Workday ingestion moved from M7 to M2 (`docs/SPEC.md` §5.5) to close this gap before launch. Until those employers are crawled and verified, tadpole properly serves two groups: penultimate years and finalists in tech and quant, and first years who want quant trading firms (Jane Street, IMC, Optiver, DRW, Citadel Securities and others). Copy must not promise first years broad spring-week coverage until the Workday employers are live.
 
 ## Product Purpose
 
@@ -54,7 +52,7 @@ Jobs come only from employers' own job boards, never from LinkedIn, Indeed or ot
 - **Modes:**
   - **Scan:** matches, deadlines and reasons. The user applies on the employer's site and can mark a role as applied.
   - **Assist:** Scan plus a cover letter, a tailored CV and an answers sheet for the form's custom questions, generated on demand. Every claim in them is grounded in specific CV lines. Assist is the main mode and the product's centre.
-  - **Auto:** tadpole fills and submits the form itself, with approval on by default and a daily cap. Auto is a distant maybe, not a commitment. `docs/SPEC.md` still schedules it for M6 (Greenhouse first). Revisit it after Assist has real users.
+  - **Auto:** tadpole fills and submits the form itself, with approval on by default and a daily cap. Auto is a distant maybe, not a commitment. `docs/SPEC.md` marks M6 as deferred. Revisit it after Assist has real users.
 - **Applications board:** the status of each application. Approving pending submissions and screenshots of submitted forms apply only if Auto ships.
 - **Email:** a daily digest of new matches and deadline alerts (from M3), and magic-link sign-in.
 - **Sign-in:** Google or an email magic link.
