@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/oklog/ulid/v2"
+	"github.com/wendoj/tadpole/services/crawler/internal/metrics"
 	"github.com/wendoj/tadpole/services/crawler/internal/ratelimit"
 	"github.com/wendoj/tadpole/services/crawler/internal/source"
 	"github.com/wendoj/tadpole/services/crawler/internal/store"
@@ -36,6 +37,7 @@ type Crawler struct {
 	Concurrency int
 	Interval    time.Duration
 	Log         *slog.Logger
+	Metrics     *metrics.Metrics
 }
 
 type Summary struct {
@@ -152,6 +154,8 @@ func (c *Crawler) crawlOne(ctx context.Context, runID string, co db.ClaimDueComp
 	if err != nil {
 		c.Log.Error("record crawl result", "company", co.ID, "err", err)
 	}
+	c.Metrics.Requests.WithLabelValues(co.AtsType, string(status)).Inc()
+	c.Metrics.CrawlDuration.WithLabelValues(co.AtsType).Observe(time.Since(start).Seconds())
 	return status
 }
 

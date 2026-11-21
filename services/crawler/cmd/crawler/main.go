@@ -13,6 +13,7 @@ import (
 
 	"github.com/wendoj/tadpole/services/crawler/internal/config"
 	"github.com/wendoj/tadpole/services/crawler/internal/crawl"
+	"github.com/wendoj/tadpole/services/crawler/internal/metrics"
 	"github.com/wendoj/tadpole/services/crawler/internal/ratelimit"
 	"github.com/wendoj/tadpole/services/crawler/internal/server"
 	"github.com/wendoj/tadpole/services/crawler/internal/source"
@@ -43,7 +44,9 @@ func run(log *slog.Logger) error {
 	}
 	defer st.Close()
 
+	m := metrics.New()
 	c := &crawl.Crawler{
+		Metrics:     m,
 		Store:       st,
 		Sources:     source.Registry{"greenhouse": source.Greenhouse{}, "lever": source.Lever{}},
 		Limiter:     ratelimit.New(cfg.HostRPS, 4),
@@ -54,7 +57,7 @@ func run(log *slog.Logger) error {
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           (&server.Server{DB: st, Crawler: c, AdminToken: cfg.AdminToken, Version: version, Log: log, BaseCtx: ctx}).Handler(),
+		Handler:           (&server.Server{DB: st, Crawler: c, AdminToken: cfg.AdminToken, Version: version, Log: log, BaseCtx: ctx, Metrics: m.Registry}).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	go func() {

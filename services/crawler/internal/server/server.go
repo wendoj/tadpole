@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/wendoj/tadpole/services/crawler/internal/crawl"
 )
 
@@ -30,11 +32,15 @@ type Server struct {
 	// BaseCtx outlives individual requests, so a crawl started by the admin
 	// endpoint keeps running after the HTTP response is sent.
 	BaseCtx context.Context
+	Metrics *prometheus.Registry
 }
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.healthz)
+	if s.Metrics != nil {
+		mux.Handle("GET /metrics", promhttp.HandlerFor(s.Metrics, promhttp.HandlerOpts{}))
+	}
 	mux.Handle("POST /admin/crawl", s.requireToken(http.HandlerFunc(s.adminCrawl)))
 	return mux
 }

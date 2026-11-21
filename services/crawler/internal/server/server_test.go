@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/wendoj/tadpole/services/crawler/internal/crawl"
+	"github.com/wendoj/tadpole/services/crawler/internal/metrics"
 )
 
 type fakeDB struct{ err error }
@@ -64,5 +65,16 @@ func TestAdminCrawlAuth(t *testing.T) {
 	}
 	if rec := do(h, "POST", "/admin/crawl", "Bearer secret-token-1234", `{"nope":1}`); rec.Code != 400 {
 		t.Fatalf("unknown field: %d", rec.Code)
+	}
+}
+
+func TestMetrics(t *testing.T) {
+	m := metrics.New()
+	m.Requests.WithLabelValues("greenhouse", "ok").Inc()
+	s := &Server{DB: fakeDB{}, Crawler: &fakeRunner{}, AdminToken: "secret-token-1234",
+		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), BaseCtx: context.Background(), Metrics: m.Registry}
+	rec := do(s.Handler(), "GET", "/metrics", "", "")
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `crawl_requests_total{ats="greenhouse",status="ok"} 1`) {
+		t.Fatalf("metrics: %d %s", rec.Code, rec.Body.String()[:min(200, rec.Body.Len())])
 	}
 }

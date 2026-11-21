@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/wendoj/tadpole/services/crawler/internal/metrics"
 	"github.com/wendoj/tadpole/services/crawler/internal/ratelimit"
 	"github.com/wendoj/tadpole/services/crawler/internal/source"
 	"github.com/wendoj/tadpole/services/crawler/internal/store"
@@ -62,6 +63,7 @@ func TestRunRecordsResultsAndLeases(t *testing.T) {
 		Concurrency: 4,
 		Interval:    time.Hour,
 		Log:         slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Metrics:     metrics.New(),
 	}
 	ids := []string{"gt-1", "gt-2", "gt-3"}
 	sum, err := c.Run(ctx, "admin", ids)
