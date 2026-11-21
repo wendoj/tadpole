@@ -1,1 +1,204 @@
 @import "tailwindcss";
+
+/*
+ * Two token layers (DESIGN.md). Primitives hold raw values and are read only by the semantic layer below.
+ * Product code uses the semantic utilities Tailwind generates from @theme (bg-surface-page, text-fg-subtle, ...).
+ */
+:root {
+  --palette-ultramarine-500: #2b3bff;
+  --palette-ultramarine-600: #1c27c9;
+  --palette-ultramarine-100: #dadeff;
+  --palette-lime-300: #d4f24a;
+  --palette-lime-400: #bfdd2f;
+  --palette-night-950: #0e1030;
+  --palette-night-600: #575a73;
+  --palette-night-500: #6e7089;
+  --palette-night-100: #e3e3ea;
+  --palette-paper-50: #fafaf7;
+  --palette-paper-100: #f1f1ee;
+  --palette-white: #ffffff;
+  --palette-coral-400: #ff6b4a;
+  --palette-coral-100: #ffe4dc;
+  --palette-coral-800: #a8341a;
+  --palette-sky-300: #7cc4ff;
+  --palette-sky-100: #ddefff;
+  --palette-sky-800: #1f5f99;
+  --palette-lilac-300: #b9a6ff;
+  --palette-lilac-100: #ece6ff;
+  --palette-lilac-800: #5b45b0;
+  --palette-mint-300: #7be0b0;
+  --palette-mint-100: #ddf6ea;
+  --palette-mint-800: #19704c;
+  --palette-green-700: #1a7640;
+  --palette-green-50: #e6f4ea;
+  --palette-amber-800: #8a5a00;
+  --palette-amber-50: #fbf0d9;
+  --palette-red-700: #b23c29;
+  --palette-red-50: #fbe9e5;
+}
+
+@theme static {
+  --color-surface-page: var(--palette-paper-50);
+  --color-surface-raised: var(--palette-white);
+  --color-surface-sunken: var(--palette-paper-100);
+  --color-surface-brand: var(--palette-ultramarine-500);
+  --color-surface-inverse: var(--palette-night-950);
+  --color-surface-ok: var(--palette-green-50);
+  --color-surface-warn: var(--palette-amber-50);
+  --color-surface-fail: var(--palette-red-50);
+
+  --color-fg: var(--palette-night-950);
+  --color-fg-subtle: var(--palette-night-600);
+  --color-fg-faint: var(--palette-night-500);
+  --color-fg-inverse: var(--palette-paper-50);
+  --color-fg-on-brand: var(--palette-paper-50);
+  --color-fg-on-brand-subtle: var(--palette-ultramarine-100);
+  --color-fg-link: var(--palette-ultramarine-500);
+  --color-fg-link-hover: var(--palette-ultramarine-600);
+  --color-fg-ok: var(--palette-green-700);
+  --color-fg-warn: var(--palette-amber-800);
+  --color-fg-fail: var(--palette-red-700);
+
+  --color-line: var(--palette-night-100);
+  --color-line-on-brand: color-mix(in oklab, var(--palette-paper-50) 40%, transparent);
+  --color-hover: color-mix(in oklab, var(--palette-night-950) 4%, transparent);
+  --color-hover-on-brand: color-mix(in oklab, var(--palette-white) 10%, transparent);
+  --color-focus: var(--palette-ultramarine-500);
+  --color-focus-on-brand: var(--palette-lime-300);
+  --color-highlight: color-mix(in oklab, var(--palette-lime-300) 50%, transparent);
+
+  --color-action-go: var(--palette-lime-300);
+  --color-action-go-hover: var(--palette-lime-400);
+  --color-action-primary: var(--palette-night-950);
+  --color-action-confirm: var(--palette-green-700);
+
+  --color-type-internship: var(--palette-coral-400);
+  --color-type-internship-surface: var(--palette-coral-100);
+  --color-type-internship-fg: var(--palette-coral-800);
+  --color-type-placement: var(--palette-sky-300);
+  --color-type-placement-surface: var(--palette-sky-100);
+  --color-type-placement-fg: var(--palette-sky-800);
+  --color-type-spring-week: var(--palette-lilac-300);
+  --color-type-spring-week-surface: var(--palette-lilac-100);
+  --color-type-spring-week-fg: var(--palette-lilac-800);
+  --color-type-graduate: var(--palette-mint-300);
+  --color-type-graduate-surface: var(--palette-mint-100);
+  --color-type-graduate-fg: var(--palette-mint-800);
+  /* Freshness is brightness: a role older than a day shows its type at 40% toward sunken (DESIGN.md). */
+  --color-type-internship-faded: color-mix(in oklab, var(--palette-coral-400) 40%, var(--palette-paper-100));
+  --color-type-placement-faded: color-mix(in oklab, var(--palette-sky-300) 40%, var(--palette-paper-100));
+  --color-type-spring-week-faded: color-mix(in oklab, var(--palette-lilac-300) 40%, var(--palette-paper-100));
+  --color-type-graduate-faded: color-mix(in oklab, var(--palette-mint-300) 40%, var(--palette-paper-100));
+  --color-type-other: var(--palette-paper-100);
+  --color-type-other-faded: var(--palette-paper-100);
+  --color-type-other-surface: var(--palette-paper-100);
+  --color-type-other-fg: var(--palette-night-600);
+
+  --font-display: var(--font-gabarito), system-ui, sans-serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --text-display: clamp(3rem, 7.6vw, 6rem);
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 800;
+  --text-headline: clamp(2.25rem, 4.4vw, 3.5rem);
+  --text-headline--line-height: 1.02;
+  --text-headline--letter-spacing: -0.03em;
+  --text-headline--font-weight: 800;
+  --text-statement: 1.75rem;
+  --text-statement--line-height: 1.02;
+  --text-statement--letter-spacing: -0.025em;
+  --text-statement--font-weight: 800;
+  --text-card-title: 1.375rem;
+  --text-card-title--line-height: 1.12;
+  --text-card-title--letter-spacing: -0.015em;
+  --text-card-title--font-weight: 700;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.5;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.025em;
+  --text-title--font-weight: 500;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.025em;
+  --text-heading--font-weight: 500;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.5;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.35;
+  --text-label--letter-spacing: 0.01em;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.35;
+
+  --container-page: 1440px;
+  --container-measure: 56ch;
+
+  --animate-loader: tp-loader var(--duration-loader) linear infinite;
+
+  --radius-tag: 6px;
+  --radius-panel: 12px;
+  --radius-shell: 16px;
+  --radius-card: 28px;
+
+  /* Motion presets by job (better-ui values). */
+  --ease-press: ease-out;
+  --ease-enter: ease-out;
+  --ease-swap: cubic-bezier(0.2, 0, 0, 1);
+  --duration-instant: 150ms;
+  --duration-micro: 150ms;
+  --duration-enter: 300ms;
+  --duration-exit: 150ms;
+  --duration-loader: 1400ms;
+}
+
+::selection {
+  background: var(--color-action-go);
+  color: var(--color-fg);
+}
+
+:root {
+  caret-color: var(--color-focus);
+  scrollbar-color: var(--color-fg-faint) transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.on-brand :focus-visible {
+  outline-color: var(--color-focus-on-brand);
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+@layer components {
+  /* Pressables: colour feedback for everyone, the 0.96 press scale only without reduced motion (better-ui). */
+  .press {
+    transition-property: background-color, color, opacity, scale;
+    transition-duration: var(--duration-instant);
+    transition-timing-function: var(--ease-press);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .press:not(:disabled):not([aria-disabled="true"]):active {
+      scale: 0.96;
+    }
+  }
+}
+
+@keyframes tp-loader {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}

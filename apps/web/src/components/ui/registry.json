@@ -1,0 +1,83 @@
+{
+  "$comment": "Canonical UI components. Product code imports them from @/components/ui. Read by scripts/check-system.mjs.",
+  "components": [
+    {
+      "id": "text",
+      "name": "Text",
+      "source": "src/components/ui/text.tsx",
+      "status": "stable",
+      "note": "Text, Meta (small text) and Heading. Replaces raw <p>/<span> with text-[..] sizes."
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "source": "src/components/ui/button.tsx",
+      "status": "stable",
+      "note": "Button and TextButton."
+    },
+    {
+      "id": "button-classes",
+      "name": "buttonClasses",
+      "source": "src/components/ui/button-classes.ts",
+      "status": "stable",
+      "note": "Button styling for links that look like buttons. Server-safe."
+    },
+    {
+      "id": "icon",
+      "name": "Icon",
+      "source": "src/components/ui/icon.tsx",
+      "status": "stable",
+      "note": "The 16px stroke icon set."
+    },
+    {
+      "id": "status",
+      "name": "Status",
+      "source": "src/components/ui/status.tsx",
+      "status": "stable",
+      "note": "Glyph plus word, never colour alone."
+    },
+    {
+      "id": "type-chip",
+      "name": "TypeChip",
+      "source": "src/components/ui/type-chip.tsx",
+      "status": "stable",
+      "note": "TypeChip, TypeSwatch and the opportunity family maps."
+    },
+    {
+      "id": "surface",
+      "name": "StatementCard",
+      "source": "src/components/ui/surface.tsx",
+      "status": "stable",
+      "note": "StatementCard (loud) and Panel (quiet)."
+    },
+    {
+      "id": "segmented",
+      "name": "Segmented",
+      "source": "src/components/ui/segmented.tsx",
+      "status": "stable",
+      "replaces": ["src/app/preview/mode-switch"],
+      "note": "Mode switch and filter chips."
+    },
+    {
+      "id": "inline-alert",
+      "name": "InlineAlert",
+      "source": "src/components/ui/inline-alert.tsx",
+      "status": "stable",
+      "note": "Message tied to a control: fail, warn, ok."
+    },
+    {
+      "id": "cx",
+      "name": "cx",
+      "source": "src/components/ui/cx.ts",
+      "status": "internal",
+      "note": "Class joiner."
+    },
+    {
+      "id": "index",
+      "name": "index",
+      "source": "src/components/ui/index.ts",
+      "status": "internal",
+      "note": "Barrel."
+    }
+  ]
+}
