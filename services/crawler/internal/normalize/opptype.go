@@ -30,7 +30,10 @@ var rules = []rule{
 	{regexp.MustCompile(`(?i)\b(degree |higher )?apprentice(ship)?s?\b`), "apprenticeship", 1.0, 0.6},
 	{regexp.MustCompile(`(?i)\b(graduate (scheme|programme|program)|grad scheme)\b`), "graduate_scheme", 1.0, 0.6},
 	{regexp.MustCompile(`(?i)\b(new grad(uate)?|university grad(uate)?|early careers?)\b`), "graduate_scheme", 0.9, 0.5},
+	{regexp.MustCompile(`(?i)\b(graduate|grad)\b[\w\s]{0,25}?\b(analyst|engineer|developer|researcher|designer|trader|quant)`), "graduate_scheme", 0.9, 0.5},
+	{regexp.MustCompile(`(?i)(,|-|–)\s*graduate\s*$`), "graduate_scheme", 0.9, 0.5},
 	{regexp.MustCompile(`(?i)\bintern(ship)?s?\b`), "summer_internship", 0.8, 0.5},
+	{regexp.MustCompile(`(?i)\bcampus\b`), "other_early_careers", 0.7, 0.4},
 }
 
 var seniority = regexp.MustCompile(`(?i)\b(senior|sr\.?|lead|principal|staff|manager|head of|director)\b`)
