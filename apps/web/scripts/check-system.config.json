@@ -1,0 +1,12 @@
+{
+  "include": ["src"],
+  "tokenSources": ["src/app/globals.css"],
+  "uiDir": "src/components/ui",
+  "registry": "src/components/ui/registry.json",
+  "driftList": "scripts/ui-drift.tsv",
+  "allowlist": "scripts/check-allowlist.json",
+  "nativeControls": {
+    "button": "Button"
+  },
+  "buttonFile": "src/components/ui/button.tsx"
+}

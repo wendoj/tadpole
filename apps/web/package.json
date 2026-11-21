@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc -p . --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:ui": "node scripts/check-system.mjs --root ."
   },
   "dependencies": {
     "@next/env": "16.4.6",
