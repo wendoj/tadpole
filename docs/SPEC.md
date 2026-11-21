@@ -628,7 +628,7 @@ services/crawler/
 │   │   ├── source.go            type Source interface { Fetch(ctx, slug, etag string) (Result, error) }
 │   │   ├── greenhouse.go
 │   │   ├── lever.go
-│   │   ├── ashby.go             (M7)
+│   │   ├── ashby.go
 │   │   ├── workable.go          (M7)
 │   │   ├── smartrecruiters.go   (M7)
 │   │   └── testdata/
@@ -658,10 +658,12 @@ services/crawler/
 2. A worker pool (`errgroup` with `SetLimit(CRAWL_CONCURRENCY)`, default 16) processes companies. Each request waits on the limiter for its host (default 2 req/s per host, burst 4).
 3. `Source.Fetch` sends `If-None-Match`. On 304 the store bumps `last_seen_at` for that company's open jobs and stops.
 4. Raw response → gzip → R2 under `raw/...`.
-5. `normalize` → jobs. In one transaction per company: upsert by `(company_id, external_id)` writing only crawler-owned columns (§3.3), reset `missed_crawls` for seen jobs, increment it for unseen open jobs, and close jobs at `missed_crawls >= 3` (which also deletes their embeddings). Mark SimHash near-duplicates with `duplicate_of`, using `bit_count((simhash # $1)::bit(64)) <= 3` within the company; the earliest `first_seen_at` is the canonical job.
-6. In the same transaction, for each job where `content_hash IS DISTINCT FROM enriched_hash`:
+5. `normalize` → jobs. In one transaction per company: upsert by `(company_id, external_id)` writing only crawler-owned columns (§3.3), reset `missed_crawls` for seen jobs, increment it for unseen open jobs, and close jobs at `missed_crawls >= 3` (which also deletes their embeddings). A job is a duplicate when another open job at the same company has the same `dedup_key` (normalized title plus posted location text, not place ids, which are only country-level outside the UK) and a SimHash within Hamming distance 3. The earliest `first_seen_at` is canonical. When a canonical job closes, its duplicates are released.
+6. In the same transaction, for each new, changed, reopened or released job that passes the enrichment policy, add `job_enrich` when `content_hash IS DISTINCT FROM enriched_hash`, otherwise `job_embed` if it has no current embedding:
    `SELECT graphile_worker.add_job('job_enrich', json_build_object('jobId', $1, 'contentHash', $2), job_key => 'enrich:' || $1)`.
-   For reopened jobs that are already enriched but have no embedding, add `job_embed` instead. Enqueuing inside the transaction means a job is never written without its follow-up task.
+   Enqueuing inside the transaction means a job is never written without its follow-up task. Unchanged jobs are never re-enqueued, so a job whose enrichment fails permanently is not retried every crawl; changing the policy needs a one-off backfill.
+
+**Enrichment policy (cost control).** Every job is stored, but only jobs that a user could match are sent to the LLM: `rule_type <> 'not_early_careers'` (no early-careers wording in the title or description) and at least one country in `ENABLED_REGIONS`. On the first real crawl this was 107 of 10,450 jobs. Duplicates are never enriched.
 7. Write a `crawl_results` row, clear `crawl_lease_until`, update the `crawl_runs` counters and Prometheus metrics (`crawl_requests_total{ats,status}`, `crawl_duration_seconds`, `jobs_upserted_total`).
 
 `SIGTERM` cancels the root context, stops scheduling, and lets in-flight companies finish within a 30s grace period.
@@ -973,7 +975,9 @@ Tests the scaffold must include:
 
 ### M1: UK ingestion
 
-Greenhouse and Lever adapters; a hand-built seed list of ~50 UK employers. A crawl writes normalized jobs with UK locations, salaries and closing dates. Re-running produces no duplicates and 304s where ETags match.
+Greenhouse, Lever and Ashby adapters (Ashby moved up from M5: 14 of the seeded UK employers use it); 59 employers verified by `seeds/discover.ts` against the public APIs. A crawl writes normalized jobs with UK locations, salaries and closing dates. Re-running produces no duplicates and 304s where ETags match.
+
+Result of the first real crawl: 10,450 jobs from 59 employers in about 20 seconds, 1,647 in the UK, 107 UK early-careers jobs queued for enrichment, and all 59 boards returned 304 on the next run. Employers on Workday or their own careers sites (Google, Meta, Apple, Amazon, Microsoft, banks, most IB boutiques) are listed in `seeds/unsupported.csv` for M7.
 
 ### M2: Scan
 
@@ -983,7 +987,7 @@ Better Auth, CV upload, editable profile with year of study and right to work, e
 
 ### M4: Assist: grounded cover letter, tailored CV, answers sheet.
 
-### M5: Crawler hardening: Ashby, Workable, SmartRecruiters; metrics dashboard; failure backoff.
+### M5: Crawler hardening: Workable, SmartRecruiters; metrics dashboard; failure backoff.
 
 ### M6: Auto-apply for Greenhouse with approval, cap, screenshots and nightly dry-run smoke test.
 
