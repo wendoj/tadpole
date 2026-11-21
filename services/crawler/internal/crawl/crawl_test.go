@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/wendoj/tadpole/services/crawler/internal/blob"
 	"github.com/wendoj/tadpole/services/crawler/internal/metrics"
 	"github.com/wendoj/tadpole/services/crawler/internal/ratelimit"
 	"github.com/wendoj/tadpole/services/crawler/internal/source"
@@ -59,6 +60,8 @@ func TestRunRecordsResultsAndLeases(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := &Crawler{
+		Blobs:       blob.FS{Root: t.TempDir()},
+		Policy:      store.EnrichPolicy{Countries: []string{"GB"}},
 		Store:       st,
 		Sources:     source.Registry{"greenhouse": okSource{}, "lever": okSource{}},
 		Limiter:     ratelimit.New(100, 10),

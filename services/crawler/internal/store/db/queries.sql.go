@@ -129,14 +129,20 @@ UPDATE crawl_runs SET
   finished_at = now(),
   companies = $1,
   not_modified = $2,
-  errors = $3
-WHERE id = $4
+  errors = $3,
+  jobs_new = $4,
+  jobs_updated = $5,
+  jobs_closed = $6
+WHERE id = $7
 `
 
 type FinishCrawlRunParams struct {
 	Companies   int32
 	NotModified int32
 	Errors      int32
+	JobsNew     int32
+	JobsUpdated int32
+	JobsClosed  int32
 	ID          string
 }
 
@@ -145,6 +151,9 @@ func (q *Queries) FinishCrawlRun(ctx context.Context, arg FinishCrawlRunParams) 
 		arg.Companies,
 		arg.NotModified,
 		arg.Errors,
+		arg.JobsNew,
+		arg.JobsUpdated,
+		arg.JobsClosed,
 		arg.ID,
 	)
 	return err

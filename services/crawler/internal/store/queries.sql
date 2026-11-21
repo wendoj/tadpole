@@ -42,7 +42,10 @@ UPDATE crawl_runs SET
   finished_at = now(),
   companies = @companies,
   not_modified = @not_modified,
-  errors = @errors
+  errors = @errors,
+  jobs_new = @jobs_new,
+  jobs_updated = @jobs_updated,
+  jobs_closed = @jobs_closed
 WHERE id = @id;
 
 -- name: EnqueueEnrich :exec

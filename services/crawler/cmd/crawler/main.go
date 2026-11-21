@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/wendoj/tadpole/services/crawler/internal/blob"
 	"github.com/wendoj/tadpole/services/crawler/internal/config"
 	"github.com/wendoj/tadpole/services/crawler/internal/crawl"
 	"github.com/wendoj/tadpole/services/crawler/internal/fetch"
@@ -45,11 +46,18 @@ func run(log *slog.Logger) error {
 	}
 	defer st.Close()
 
+	blobs, err := blob.FromEnv(os.Getenv)
+	if err != nil {
+		return err
+	}
+
 	m := metrics.New()
 	c := &crawl.Crawler{
 		Metrics:     m,
 		Store:       st,
 		Sources:     source.NewRegistry(fetch.New()),
+		Blobs:       blobs,
+		Policy:      store.EnrichPolicy{Countries: cfg.Regions},
 		Limiter:     ratelimit.New(cfg.HostRPS, 4),
 		Concurrency: cfg.Concurrency,
 		Interval:    cfg.Interval,

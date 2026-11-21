@@ -5,7 +5,8 @@
 package db
 
 import (
-	"github.com/jackc/pgx/v5/pgtype"
+	"time"
+
 	"github.com/pgvector/pgvector-go"
 )
 
@@ -17,12 +18,12 @@ type Account struct {
 	AccessToken           *string
 	RefreshToken          *string
 	IDToken               *string
-	AccessTokenExpiresAt  pgtype.Timestamptz
-	RefreshTokenExpiresAt pgtype.Timestamptz
+	AccessTokenExpiresAt  *time.Time
+	RefreshTokenExpiresAt *time.Time
 	Scope                 *string
 	Password              *string
-	CreatedAt             pgtype.Timestamptz
-	UpdatedAt             pgtype.Timestamptz
+	CreatedAt             time.Time
+	UpdatedAt             time.Time
 }
 
 type Application struct {
@@ -38,11 +39,11 @@ type Application struct {
 	Grounding         []byte
 	ScreenshotKeys    []string
 	Error             *string
-	ApprovalExpiresAt pgtype.Timestamptz
-	ApprovedAt        pgtype.Timestamptz
-	SubmittedAt       pgtype.Timestamptz
-	CreatedAt         pgtype.Timestamptz
-	UpdatedAt         pgtype.Timestamptz
+	ApprovalExpiresAt *time.Time
+	ApprovedAt        *time.Time
+	SubmittedAt       *time.Time
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
 }
 
 type ApplicationEvent struct {
@@ -52,7 +53,7 @@ type ApplicationEvent struct {
 	FromStatus    *string
 	ToStatus      *string
 	Data          []byte
-	CreatedAt     pgtype.Timestamptz
+	CreatedAt     time.Time
 }
 
 type Company struct {
@@ -64,11 +65,11 @@ type Company struct {
 	Sectors             []string
 	Enabled             bool
 	Etag                *string
-	LastCrawledAt       pgtype.Timestamptz
+	LastCrawledAt       *time.Time
 	LastStatus          *string
 	ConsecutiveFailures int32
-	CrawlLeaseUntil     pgtype.Timestamptz
-	CreatedAt           pgtype.Timestamptz
+	CrawlLeaseUntil     *time.Time
+	CreatedAt           time.Time
 }
 
 type CrawlResult struct {
@@ -85,8 +86,8 @@ type CrawlResult struct {
 type CrawlRun struct {
 	ID          string
 	Trigger     string
-	StartedAt   pgtype.Timestamptz
-	FinishedAt  pgtype.Timestamptz
+	StartedAt   time.Time
+	FinishedAt  *time.Time
 	Companies   int32
 	NotModified int32
 	JobsNew     int32
@@ -103,14 +104,14 @@ type CvFile struct {
 	SizeBytes   int32
 	TextBlobKey *string
 	Status      string
-	UploadedAt  pgtype.Timestamptz
+	UploadedAt  time.Time
 }
 
 type EnrichmentCache struct {
 	ContentHash  string
 	ModelVersion string
 	Result       []byte
-	CreatedAt    pgtype.Timestamptz
+	CreatedAt    time.Time
 }
 
 type Job struct {
@@ -130,8 +131,8 @@ type Job struct {
 	SalaryMaxMinor     *int64
 	SalaryCurrency     *string
 	SalaryPeriod       *string
-	PostedAt           pgtype.Timestamptz
-	ClosesAt           pgtype.Timestamptz
+	PostedAt           *time.Time
+	ClosesAt           *time.Time
 	Rolling            bool
 	LlmType            *string
 	StartSeason        *string
@@ -145,9 +146,9 @@ type Job struct {
 	Skills             []string
 	OpportunityType    *string
 	Status             string
-	ClosedAt           pgtype.Timestamptz
-	FirstSeenAt        pgtype.Timestamptz
-	LastSeenAt         pgtype.Timestamptz
+	ClosedAt           *time.Time
+	FirstSeenAt        time.Time
+	LastSeenAt         time.Time
 	MissedCrawls       int32
 	DedupKey           string
 	ContentHash        string
@@ -156,7 +157,7 @@ type Job struct {
 	EnrichedHash       *string
 	EmbeddedHash       *string
 	RawBlobKey         string
-	UpdatedAt          pgtype.Timestamptz
+	UpdatedAt          time.Time
 }
 
 type JobEmbedding struct {
@@ -164,7 +165,7 @@ type JobEmbedding struct {
 	Model       string
 	ContentHash string
 	Embedding   *pgvector.Vector
-	CreatedAt   pgtype.Timestamptz
+	CreatedAt   time.Time
 }
 
 type LlmCall struct {
@@ -179,7 +180,7 @@ type LlmCall struct {
 	LatencyMs     int32
 	Ok            bool
 	CacheHit      bool
-	CreatedAt     pgtype.Timestamptz
+	CreatedAt     time.Time
 }
 
 type Match struct {
@@ -193,8 +194,8 @@ type Match struct {
 	Reasons      []byte
 	ProfileHash  string
 	ModelVersion *string
-	CreatedAt    pgtype.Timestamptz
-	NotifiedAt   pgtype.Timestamptz
+	CreatedAt    time.Time
+	NotifiedAt   *time.Time
 }
 
 type MatchFeedback struct {
@@ -202,7 +203,7 @@ type MatchFeedback struct {
 	JobID     string
 	Signal    int16
 	Reason    *string
-	CreatedAt pgtype.Timestamptz
+	CreatedAt time.Time
 }
 
 type Notification struct {
@@ -212,14 +213,14 @@ type Notification struct {
 	DedupKey          string
 	JobID             *string
 	ProviderMessageID *string
-	SentAt            pgtype.Timestamptz
+	SentAt            time.Time
 }
 
 type Profile struct {
 	UserID             string
 	Profile            []byte
 	ProfileHash        string
-	ConfirmedAt        pgtype.Timestamptz
+	ConfirmedAt        *time.Time
 	SourceCvID         *string
 	YearOfStudy        *string
 	GradYear           *int16
@@ -233,8 +234,8 @@ type Profile struct {
 	EmbeddingModel     *string
 	Mode               string
 	DailyApplyCap      int16
-	CreatedAt          pgtype.Timestamptz
-	UpdatedAt          pgtype.Timestamptz
+	CreatedAt          time.Time
+	UpdatedAt          time.Time
 }
 
 type RerankCache struct {
@@ -243,25 +244,25 @@ type RerankCache struct {
 	ContentHash  string
 	ModelVersion string
 	Result       []byte
-	CreatedAt    pgtype.Timestamptz
+	CreatedAt    time.Time
 }
 
 type SavedJob struct {
 	UserID    string
 	JobID     string
-	CreatedAt pgtype.Timestamptz
+	CreatedAt time.Time
 }
 
 type Session struct {
 	ID             string
 	UserID         string
 	Token          string
-	ExpiresAt      pgtype.Timestamptz
+	ExpiresAt      time.Time
 	IpAddress      *string
 	UserAgent      *string
 	ImpersonatedBy *string
-	CreatedAt      pgtype.Timestamptz
-	UpdatedAt      pgtype.Timestamptz
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
 }
 
 type User struct {
@@ -273,16 +274,16 @@ type User struct {
 	Role          string
 	Banned        bool
 	BanReason     *string
-	BanExpires    pgtype.Timestamptz
-	CreatedAt     pgtype.Timestamptz
-	UpdatedAt     pgtype.Timestamptz
+	BanExpires    *time.Time
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
 }
 
 type Verification struct {
 	ID         string
 	Identifier string
 	Value      string
-	ExpiresAt  pgtype.Timestamptz
-	CreatedAt  pgtype.Timestamptz
-	UpdatedAt  pgtype.Timestamptz
+	ExpiresAt  time.Time
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
 }

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -18,6 +19,8 @@ type Config struct {
 	HostRPS     float64
 	// Enabled turns the scheduled crawl loop on. Admin-triggered crawls work either way.
 	Enabled bool
+	// Regions limits LLM enrichment to jobs in these countries; every job is still stored.
+	Regions []string
 }
 
 func Load() (Config, error) {
@@ -39,6 +42,11 @@ func Load() (Config, error) {
 	}
 	if c.Enabled, err = strconv.ParseBool(env("CRAWL_ENABLED", "false")); err != nil {
 		errs = append(errs, fmt.Errorf("CRAWL_ENABLED: %w", err))
+	}
+	for _, r := range strings.Split(env("ENABLED_REGIONS", "GB"), ",") {
+		if r = strings.ToUpper(strings.TrimSpace(r)); r != "" {
+			c.Regions = append(c.Regions, r)
+		}
 	}
 	if c.DatabaseURL == "" {
 		errs = append(errs, errors.New("DATABASE_URL is required"))
