@@ -70,11 +70,46 @@ var foreignCities = map[string]string{
 	"kuala lumpur": "MY", "mexico city": "MX", "buenos aires": "AR", "bogota": "CO", "limassol": "CY",
 }
 
+var extraPlaces = func() map[string]string {
+	m := map[string]string{}
+	for _, s := range []string{
+		"alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut", "delaware", "florida",
+		"georgia", "hawaii", "idaho", "illinois", "indiana", "iowa", "kansas", "kentucky", "louisiana", "maine",
+		"maryland", "massachusetts", "michigan", "minnesota", "mississippi", "missouri", "montana", "nebraska",
+		"nevada", "new hampshire", "new jersey", "new mexico", "north carolina", "north dakota", "ohio",
+		"oklahoma", "oregon", "pennsylvania", "rhode island", "south carolina", "south dakota", "tennessee",
+		"texas", "utah", "vermont", "virginia", "west virginia", "wisconsin", "wyoming", "district of columbia",
+		"mclean", "honolulu", "salt lake city", "phoenix", "san diego", "portland", "minneapolis", "detroit",
+		"columbus", "raleigh", "nashville", "charlotte", "irvine", "new york metro", "bay area", "sf bay",
+	} {
+		m[s] = "US"
+	}
+	for _, s := range []string{"ontario", "british columbia", "quebec", "québec", "alberta", "manitoba", "nova scotia", "kitchener"} {
+		m[s] = "CA"
+	}
+	for s, cc := range map[string]string{
+		"sofia": "BG", "reykjavik": "IS", "reykjavík": "IS", "iceland": "IS", "costa rica": "CR", "kuwait": "KW",
+		"san josé": "CR", "belgrade": "RS", "riga": "LV", "vilnius": "LT", "budapest": "HU", "zagreb": "HR",
+		"tbilisi": "GE", "georgia (country)": "GE", "bahrain": "BH", "oman": "OM", "jordan": "JO", "pakistan": "PK",
+		"bangladesh": "BD", "sri lanka": "LK", "thailand": "TH", "bangkok": "TH", "jakarta": "ID", "hanoi": "VN",
+		"ho chi minh city": "VN", "lagos": "NG", "nairobi": "KE", "johannesburg": "ZA", "auckland": "NZ",
+		"perth": "AU", "brisbane": "AU", "osaka": "JP", "guadalajara": "MX", "lima": "PE", "peru": "PE",
+		"uruguay": "UY", "montevideo": "UY", "rotterdam": "NL", "the hague": "NL", "hamburg": "DE",
+		"cologne": "DE", "lyon": "FR", "porto": "PT", "valencia": "ES", "gdansk": "PL", "wroclaw": "PL",
+		"bratislava": "SK", "slovakia": "SK", "slovenia": "SI", "ljubljana": "SI", "cluj-napoca": "RO",
+		"iasi": "RO", "kyiv": "UA", "puerto rico": "PR", "singapore city": "SG", "noida": "IN", "chennai": "IN",
+		"delhi": "IN", "new delhi": "IN", "gurugram": "IN", "kolkata": "IN", "ahmedabad": "IN",
+	} {
+		m[s] = cc
+	}
+	return m
+}()
+
 var (
 	usStates = toSet("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC")
 	caProvs  = toSet("ON BC QC AB MB SK NS NB NL PE")
 
-	splitLocation = regexp.MustCompile(`\s*(?:[,;/|()·•]|\s[-–—]\s|\bor\b|\band\b)\s*`)
+	splitLocation = regexp.MustCompile(`(?i)\s*(?:[,;/|()·•]|\s[-–—]\s|\bor\b|\band\b)\s*`)
 	remoteWord    = regexp.MustCompile(`(?i)\b(remote|distributed|anywhere|work from home|wfh)\b`)
 	hybridWord    = regexp.MustCompile(`(?i)\bhybrid\b`)
 )
@@ -134,8 +169,17 @@ func ParseLocations(raw []string) Locations {
 				continue
 			}
 			key := strings.ToLower(strings.Trim(tok, ". "))
-			key = strings.TrimPrefix(key, "remote ")
-			key = strings.TrimSuffix(key, " remote")
+			for _, affix := range []string{"remote ", "remote", "greater "} {
+				key = strings.TrimPrefix(key, affix)
+			}
+			for _, affix := range []string{" remote", " locations", " location", " area", " metro"} {
+				key = strings.TrimSuffix(key, affix)
+			}
+			key = strings.TrimSpace(key)
+			if cc, ok := extraPlaces[key]; ok {
+				countries[cc] = true
+				continue
+			}
 			if p, ok := gazetteer[key]; ok {
 				ids[p.id] = true
 				countries[p.country] = true
