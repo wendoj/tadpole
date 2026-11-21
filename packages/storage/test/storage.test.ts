@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { FsBlobStore } from "../src/index.ts";
+import { FsBlobStore, resolveFsRoot } from "../src/index.ts";
 
 const dir = await mkdtemp(join(tmpdir(), "tadpole-blobs-"));
 const store = new FsBlobStore(dir);
@@ -18,5 +18,15 @@ describe("FsBlobStore", () => {
 
   it.each(["../etc/passwd", "/abs", "a//b", "cv/../../x", ""])("rejects unsafe key %j", async (key) => {
     await expect(store.put(key, "x")).rejects.toThrow(/invalid blob key/);
+  });
+});
+
+describe("resolveFsRoot", () => {
+  it("resolves relative roots from the workspace root, whichever app is running", () => {
+    const fromWeb = resolveFsRoot(".blobs", join(import.meta.dirname, "../../../apps/web"));
+    const fromWorker = resolveFsRoot(".blobs", join(import.meta.dirname, "../../../apps/worker"));
+    expect(fromWeb).toBe(fromWorker);
+    expect(fromWeb).toBe(join(import.meta.dirname, "../../../.blobs"));
+    expect(resolveFsRoot("/tmp/x")).toBe("/tmp/x");
   });
 });

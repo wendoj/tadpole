@@ -1,7 +1,8 @@
 // Blob storage behind one interface: Cloudflare R2 in deployed environments,
 // the local filesystem in development and tests (BLOB_DRIVER=fs).
+import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 export interface BlobStore {
@@ -98,9 +99,18 @@ export class R2BlobStore implements BlobStore {
   }
 }
 
+/** Each app runs with its own cwd, so relative roots resolve from the workspace root to stay shared. */
+export function resolveFsRoot(root: string, cwd = process.cwd()): string {
+  if (isAbsolute(root)) return root;
+  for (let dir = cwd; ; dir = dirname(dir)) {
+    if (existsSync(join(dir, "pnpm-workspace.yaml"))) return resolve(dir, root);
+    if (dirname(dir) === dir) return resolve(cwd, root);
+  }
+}
+
 export function blobStoreFromEnv(env: NodeJS.ProcessEnv = process.env): BlobStore {
   const driver = env.BLOB_DRIVER ?? "fs";
-  if (driver === "fs") return new FsBlobStore(env.BLOB_FS_ROOT ?? ".blobs");
+  if (driver === "fs") return new FsBlobStore(resolveFsRoot(env.BLOB_FS_ROOT ?? ".blobs"));
   if (driver === "r2") {
     const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET } = env;
     if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET) {
