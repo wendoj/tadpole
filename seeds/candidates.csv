@@ -1,0 +1,99 @@
+name,sectors,slugs
+Anthropic,tech;ai,anthropic
+OpenAI,tech;ai,openai
+Google DeepMind,tech;ai,deepmind;googledeepmind
+Wayve,tech;ai,wayve
+Synthesia,tech;ai,synthesia
+ElevenLabs,tech;ai,elevenlabs
+PolyAI,tech;ai,polyai
+Faculty,tech;ai,faculty;facultyai
+Stability AI,tech;ai,stabilityai
+Datadog,tech,datadog
+Pinterest,tech,pinterest
+Stripe,tech;fintech,stripe
+Cloudflare,tech,cloudflare
+Palantir,tech,palantir
+Spotify,tech,spotify
+Databricks,tech,databricks
+Snowflake,tech,snowflake;snowflakecomputing
+MongoDB,tech,mongodb
+Figma,tech,figma
+Airbnb,tech,airbnb
+Dropbox,tech,dropbox
+Reddit,tech,reddit
+Discord,tech,discord
+Coinbase,tech;fintech,coinbase
+Robinhood,tech;fintech,robinhood
+GitLab,tech,gitlab
+Elastic,tech,elastic
+Twilio,tech,twilio
+Okta,tech,okta
+Asana,tech,asana
+Notion,tech,notion
+Linear,tech,linear
+Vercel,tech,vercel
+Canva,tech,canva
+Atlassian,tech,atlassian
+Shopify,tech,shopify
+Lyft,tech,lyft
+Uber,tech,uber
+Bloomberg,tech;finance,bloomberg
+Arm,tech,arm
+Ocado Technology,tech,ocado;ocadotechnology
+Improbable,tech,improbable
+Snyk,tech,snyk
+Darktrace,tech,darktrace
+Monzo,tech;fintech,monzo
+Wise,tech;fintech,wise;transferwise
+Revolut,tech;fintech,revolut
+Starling Bank,tech;fintech,starlingbank;starling
+GoCardless,tech;fintech,gocardless
+Checkout.com,tech;fintech,checkoutcom;checkout
+Tide,tech;fintech,tide
+Deliveroo,tech,deliveroo
+Skyscanner,tech,skyscanner
+Trainline,tech,trainline
+Cleo,tech;fintech,cleo;meetcleo
+Marshmallow,tech;fintech,marshmallow
+Paddle,tech;fintech,paddle
+Thought Machine,tech;fintech,thoughtmachine
+Isomorphic Labs,tech;ai,isomorphiclabs
+Jane Street,quant,janestreet
+Hudson River Trading,quant,hudsonrivertrading;wehrtyou
+Jump Trading,quant,jumptrading
+Optiver,quant,optiver;optiverus
+IMC Trading,quant,imc;imctrading
+Five Rings,quant,fiverings;fiveringsllc
+DRW,quant,drw;drweng
+Flow Traders,quant,flowtraders
+Qube Research & Technologies,quant,quberesearchandtechnologies;qube
+Squarepoint Capital,quant,squarepointcapital;squarepoint
+XTX Markets,quant,xtxmarketstechnologies;xtxmarkets
+Tower Research Capital,quant,towerresearchcapital
+Akuna Capital,quant,akunacapital
+Old Mission,quant,oldmissioncapital
+Maven Securities,quant,mavensecurities;maven
+Marshall Wace,quant,marshallwace
+Man Group,quant;finance,mangroup;man
+Winton,quant,winton
+Susquehanna,quant,susquehanna;sig
+Millennium,quant;finance,millennium;mlp
+Point72,quant;finance,point72
+Citadel,quant;finance,citadel
+Citadel Securities,quant;finance,citadelsecurities
+Two Sigma,quant,twosigma
+G-Research,quant,gresearch
+Virtu Financial,quant,virtu
+Optiver Europe,quant,optivereurope
+Schonfeld,quant;finance,schonfeld
+Balyasny,quant;finance,balyasny;bamfunds
+Brevan Howard,finance,brevanhoward
+Rokos Capital,finance,rokos
+Evercore,finance;ib,evercore
+Lazard,finance;ib,lazard
+Moelis,finance;ib,moelis
+PJT Partners,finance;ib,pjtpartners
+Houlihan Lokey,finance;ib,houlihanlokey
+Centerview,finance;ib,centerview
+Jefferies,finance;ib,jefferies
+Rothschild & Co,finance;ib,rothschild;rothschildandco

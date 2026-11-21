@@ -1,5 +1,60 @@
 name,ats_type,board_slug,careers_url,sectors
-Monzo,greenhouse,monzo,https://monzo.com/careers,tech;fintech
-Wise,greenhouse,wise,https://wise.jobs,tech;fintech
-Deliveroo,greenhouse,deliveroo,https://careers.deliveroo.co.uk,tech
-Palantir,lever,palantir,https://www.palantir.com/careers,tech
+Airbnb,greenhouse,airbnb,,tech
+Akuna Capital,greenhouse,akunacapital,,quant
+Anthropic,greenhouse,anthropic,,tech;ai
+Asana,greenhouse,asana,,tech
+Cloudflare,greenhouse,cloudflare,,tech
+Coinbase,greenhouse,coinbase,,tech;fintech
+DRW,greenhouse,drweng,,quant
+Databricks,greenhouse,databricks,,tech
+Datadog,greenhouse,datadog,,tech
+Deliveroo,greenhouse,deliveroo,,tech
+Elastic,greenhouse,elastic,,tech
+ElevenLabs,ashby,elevenlabs,,tech;ai
+Faculty,ashby,faculty,,tech;ai
+Figma,greenhouse,figma,,tech
+Five Rings,greenhouse,fiveringsllc,,quant
+Flow Traders,greenhouse,flowtraders,,quant
+GitLab,greenhouse,gitlab,,tech
+GoCardless,greenhouse,gocardless,,tech;fintech
+Hudson River Trading,greenhouse,wehrtyou,,quant
+IMC Trading,greenhouse,imc,,quant
+Improbable,ashby,improbable,,tech
+Isomorphic Labs,greenhouse,isomorphiclabs,,tech;ai
+Jane Street,greenhouse,janestreet,,quant
+Jump Trading,greenhouse,jumptrading,,quant
+Linear,ashby,linear,,tech
+Man Group,greenhouse,mangroup,,quant;finance
+Marshmallow,ashby,marshmallow,,tech;fintech
+Maven Securities,ashby,maven,,quant
+MongoDB,greenhouse,mongodb,,tech
+Monzo,greenhouse,monzo,,tech;fintech
+Notion,ashby,notion,,tech
+Okta,greenhouse,okta,,tech
+OpenAI,ashby,openai,,tech;ai
+Optiver,greenhouse,optiverus,,quant
+Paddle,ashby,paddle,,tech;fintech
+Palantir,lever,palantir,,tech
+Pinterest,greenhouse,pinterest,,tech
+Point72,greenhouse,point72,,quant;finance
+PolyAI,greenhouse,polyai,,tech;ai
+Qube Research & Technologies,greenhouse,quberesearchandtechnologies,,quant
+Reddit,greenhouse,reddit,,tech
+Robinhood,greenhouse,robinhood,,tech;fintech
+Schonfeld,greenhouse,schonfeld,,quant;finance
+Snowflake,ashby,snowflake,,tech
+Snyk,ashby,snyk,,tech
+Spotify,lever,spotify,,tech
+Squarepoint Capital,greenhouse,squarepointcapital,,quant
+Stability AI,greenhouse,stabilityai,,tech;ai
+Stripe,greenhouse,stripe,,tech;fintech
+Synthesia,ashby,synthesia,,tech;ai
+Tide,greenhouse,tide,,tech;fintech
+Tower Research Capital,greenhouse,towerresearchcapital,,quant
+Trainline,ashby,trainline,,tech
+Twilio,greenhouse,twilio,,tech
+Vercel,greenhouse,vercel,,tech
+Virtu Financial,greenhouse,virtu,,quant
+Wayve,ashby,wayve,,tech;ai
+Winton,greenhouse,winton,,quant
+XTX Markets,greenhouse,xtxmarketstechnologies,,quant
