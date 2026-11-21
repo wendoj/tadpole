@@ -2,12 +2,76 @@ package source
 
 import (
 	"context"
-	"fmt"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/wendoj/tadpole/services/crawler/internal/fetch"
 )
 
-// Lever reads api.lever.co/v0/postings/{slug}?mode=json. Implemented in M1.
-type Lever struct{ BaseURL string }
+type Lever struct {
+	Client  *fetch.Client
+	BaseURL string
+}
+
+type leverPosting struct {
+	ID            string `json:"id"`
+	Text          string `json:"text"`
+	HostedURL     string `json:"hostedUrl"`
+	ApplyURL      string `json:"applyUrl"`
+	CreatedAt     int64  `json:"createdAt"`
+	WorkplaceType string `json:"workplaceType"`
+	Description   string `json:"description"`
+	Additional    string `json:"additional"`
+	Lists         []struct {
+		Text    string `json:"text"`
+		Content string `json:"content"`
+	} `json:"lists"`
+	Categories struct {
+		Location     string   `json:"location"`
+		AllLocations []string `json:"allLocations"`
+	} `json:"categories"`
+	SalaryDescription string `json:"salaryDescriptionPlain"`
+}
+
+func (l Lever) Host() string { return hostOf(l.BaseURL) }
 
 func (l Lever) Fetch(ctx context.Context, slug, etag string) (Result, error) {
-	return Result{Status: StatusError}, fmt.Errorf("lever %s: %w", slug, ErrUnsupported)
+	u := l.BaseURL + "/v0/postings/" + url.PathEscape(slug) + "?mode=json"
+	return get(ctx, l.Client, u, etag, func(b []byte) ([]RawJob, error) {
+		postings, err := decode[[]leverPosting](b)
+		if err != nil {
+			return nil, err
+		}
+		jobs := make([]RawJob, 0, len(postings))
+		for _, p := range postings {
+			var desc strings.Builder
+			desc.WriteString(p.Description)
+			for _, list := range p.Lists {
+				desc.WriteString("<h3>" + list.Text + "</h3><ul>" + list.Content + "</ul>")
+			}
+			desc.WriteString(p.Additional)
+
+			locs := p.Categories.AllLocations
+			if len(locs) == 0 {
+				locs = []string{p.Categories.Location}
+			}
+			var posted *time.Time
+			if p.CreatedAt > 0 {
+				t := time.UnixMilli(p.CreatedAt).UTC()
+				posted = &t
+			}
+			jobs = append(jobs, RawJob{
+				ExternalID:    p.ID,
+				Title:         p.Text,
+				Locations:     locs,
+				WorkplaceHint: p.WorkplaceType,
+				ApplyURL:      p.HostedURL,
+				HTML:          desc.String(),
+				PostedAt:      posted,
+				SalaryText:    p.SalaryDescription,
+			})
+		}
+		return jobs, nil
+	})
 }

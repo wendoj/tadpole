@@ -6,6 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
+	"net/url"
+	"time"
+
+	"github.com/wendoj/tadpole/services/crawler/internal/fetch"
 )
 
 // Status mirrors the crawl_results.status constraint.
@@ -18,16 +23,17 @@ const (
 	StatusError       Status = "error"
 )
 
-// RawJob is one posting as the ATS returned it. Body keeps the original JSON
-// so normalization can be re-run from R2 without crawling again.
+// RawJob is one posting with the fields every ATS provides, before normalization.
 type RawJob struct {
-	ExternalID string
-	Title      string
-	Locations  []string
-	ApplyURL   string
-	HTML       string
-	PostedAt   string
-	Body       json.RawMessage
+	ExternalID    string
+	Title         string
+	Locations     []string
+	WorkplaceHint string
+	ApplyURL      string
+	HTML          string
+	PostedAt      *time.Time
+	Deadline      *time.Time
+	SalaryText    string
 }
 
 type Result struct {
@@ -38,14 +44,13 @@ type Result struct {
 	Jobs       []RawJob
 }
 
-// Source is implemented once per ATS.
 type Source interface {
+	Host() string
 	Fetch(ctx context.Context, slug, etag string) (Result, error)
 }
 
 var ErrUnsupported = errors.New("ats not supported yet")
 
-// Registry maps companies.ats_type values to sources.
 type Registry map[string]Source
 
 func (r Registry) Get(ats string) (Source, error) {
@@ -54,4 +59,66 @@ func (r Registry) Get(ats string) (Source, error) {
 		return nil, fmt.Errorf("%w: %s", ErrUnsupported, ats)
 	}
 	return s, nil
+}
+
+func NewRegistry(c *fetch.Client) Registry {
+	return Registry{
+		"greenhouse": Greenhouse{Client: c, BaseURL: "https://boards-api.greenhouse.io"},
+		"lever":      Lever{Client: c, BaseURL: "https://api.lever.co"},
+		"ashby":      Ashby{Client: c, BaseURL: "https://api.ashbyhq.com"},
+	}
+}
+
+func hostOf(base string) string {
+	u, err := url.Parse(base)
+	if err != nil {
+		return base
+	}
+	return u.Host
+}
+
+// get performs the request and maps HTTP outcomes to a Result; parse runs only on 200.
+func get(ctx context.Context, c *fetch.Client, u, etag string, parse func([]byte) ([]RawJob, error)) (Result, error) {
+	res, err := c.Get(ctx, u, etag)
+	if err != nil {
+		return Result{Status: StatusError}, err
+	}
+	out := Result{HTTPStatus: res.Status, ETag: res.ETag}
+	switch res.Status {
+	case http.StatusOK:
+	case http.StatusNotModified:
+		out.Status = StatusNotModified
+		out.ETag = etag
+		return out, nil
+	case http.StatusNotFound:
+		out.Status = StatusNotFound
+		return out, nil
+	default:
+		out.Status = StatusError
+		return out, fmt.Errorf("unexpected HTTP %d", res.Status)
+	}
+	jobs, err := parse(res.Body)
+	if err != nil {
+		out.Status = StatusError
+		return out, fmt.Errorf("parse: %w", err)
+	}
+	out.Status, out.Raw, out.Jobs = StatusOK, res.Body, jobs
+	return out, nil
+}
+
+func decode[T any](b []byte) (T, error) {
+	var v T
+	err := json.Unmarshal(b, &v)
+	return v, err
+}
+
+func parseTime(s string) *time.Time {
+	if s == "" {
+		return nil
+	}
+	t, err := time.Parse(time.RFC3339, s)
+	if err != nil {
+		return nil
+	}
+	return &t
 }

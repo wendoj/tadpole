@@ -1,0 +1,238 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://www.jumptrading.com/hr/job?gh_jid=7976964",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 3462135,
+   "location": {
+    "name": "London"
+   },
+   "metadata": [
+    {
+     "id": 16497,
+     "name": "Employment Type",
+     "value": "Jump Trading - Intern",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 7976964,
+   "updated_at": "2026-08-18T18:20:18-04:00",
+   "requisition_id": null,
+   "title": "Campus AI Researcher, PhD/Postdoc (Intern)",
+   "company_name": "Jump Trading",
+   "first_published": "2026-07-13T08:39:06-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;p&gt;Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incentivising collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organisations and universities to solve problems.&lt;/p&gt;\n&lt;p data-renderer-start-pos=&quot;2993&quot;&gt;Our trading teams are each comprised of a dynamic group of traders, quantitative researchers, and engineers who work together to examine the global markets, seeking to understand the complexities of various traded products and exchanges. They leverage their impeccable statistical analysis and data mining skills, using the results of their research to make forecasts and develop profitable predictive trading models.&lt;/p&gt;\n&lt;p data-renderer-start-pos=&quot;2993&quot;&gt;&lt;strong&gt;What you will do:&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;We are seeking research scientists with a demonstrated ability to apply machine learning to achieve state-of-the-art capabilities in complex and challenging domains. The ideal person for this role will be capable of implementing an open-ended research project from concept to production and continuously improving model design, tools, and infrastructure. Potential projects may target any area of the quantitative research and monetisation process. We believe that successful research efforts require a fluid mix of skills including ML expertise, engineering pragmatism, statistics and market intuition.&lt;/p&gt;\n&lt;p&gt;Other duties as assigned or needed.&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Skills You’ll Need:&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Strong publication record at ICML, ICLR, AAAI, NeurIPS, UAI, KDD, or equivalent and/or contributions to open-source AI research&lt;/li&gt;\n&lt;li&gt;Strong general ML background with exposure to modern deep learning techniques and/or language modeling architectures (e.g. transformers, SSMs)&lt;/li&gt;\n&lt;li&gt;Solid development skills in Python and/or C++&lt;/li&gt;\n&lt;li&gt;Familiarity with ML libraries/frameworks such as PyTorch, TensorFlow, and/or JAX&lt;/li&gt;\n&lt;li&gt;Intellectual curiosity, versatility, and originality combined with a pragmatic outlook&lt;/li&gt;\n&lt;li&gt;Ability to thrive in a collaborative, team-oriented environment&lt;/li&gt;\n&lt;li&gt;Ability to reason through quantitative problems and communicate effectively with trading researchers&lt;/li&gt;\n&lt;li&gt;Reliable and predictable availability required&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;Bonus Points&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Experience with HPC and distributed large model training&lt;/li&gt;\n&lt;li&gt;Experience with GPU performance optimisation (CUDA or ROCm)&lt;/li&gt;\n&lt;li&gt;Experience with end-to-end model development&lt;/li&gt;\n&lt;li&gt;Strong opinions on best practices in ML research, tooling, and/or infrastructure&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;INTERNATIONAL STUDENTS are encouraged to apply.&amp;nbsp;&lt;/p&gt;",
+   "departments": [
+    {
+     "id": 4683,
+     "name": "Front Office ",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "offices": [
+    {
+     "id": 2448,
+     "name": "London",
+     "location": "London, United Kingdom",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": false,
+   "ai_opt_out_request_url": "http://app.greenhouse.io/ai_opt_out_request/job_post/7976964/ai_opt_out"
+  },
+  {
+   "absolute_url": "https://www.jumptrading.com/hr/job?gh_jid=7217856",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "education": "education_optional",
+   "internal_job_id": 3236891,
+   "location": {
+    "name": "London"
+   },
+   "metadata": [
+    {
+     "id": 16497,
+     "name": "Employment Type",
+     "value": "Full-time - Campus",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 7217856,
+   "updated_at": "2026-08-08T01:01:25-04:00",
+   "requisition_id": null,
+   "title": "Campus Crypto Researcher (Full-Time)",
+   "company_name": "Jump Trading",
+   "first_published": "2025-10-29T12:39:08-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;p&gt;&lt;strong&gt;About Jump and Jump Crypto&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.&lt;/p&gt;\n&lt;p&gt;Jump Crypto, the crypto division of Jump Trading Group, is committed to building and standing up critical infrastructure needed to catalyze the growth of the crypto ecosystem. We&#39;re builders, partners, and traders who take a long-term view of crypto&#39;s prospects and operate to unlock the full potential of open, community-driven networks. Since our inception as a skunkworks intern project in late 2015, we&#39;ve grown into a dynamic and seasoned team of high performing players across a range of functions. Today, we play an important role in the development of some of the largest and most innovative crypto communities.&lt;/p&gt;\n&lt;p&gt;As a Campus Full-Time Researcher at Jump Crypto, you will have the opportunity to partner with senior Leaders of Jump Crypto and other senior researchers to help shape the direction of our strategic efforts. The Researcher role is dynamic. Depending on your strengths and interests, you may be looking for macro-level trends that will inform the group’s future efforts, heads down on a nuanced issue advising our engineers or partners, producing valuable research reports, or advising our business development team on partnerships. You’ll use your deep knowledge of the crypto industry, computer science, distributed systems, consensus algorithms, networking, game theory and other disciplines relevant to blockchain technology to help identify, vet, and propose new business initiatives. The ideal candidate will know their strengths and contribute deeply to areas where they believe they can add the most value.&lt;/p&gt;\n&lt;p&gt;What You’ll Do:&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Monitor the broader crypto landscape and identify new opportunities for Jump Crypto.&lt;/li&gt;\n&lt;li&gt;Translate industry trends into actionable architecture, product, or investment strategy.&lt;/li&gt;\n&lt;li&gt;Aggregate information from technical repositories, research reports, white papers, industry relationships, Jump Crypto’s own data, as well as anecdotal feedback from our team or partners to produce valuable content, recommendations, or general advice to guide our group’s strategy.&lt;/li&gt;\n&lt;li&gt;Look to empower the broader Jump Crypto team through great research that facilitates better deals, more robust product insights for our engineers, and more strategic partnerships for our investment team.&lt;/li&gt;\n&lt;li&gt;Make material contributions to Jump Crypto’s partners through direct contributions or advice on code, tokenomics modeling, strategy, and other areas.&lt;/li&gt;\n&lt;li&gt;Produce actionable insights on incomplete data to drive decision making on investments and product strategy.&lt;/li&gt;\n&lt;li&gt;Identify early-stage opportunities for our investments, engineering, market making, and trading operations.&lt;/li&gt;\n&lt;li&gt;Feed research insights on new trends (such as MEV) or projects back to the group through strong writing or effective presentations.&lt;/li&gt;\n&lt;li&gt;Other duties as assigned or needed.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;Skills You’ll Need:&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Obsessed with the crypto industry and willing to follow its ever-evolving landscape to help guide the group’s efforts optionally on macro-level strategy or specific project architecture.&lt;/li&gt;\n&lt;li&gt;Well versed in one, or many disciplines material to blockchain development including, but not limited to, smart contracts, cryptography, crypto-economics, networking, consensus algorithms, distributed systems, and other related technologies.&lt;/li&gt;\n&lt;li&gt;An excellent communicator across both written and verbal channels, and able to effectively convey technical concepts clearly to the appropriate audience.&lt;/li&gt;\n&lt;li&gt;Able to balance open-ended, blue-sky research with actionable results.&lt;/li&gt;\n&lt;li&gt;Excited by the prospect of working in a fast-paced and lean organization with evolving focuses and priorities.&lt;/li&gt;\n&lt;li&gt;Kind, communicative, resourceful, self-sufficient, and able to work with internal and external stakeholders.&lt;/li&gt;\n&lt;li&gt;Reliable and predictable availability.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;hr&gt;\n&lt;p&gt;Benefits include:&lt;/p&gt;\n&lt;ul class=&quot;p-rich_text_list p-rich_text_list__bullet&quot; data-stringify-type=&quot;unordered-list&quot; data-indent=&quot;0&quot; data-border=&quot;0&quot;&gt;\n&lt;li data-stringify-indent=&quot;0&quot; data-stringify-border=&quot;0&quot;&gt;Private Medical, Vision and Dental Insurance&lt;/li&gt;\n&lt;li data-stringify-indent=&quot;0&quot; data-stringify-border=&quot;0&quot;&gt;Travel Medical Insurance&lt;/li&gt;\n&lt;li data-stringify-indent=&quot;0&quot; data-stringify-border=&quot;0&quot;&gt;Group Pension Scheme&lt;/li&gt;\n&lt;li data-stringify-indent=&quot;0&quot; data-stringify-border=&quot;0&quot;&gt;Group Life Assurance and Income Protection Schemes&lt;/li&gt;\n&lt;li data-stringify-indent=&quot;0&quot; data-stringify-border=&quot;0&quot;&gt;Paid Parental Leave&lt;/li&gt;\n&lt;li data-stringify-indent=&quot;0&quot; data-stringify-border=&quot;0&quot;&gt;Parking and Commuter Benefits&lt;/li&gt;\n&lt;/ul&gt;",
+   "departments": [
+    {
+     "id": 4683,
+     "name": "Front Office ",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "offices": [
+    {
+     "id": 2448,
+     "name": "London",
+     "location": "London, United Kingdom",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": false,
+   "ai_opt_out_request_url": "http://app.greenhouse.io/ai_opt_out_request/job_post/7217856/ai_opt_out"
+  },
+  {
+   "absolute_url": "https://www.jumptrading.com/hr/job?gh_jid=8242766",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 3566551,
+   "location": {
+    "name": "London"
+   },
+   "metadata": [
+    {
+     "id": 16497,
+     "name": "Employment Type",
+     "value": "Full-time - Experienced",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 8242766,
+   "updated_at": "2026-11-20T08:41:53-05:00",
+   "requisition_id": null,
+   "title": "C++ Software Engineer | Trading Team",
+   "company_name": "Jump Trading",
+   "first_published": "2026-09-30T08:26:01-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;p&gt;&lt;/p&gt;\n&lt;p&gt;Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incenting collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.&lt;/p&gt;\n&lt;p&gt;The quantitative trading teams at Jump Trading probe and examine the global markets, seeking to understand the complexities of various traded products and exchanges. They leverage their impeccable statistical analysis and data mining skills, using the results of their research to make forecasts and develop profitable predictive trading models.&lt;/p&gt;\n&lt;h3&gt;What You&#39;ll Do:&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;Design, implement, and optimize trading algorithms&lt;/li&gt;\n&lt;li&gt;Collaborate closely with team members to brainstorm, experiment, and execute innovative trading strategies&lt;/li&gt;\n&lt;li&gt;Perform comprehensive testing to ensure accuracy, stability, and minimize financial risk&lt;/li&gt;\n&lt;li&gt;Continuously improve our trading platform&#39;s performance with a focus on resource efficiency and hardware optimization&lt;/li&gt;\n&lt;li&gt;Foster a positive working environment and maintain strong relationships within the team&lt;/li&gt;\n&lt;li&gt;Other duties as assigned or needed&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h3&gt;Skills You&#39;ll Need:&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;Bachelor&#39;s or Master&#39;s degree in Computer Science, Engineering, or a related field&lt;/li&gt;\n&lt;li&gt;At least 5 years of experience in C++ development, with expertise in algorithmic trading systems&lt;/li&gt;\n&lt;li&gt;Track record of developing, deploying, and maintaining market order execution algorithms&lt;/li&gt;\n&lt;li&gt;Experience designing and implementing large-scale data processing and modeling systems on high-performance computing clusters&lt;/li&gt;\n&lt;li&gt;Exceptional problem-solving skills and an analytical mindset&lt;/li&gt;\n&lt;li&gt;Detail-oriented with a strong commitment to testing and quality assurance&lt;/li&gt;\n&lt;li&gt;Excellent communication and interpersonal skills, with a humble and cooperative attitude&lt;/li&gt;\n&lt;li&gt;Team player who values collaboration and shared success&lt;/li&gt;\n&lt;li&gt;Reliable and predictable availability&lt;/li&gt;\n&lt;/ul&gt;\n&lt;hr&gt;\n&lt;h3&gt;Benefits include:&lt;/h3&gt;\n&lt;ul&gt;\n&lt;li&gt;Private Medical, Vision and Dental Insurance&lt;/li&gt;\n&lt;li&gt;Travel Medical Insurance&lt;/li&gt;\n&lt;li&gt;Group Pension Scheme&lt;/li&gt;\n&lt;li&gt;Group Life Assurance and Income Protection Schemes&lt;/li&gt;\n&lt;li&gt;Paid Parental Leave&lt;/li&gt;\n&lt;li&gt;Parking and Commuter Benefits&lt;/li&gt;\n&lt;/ul&gt;",
+   "departments": [
+    {
+     "id": 4683,
+     "name": "Front Office ",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "offices": [
+    {
+     "id": 2448,
+     "name": "London",
+     "location": "London, United Kingdom",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": false,
+   "ai_opt_out_request_url": "http://app.greenhouse.io/ai_opt_out_request/job_post/8242766/ai_opt_out"
+  },
+  {
+   "absolute_url": "https://www.jumptrading.com/hr/job?gh_jid=8027938",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 3480188,
+   "location": {
+    "name": "Hong Kong; Shanghai; Singapore"
+   },
+   "metadata": [
+    {
+     "id": 16497,
+     "name": "Employment Type",
+     "value": "Jump Trading - Intern",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 8027938,
+   "updated_at": "2026-08-28T07:28:48-04:00",
+   "requisition_id": null,
+   "title": "Campus AI/ML Researcher (Intern)",
+   "company_name": "Jump Trading",
+   "first_published": "2026-08-24T03:43:03-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;p&gt;&lt;span id=&quot;e84a3e78-75b9-4ad7-b42d-c530d03a534e&quot; style=&quot;font-family: helvetica, arial, sans-serif;&quot; data-renderer-mark=&quot;true&quot; data-mark-type=&quot;annotation&quot; data-mark-annotation-type=&quot;inlineComment&quot; data-id=&quot;e84a3e78-75b9-4ad7-b42d-c530d03a534e&quot;&gt;Jump Trading Group is committed to world class research. We empower exceptional talents in Mathematics, Physics, and Computer Science to seek scientific boundaries, push through them, and apply cutting edge research to global financial markets. Our culture is unique. Constant innovation requires fearlessness, creativity, intellectual honesty, and a relentless competitive streak. We believe in winning together and unlocking unique individual talent by incentivizing collaboration and mutual respect. At Jump, research outcomes drive more than superior risk adjusted returns. We design, develop, and deploy technologies that change our world, fund start-ups across industries, and partner with leading global research organizations and universities to solve problems.&lt;/span&gt;&lt;/p&gt;\n&lt;p data-renderer-start-pos=&quot;2993&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Our trading teams are each comprised of a dynamic group of traders, quantitative researchers, and engineers who work together to examine the global markets, seeking to understand the complexities of various traded products and exchanges. They leverage their impeccable statistical analysis and data mining skills, using the results of their research to make forecasts and develop profitable predictive trading models.&lt;/span&gt;&lt;/p&gt;\n&lt;p&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;-------------------------------&lt;/span&gt;&lt;br&gt;&lt;em&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;*Candidates should be interested in working in Asia for their full-time job after graduation.&lt;/span&gt;&lt;/em&gt;&lt;/p&gt;\n&lt;p&gt;&lt;em&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;*INTERNATIONAL STUDENTS are encouraged to apply.&amp;nbsp;&lt;/span&gt;&lt;/em&gt;&lt;br&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;-------------------------------&lt;/span&gt;&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Who Should Apply?&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;We are seeking researchers with a demonstrated ability to apply machine learning to achieve state-of-the-art capabilities in complex and challenging domains.&amp;nbsp;&lt;/span&gt;&lt;/li&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;The ideal person for this role will be capable of implementing an open-ended research project from concept to production and continuously improving model design, tools, and infrastructure.&amp;nbsp;&lt;/span&gt;&lt;/li&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Potential projects may target any area of the quantitative research and monetization process. We believe that successful research efforts require a fluid mix of skills including ML expertise, engineering pragmatism, statistics and market intuition.&lt;/span&gt;&lt;/li&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;No prior knowledge of finance or trading is necessary. We’ll give you the training that you’ll need.&lt;/span&gt;&lt;/li&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Other duties as assigned or needed.&lt;/span&gt;&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Skills You&#39;ll Need:&amp;nbsp;&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Creative thinkers who are driven, self-motivated, and eager to solve challenging problems with a pragmatic outlook&lt;/span&gt;&lt;/li&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Strong publication record at ICML, ICLR, AAAI, NeurIPS, UAI, KDD, or equivalent and/or contributions to open-source AI research&lt;/span&gt;&lt;/li&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Familiarity with ML libraries/frameworks such as PyTorch, TensorFlow, and/or JAX&lt;/span&gt;&lt;/li&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Proficiency in Python and/or C++&lt;/span&gt;&lt;/li&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Ability to thrive in a collaborative, team-oriented environment&lt;/span&gt;&lt;/li&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Ability to reason through quantitative problems and communicate effectively with trading researchers&lt;/span&gt;&lt;/li&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Strong general ML background with exposure to modern deep learning techniques and/or language modeling architectures (e.g. transformers, SSMs)&lt;/span&gt;&lt;/li&gt;\n&lt;li style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;Reliable and predictable availability required&lt;/span&gt;&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;span style=&quot;font-family: helvetica, arial, sans-serif;&quot;&gt;If you have outstanding skills in math, ML, and programming, and you are curious about the challenge of improving research with daily feedback from competitive markets, we hope you’ll apply.&lt;/span&gt;&lt;/p&gt;\n&lt;p&gt;&lt;span style=&quot;font-size: 10pt; font-family: helvetica, arial, sans-serif;&quot;&gt;&lt;strong&gt;&amp;nbsp;&lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;",
+   "departments": [
+    {
+     "id": 4683,
+     "name": "Front Office ",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "offices": [
+    {
+     "id": 74800,
+     "name": "Hong Kong",
+     "location": "Hong Kong",
+     "child_ids": [],
+     "parent_id": null
+    },
+    {
+     "id": 19559,
+     "name": "Shanghai",
+     "location": "China",
+     "child_ids": [],
+     "parent_id": null
+    },
+    {
+     "id": 2449,
+     "name": "Singapore",
+     "location": "Singapore",
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": false,
+   "ai_opt_out_request_url": "http://app.greenhouse.io/ai_opt_out_request/job_post/8027938/ai_opt_out"
+  }
+ ],
+ "meta": {
+  "total": 4
+ }
+}

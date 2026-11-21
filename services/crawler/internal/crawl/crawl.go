@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"log/slog"
-	"net/url"
 	"sync/atomic"
 	"time"
 
@@ -22,13 +21,6 @@ const (
 	leaseDuration = 10 * time.Minute
 	maxPerRun     = 10_000
 )
-
-// Hosts used for per-host rate limiting. Every board on an ATS shares a host.
-var atsHosts = map[string]string{
-	"greenhouse": "boards-api.greenhouse.io",
-	"lever":      "api.lever.co",
-	"ashby":      "api.ashbyhq.com",
-}
 
 type Crawler struct {
 	Store       *store.Store
@@ -108,9 +100,7 @@ func (c *Crawler) crawlOne(ctx context.Context, runID string, co db.ClaimDueComp
 
 	src, err := c.Sources.Get(co.AtsType)
 	if err == nil {
-		if host, ok := atsHosts[co.AtsType]; ok {
-			err = c.Limiter.Wait(ctx, host)
-		}
+		err = c.Limiter.Wait(ctx, src.Host())
 	}
 	if err == nil {
 		etag := ""
@@ -173,13 +163,4 @@ func (c *Crawler) Loop(ctx context.Context) {
 		case <-t.C:
 		}
 	}
-}
-
-// Host returns the hostname of a URL, for rate limiting custom career pages (M7).
-func Host(raw string) string {
-	u, err := url.Parse(raw)
-	if err != nil {
-		return ""
-	}
-	return u.Hostname()
 }

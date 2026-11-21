@@ -13,6 +13,7 @@ import (
 
 	"github.com/wendoj/tadpole/services/crawler/internal/config"
 	"github.com/wendoj/tadpole/services/crawler/internal/crawl"
+	"github.com/wendoj/tadpole/services/crawler/internal/fetch"
 	"github.com/wendoj/tadpole/services/crawler/internal/metrics"
 	"github.com/wendoj/tadpole/services/crawler/internal/ratelimit"
 	"github.com/wendoj/tadpole/services/crawler/internal/server"
@@ -48,7 +49,7 @@ func run(log *slog.Logger) error {
 	c := &crawl.Crawler{
 		Metrics:     m,
 		Store:       st,
-		Sources:     source.Registry{"greenhouse": source.Greenhouse{}, "lever": source.Lever{}},
+		Sources:     source.NewRegistry(fetch.New()),
 		Limiter:     ratelimit.New(cfg.HostRPS, 4),
 		Concurrency: cfg.Concurrency,
 		Interval:    cfg.Interval,

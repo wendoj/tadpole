@@ -18,6 +18,8 @@ import (
 
 type okSource struct{}
 
+func (okSource) Host() string { return "test.example" }
+
 func (okSource) Fetch(context.Context, string, string) (source.Result, error) {
 	return source.Result{Status: source.StatusNotModified, HTTPStatus: 304, ETag: `W/"abc"`}, nil
 }
