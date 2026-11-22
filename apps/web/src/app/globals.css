@@ -139,6 +139,7 @@
   --container-headline: 18ch;
 
   --animate-loader: tp-loader var(--duration-loader) linear infinite;
+  --animate-swim: pond-swim 2.4s ease-in-out infinite;
 
   --radius-tag: 6px;
   --radius-panel: 12px;

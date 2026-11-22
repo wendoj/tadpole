@@ -27,8 +27,8 @@ export function PondTile({ className, swimming = false }: { className?: string; 
       </svg>
       <Mark
         className={cx(
-          "absolute top-[58%] left-1/2 h-10 -translate-x-1/2 text-fg-on-brand",
-          swimming && "motion-safe:animate-[pond-swim_2.4s_ease-in-out_infinite]",
+          "absolute bottom-5 left-1/2 h-10 -translate-x-1/2 text-fg-on-brand",
+          swimming && "motion-safe:animate-swim",
         )}
       />
     </div>

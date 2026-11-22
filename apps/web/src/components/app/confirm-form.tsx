@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { type ConfirmState, confirmProfile } from "@/app/actions";
-import { buttonClasses, InlineAlert, Meta } from "@/components/ui";
+import { Button, InlineAlert, Meta } from "@/components/ui";
 import { GB_WORK_STATUSES, UK_PLACES, YEAR_LABELS } from "@/lib/places";
 
 type Defaults = {
@@ -120,14 +120,9 @@ export function ConfirmForm({ defaults, fromCv }: { defaults: Defaults; fromCv?:
       </fieldset>
 
       {state.error && <InlineAlert>{state.error}</InlineAlert>}
-      <button
-        type="submit"
-        aria-busy={pending || undefined}
-        disabled={pending}
-        className={buttonClasses({ variant: "primary", size: "lg", className: "self-start" })}
-      >
-        {pending ? "Finding your matches…" : "Show my matches"}
-      </button>
+      <Button type="submit" variant="primary" size="lg" pending={pending} className="self-start">
+        Show my matches
+      </Button>
     </form>
   );
 }

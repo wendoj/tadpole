@@ -1,6 +1,6 @@
 "use client";
 import { useId, useState } from "react";
-import { Button, Heading, InlineAlert, Text } from "@/components/ui";
+import { Button, Heading, InlineAlert, Text, TextButton } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 
 type Props = { reason: string; callbackURL: string; google: boolean; onClose?: () => void };
@@ -67,9 +67,9 @@ export function SignInPanel({ reason, callbackURL, google, onClose }: Props) {
         </div>
       )}
       {onClose && (
-        <button type="button" onClick={onClose} className="mt-3 text-label text-fg-subtle underline">
+        <TextButton tone="subtle" onClick={onClose} className="mt-3">
           Not now
-        </button>
+        </TextButton>
       )}
     </section>
   );

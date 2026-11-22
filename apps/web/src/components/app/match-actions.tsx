@@ -27,23 +27,27 @@ export function SignupHost({ google }: { google: boolean }) {
 
 export function SaveButton({ jobId, saved }: { jobId: string; saved: boolean }) {
   const [pending, start] = useTransition();
-  return (
-    <Button
-      pending={pending}
-      onClick={() =>
-        start(async () => {
-          const r = await toggleSave(jobId, !saved);
-          if (r.needsAccount) {
-            openSignup({
-              reason: "Save roles to your account",
-              next: `/matches?then=save:${encodeURIComponent(jobId)}`,
-            });
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }
-        })
+  const toggle = () =>
+    start(async () => {
+      const r = await toggleSave(jobId, !saved);
+      if (r.needsAccount) {
+        openSignup({
+          reason: "Save roles to your account",
+          next: `/matches?then=save:${encodeURIComponent(jobId)}`,
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
-    >
-      {saved ? "Saved" : "Save"}
+    });
+  if (saved) {
+    return (
+      <Button icon="check" pending={pending} onClick={toggle} label="Saved. Remove from saved roles">
+        Saved
+      </Button>
+    );
+  }
+  return (
+    <Button pending={pending} onClick={toggle}>
+      Save
     </Button>
   );
 }

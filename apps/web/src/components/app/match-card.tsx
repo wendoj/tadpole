@@ -24,9 +24,11 @@ export function FirstMatchCard({ match }: { match: MatchRow }) {
             "Your CV is one of the closest fits for this role. The reason is on its way."}
         </Text>
       </div>
-      <Text tone="on-brand-subtle" numeric className="mt-4">
-        {deadlineText(match.closesAt, match.rolling)}
-      </Text>
+      {(match.closesAt || match.rolling) && (
+        <Text tone="on-brand-subtle" numeric className="mt-4">
+          {deadlineText(match.closesAt, match.rolling)}
+        </Text>
+      )}
       <Link href="/matches" className={buttonClasses({ variant: "go", size: "lg", className: "mt-8" })}>
         See all matches
       </Link>
@@ -67,9 +69,11 @@ export function MatchItem({
             Fit {match.llmScore}
           </Meta>
         )}
-        <Meta tone="faint" className="ml-auto tabular-nums">
-          {deadlineText(match.closesAt, match.rolling)}
-        </Meta>
+        {(match.closesAt || match.rolling) && (
+          <Meta tone="faint" className="ml-auto tabular-nums">
+            {deadlineText(match.closesAt, match.rolling)}
+          </Meta>
+        )}
       </div>
       <Heading as="h3" size="heading">
         {match.title}
