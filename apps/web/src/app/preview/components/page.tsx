@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { MatchFilters, ModeSwitch } from "@/components/marketing/controls";
+import { ControlDemos, MatchFilters, ModeSwitch } from "@/components/marketing/controls";
 import {
   Button,
   buttonClasses,
@@ -86,6 +86,9 @@ export default function ComponentsShowcase() {
         <MatchFilters />
       </Row>
 
+      <Row title="Form controls">
+        <ControlDemos />
+      </Row>
       <Row title="Status">
         <div className="flex flex-wrap gap-6">
           {statuses.map((s) => (

@@ -28,13 +28,23 @@ export function StatementCard({
 type PanelProps = {
   children?: ReactNode;
   as?: "div" | "section" | "aside";
+  /** none for lists whose rows carry their own padding. */
+  inset?: "none" | "md" | "lg";
   className?: string;
 };
 
+const panelInset = { none: "", md: "p-4", lg: "p-6" } as const;
+
 /** The quiet register's container: a raised panel with a 1px line. Never nested. */
-export function Panel({ children, as: Tag = "div", className }: PanelProps) {
+export function Panel({ children, as: Tag = "div", inset = "none", className }: PanelProps) {
   return (
-    <Tag className={cx("overflow-hidden rounded-shell border border-line bg-surface-raised", className)}>
+    <Tag
+      className={cx(
+        "overflow-hidden rounded-shell border border-line bg-surface-raised",
+        panelInset[inset],
+        className,
+      )}
+    >
       {children}
     </Tag>
   );

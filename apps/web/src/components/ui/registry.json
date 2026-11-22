@@ -78,6 +78,41 @@
       "source": "src/components/ui/index.ts",
       "status": "internal",
       "note": "Barrel."
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "source": "src/components/ui/input.tsx",
+      "status": "stable",
+      "note": "One-line text field at control height."
+    },
+    {
+      "id": "checkbox",
+      "name": "Checkbox",
+      "source": "src/components/ui/checkbox.tsx",
+      "status": "stable",
+      "note": "Native checkbox with a drawn box; plain or card look (from BoardUI)."
+    },
+    {
+      "id": "switch",
+      "name": "Switch",
+      "source": "src/components/ui/switch.tsx",
+      "status": "stable",
+      "note": "On/off setting that applies straight away (from BoardUI)."
+    },
+    {
+      "id": "badge",
+      "name": "Badge",
+      "source": "src/components/ui/badge.tsx",
+      "status": "stable",
+      "note": "Small mono count next to a nav item or filter."
+    },
+    {
+      "id": "stat-tabs",
+      "name": "StatTabs",
+      "source": "src/components/ui/stat-tabs.tsx",
+      "status": "stable",
+      "note": "Counts that double as a view switch (from BoardUI stat cards)."
     }
   ]
 }

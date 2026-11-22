@@ -1,7 +1,21 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 
-export type IconName = "clock" | "check" | "wait" | "doc" | "alert" | "upload";
+export type IconName =
+  | "clock"
+  | "check"
+  | "wait"
+  | "doc"
+  | "alert"
+  | "upload"
+  | "list"
+  | "bookmark"
+  | "bell"
+  | "settings"
+  | "arrow-right"
+  | "close"
+  | "lock"
+  | "plus";
 
 const paths: Record<IconName, ReactNode> = {
   clock: (
@@ -27,6 +41,25 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   upload: <path d="M8 12V3m0 0L4 7m4-4 4 4" />,
+  list: <path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" />,
+  bookmark: <path d="M4 2.5h8v11L8 10.5l-4 3z" />,
+  bell: <path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3zM6.5 14h3" />,
+  settings: (
+    <>
+      <path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6" />
+      <circle cx="10" cy="4.5" r="1.5" />
+      <circle cx="6" cy="11.5" r="1.5" />
+    </>
+  ),
+  "arrow-right": <path d="M3 8h10m0 0L9 4m4 4-4 4" />,
+  close: <path d="m4 4 8 8M12 4l-8 8" />,
+  lock: (
+    <>
+      <rect x="3.5" y="7" width="9" height="6.5" rx="1" />
+      <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+    </>
+  ),
+  plus: <path d="M8 3v10M3 8h10" />,
 };
 
 type IconProps = {
