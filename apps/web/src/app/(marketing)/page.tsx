@@ -6,6 +6,7 @@ import { placeNames } from "@/components/app/match-card";
 import { StartForm } from "@/components/app/start-form";
 import { Lockup } from "@/components/brand/mark";
 import { DotGrid } from "@/components/marketing/dot-grid";
+import { HandNote } from "@/components/marketing/hand-note";
 import { OpenBoard } from "@/components/marketing/open-board";
 import { SiteNav } from "@/components/marketing/site-nav";
 import { buttonClasses, Heading, Icon, type IconName, Meta, Text } from "@/components/ui";
@@ -41,15 +42,17 @@ const EXAMPLES = [
     cv: "Analysed 2M card transactions in PostgreSQL",
     when: "Rolling, apply early",
   },
-  {
-    title: "Spring Week, Technology",
-    where: "An asset manager · London",
-    fit: 78,
-    why: "You're a first-year Computer Science student, which is who this week is for.",
-    cv: "BSc Computer Science, first year",
-    when: "Closes 3 Jan, in 52 days",
-  },
 ];
+
+// Shown only in the hero's tilted card, so the matches frame below doesn't repeat it.
+const PEEK = {
+  title: "Spring Week, Technology",
+  where: "An asset manager · London",
+  fit: 78,
+  why: "You're a first-year Computer Science student, which is who this week is for.",
+  cv: "BSc Computer Science, first year",
+  when: "Closes 3 Jan, in 52 days",
+};
 
 const STEPS = [
   { title: "Drop your CV", body: "A PDF up to 5 MB. Your name, email and phone number are removed first." },
@@ -132,6 +135,34 @@ function CvPill() {
   );
 }
 
+/** What a match looks like, tilted under the intro so the hero shows the result as well as the ask. */
+function PeekMatch() {
+  const m = PEEK;
+  return (
+    <figure className="mt-12 hidden max-w-sm -rotate-2 rounded-card bg-surface-chrome p-5 shadow-float lg:block">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="truncate text-body font-medium text-fg">{m.title}</p>
+        <p className="flex shrink-0 items-baseline gap-1">
+          <span className="font-display text-heading text-fg tabular-nums">{m.fit}</span>
+          <Meta as="span" tone="subtle" weight="regular">
+            fit
+          </Meta>
+        </p>
+      </div>
+      <Meta tone="subtle" weight="regular">
+        {m.where}
+      </Meta>
+      <p className="mt-3 text-label text-fg-subtle">
+        From your CV: <span className="rounded-tag bg-highlight px-1 py-0.5 text-fg">{m.cv}</span>
+      </p>
+      <p className="mt-4 flex justify-between border-t border-line pt-3 font-mono text-caption text-fg-faint tabular-nums">
+        <span>Example</span>
+        <span>{m.when}</span>
+      </p>
+    </figure>
+  );
+}
+
 function Hero({ board, now }: { board: Board | null; now: number }) {
   return (
     <header className={`${pad} pt-14 pb-20 md:pt-20 md:pb-28`}>
@@ -146,22 +177,19 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
               Free, and no account needed.
             </Text>
             <Updated board={board} now={now} />
-            {/* Phones only: the upload sits below the fold there, so the same action needs a way to it. */}
-            <a
-              href="#start"
-              className={buttonClasses({
-                variant: "primary",
-                size: "lg",
-                icon: true,
-                className: "mt-8 lg:hidden",
-              })}
-            >
-              <Icon name="upload" />
-              Drop your CV
-            </a>
+            <PeekMatch />
           </div>
         </Effects>
-        <Effect delay={250} slide={{ offset: 16 }} blur={{ initialBlur: 4 }} fade className="lg:col-span-7">
+        <Effect
+          delay={250}
+          slide={{ offset: 16 }}
+          blur={{ initialBlur: 4 }}
+          fade
+          className="relative lg:col-span-7"
+        >
+          <HandNote direction="down" className="mb-1 ml-6 lg:absolute lg:right-16 lg:bottom-full lg:mb-0">
+            drop your CV here
+          </HandNote>
           <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand p-3 sm:p-6">
             <DotGrid className="inset-0 -z-10 size-full" />
             <section
@@ -244,7 +272,7 @@ function ProductFrame() {
             <Lockup className="text-body" />
             <div className="mt-6 flex flex-col gap-1 text-label">
               <span className="flex items-center justify-between rounded-tag bg-surface-sunken px-2.5 py-1.5 font-medium text-fg">
-                Matches <span className="tabular-nums text-fg-subtle">3</span>
+                Matches <span className="tabular-nums text-fg-subtle">{EXAMPLES.length}</span>
               </span>
               <span className="px-2.5 py-1.5 text-fg-subtle">Saved</span>
               <span className="px-2.5 py-1.5 text-fg-subtle">Settings</span>

@@ -1,0 +1,60 @@
+import { cx } from "@/components/ui";
+
+// Authored arrows, one stroke each with a two-stroke head. pathLength="1" lets CSS draw them in.
+const arrows = {
+  right: {
+    viewBox: "0 0 132 64",
+    shaft: "M6 10 C 46 2, 92 8, 120 44",
+    head: "M104 42 L121 46 L119 29",
+    size: "h-16 w-32",
+  },
+  down: {
+    viewBox: "0 0 64 84",
+    shaft: "M22 6 C 4 32, 12 58, 42 74",
+    head: "M27 73 L44 76 L42 59",
+    size: "h-20 w-16",
+  },
+} as const;
+
+/**
+ * A hand-written note with a drawn arrow that points at the thing it names. Decoration: the thing
+ * itself is labelled in the interface, so the note is hidden from screen readers.
+ */
+export function HandNote({
+  children,
+  direction,
+  className,
+}: {
+  children: string;
+  direction: keyof typeof arrows;
+  className?: string;
+}) {
+  const a = arrows[direction];
+  return (
+    <span
+      aria-hidden
+      className={cx(
+        "pointer-events-none flex text-fg-link",
+        direction === "right" ? "items-end gap-1" : "flex-col items-start",
+        className,
+      )}
+    >
+      <span className="hand-note -rotate-3 whitespace-nowrap font-hand text-title leading-none">
+        {children}
+      </span>
+      <svg
+        aria-hidden
+        viewBox={a.viewBox}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={cx("hand-arrow shrink-0", a.size, direction === "down" && "ml-6")}
+      >
+        <path d={a.shaft} pathLength="1" />
+        <path d={a.head} pathLength="1" className="hand-arrow-head" />
+      </svg>
+    </span>
+  );
+}

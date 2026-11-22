@@ -186,6 +186,7 @@ There are two registers:
 
 - **Gabarito** sets display, headline, title, card-title and heading. Weights are 500 for large sizes and 600 for card titles and headings. It is never used below 20px.
 - **Geist** sets all body and interface text.
+- **Caveat** (600) sets the hero's one hand-written note, in ultramarine. Nowhere else.
 - **Geist Mono** sets dates, times, counts in tables and window-chrome URLs, where it reads as data. Never buttons or headings.
 - **Two-tone heading:** the `Heading` component's `continuation` prop puts a second sentence on its own line in slate-400. Each half is a full sentence.
 - Every time, date, count and score uses tabular numerals.
@@ -196,7 +197,7 @@ There are two registers:
 - Spacing uses a 4px grid. Landing bands use 80px of vertical padding, 112px from md up.
 - **Canvas frame (landing):** the content column has 1px side rails from md up. Each band starts with a hairline top border, and `.rail-cut` draws a 7px square handle where that border meets each rail.
 - **Nav (landing):** sticky and frosted (`bg-surface-page/80` with a blur), inside the rails. Its bottom hairline appears once the page scrolls. "Drop your CV" joins "Sign in" only after the hero's upload has scrolled out of view.
-- **Hero:** inside the rails like every other band, on the paper ground. The heading spans the column on two lines. Under it, a 12-column grid puts the intro and updated line in 5 columns and the upload window, on an ultramarine panel, in 7. On phones the window drops below the intro and a "Drop your CV" button links to it.
+- **Hero:** inside the rails like every other band, on the paper ground. The heading spans the column on two lines. Under it, a 12-column grid puts the intro, the updated line and a tilted example match in 5 columns, and the upload window, on an ultramarine panel, in 7. A hand-written "drop your CV here" with a drawn arrow points down at the upload. On phones the example match hides and the note and window follow the intro.
 - Operate screens cap text at 56ch and use 36px controls.
 - **Time ruler:** deadlines share one horizontal axis, and each is also written as text ("Closes 28 Nov, in 16 days").
 - Mobile web is a first-class target. Grids stack to one column at 390px.
@@ -243,6 +244,8 @@ There are two registers:
 - **Inline pill (hero heading):** "CV" is set as a lime pill with the `doc` icon (`.inline-pill`), sized in em so it scales with the heading. It is the word itself, not an extra label.
 - **Icons:** one set, `Icon` in `components/ui/icon.tsx`: 16px line icons drawn in Lucide's style, `currentColor`, stroke matched to the text weight. No sticker or illustration packs. Each icon names what it sits beside: `cap` for eligibility, `clock` for deadlines, `lock` for privacy, `arrow-right` for applying, `doc` for the CV, `bookmark` for keeping matches, `sparkle` for the first match.
 - **Brand band:** `BrandBand` heads a card with an ultramarine strip, the dot grid and one icon in a lime tile. It replaces pictures on `/start`, the first match, the sidebar's "Keep your matches" card, and the mascot's pond tile.
+- **Hand note:** `HandNote` pairs a Caveat note with an authored SVG arrow that points at what it names. The words fade in, then the arrow draws from its tail and its head follows. Hidden from screen readers, since the upload labels itself.
+- **Peek match:** a white example match tilted 2 degrees under the hero intro, with `shadow-float`, so the first screen shows the result as well as the ask. Its role is not repeated in the matches frame below.
 - **Updated line:** a still live-green dot and "76 roles, updated 12 min ago" from the last finished crawl, under the hero intro. Past 24 hours it reads "Checked several times a day" with no dot. Nothing pulses.
 - **Native controls:** radios, checkboxes and range inputs take the selected colour through `accent-color`.
 - **App shell, match board, form controls:** see `apps/web/src/components/app` and `/preview/components`.

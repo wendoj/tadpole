@@ -128,6 +128,8 @@
   --color-type-other-fg: var(--palette-slate-600);
 
   --font-display: var(--font-gabarito), system-ui, sans-serif;
+  /* The hero's one hand-written note. Nowhere else. */
+  --font-hand: var(--font-caveat), cursive;
   --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
@@ -275,6 +277,33 @@ a {
   text-decoration: underline dotted var(--color-fg-link);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.16em;
+}
+/*
+ * The hero's hand-written note: the words fade in, then the arrow draws from its tail and its head
+ * follows. Under reduced motion both are simply there.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hand-note {
+    animation: fade var(--duration-enter) var(--ease-enter) 700ms both;
+  }
+  .hand-arrow path {
+    stroke-dasharray: 1;
+    animation: draw 600ms var(--ease-swap) 900ms both;
+  }
+  .hand-arrow .hand-arrow-head {
+    animation-delay: 1400ms;
+    animation-duration: 200ms;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 /* The dot grid fades out toward the bottom of its panel. */
 .dot-grid {
