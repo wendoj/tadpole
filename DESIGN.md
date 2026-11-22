@@ -176,6 +176,8 @@ components:
 
 The world is called **Painted pond**. Old paintings, dithered into ultramarine, hold the real product UI. It combines two references the founder picked: Orbit (halftone ultramarine, a classical figure, ink and paper buttons) and Qredible (a blue sky, a serif headline, product UI floating over a landscape).
 
+The app's dashboard and controls started from BoardUI's free MIT components (sidebar, stat cards, switch, checkbox card, file upload), rebuilt on native elements with tadpole tokens instead of copied. Measured reports of both references are in `docs/design/taste/`.
+
 Product truth lives in `PRODUCT.md`: the voice, where the mascot can appear, and the no-invention rule (no invented users, testimonials, logos, metrics or speed figures). This file covers how things look. The landing page's direction contract is in `apps/web/.impeccable/surfaces/src-app-page-tsx.md`.
 
 There are two registers:
@@ -250,7 +252,13 @@ There are two registers:
 - **Art card (landing):** an ink card with 8px corners and a painting behind it. A product UI panel is centred in it, with the serif title and one line of body text at the bottom on an ink scrim.
 - **Board strip:** a 44px band under the nav, ruled top and bottom with `line-on-brand`. It holds a label and a marquee of employer names in mono. The marquee moves only under `motion-safe`.
 - **Employer grid:** a bordered cell grid of employer names in serif, labelled as boards tadpole checks, never as partners or customers.
-- **Match row (quiet):** the type chip, the role, the employer, the score, the deadline and a status glyph plus word.
+- **App shell:** signed-in screens (matches, settings) use `AppShell`.
+  - On wide screens: a 256px shell-coloured sidebar with the lockup, nav with a match count, the next deadline, and at the bottom either the account email or, for anonymous users, the "Keep your matches" card (dithered pond, one paper button).
+  - On phones: a top bar with icon nav, a "Sign up" button for anonymous users, and a deadline strip.
+  - Onboarding (start, reading, confirm, first match) keeps the plain `AppHeader` so nothing competes with the one task.
+- **Match board:** `StatTabs` (All, New today, Closing in 7 days, Saved) where each count is also the filter, type chips, then the list. A right rail holds the alerts switch, the "Closing soonest" ruler and the coverage note.
+- **Match row (quiet):** the type chip and a "New" badge, the role, the employer and places, the reason, and on the right the fit score and deadline in mono (warn colour under 3 days), Save and an ink "Apply" button.
+- **Form controls:** `Input`, `Checkbox` (plain or card), `Switch` for settings that apply straight away, `Badge` for counts. Checked and on states use ultramarine, the only place ultramarine fills a control.
 - **Mode switch:** a segmented control with 4px corners. The selected segment is white with an ultramarine dot. Modes are never colour-coded.
 - **Receipts:** written in the past tense, naming the mode and the CV lines used.
 
@@ -265,6 +273,13 @@ There are two registers:
 - **Components** live in `apps/web/src/components/ui`, are listed in `registry.json` and are imported from `@/components/ui`.
 - **Showcase:** `/preview/components`.
 - **Check:** `pnpm --filter @tadpole/web check:ui` fails on raw colours, arbitrary values and visual overrides on registered components.
+
+## Conversion rules
+
+- One action per screen, and it says what you get: "Find my matches", "See all 49 matches", "Apply".
+- Ask for nothing before value. The CV drop works first; the 18+ box sits under it and a held file starts uploading the moment it is ticked.
+- The account ask appears only after value is shown (the sidebar card and the phone "Sign up"), and it names the loss: matches are deleted after 7 days.
+- Reassurance sits next to the action it reassures (the lock line under the CV drop), not on a separate page.
 
 ## Do's and Don'ts
 
