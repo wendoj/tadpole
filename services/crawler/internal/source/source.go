@@ -61,11 +61,13 @@ func (r Registry) Get(ats string) (Source, error) {
 	return s, nil
 }
 
-func NewRegistry(c *fetch.Client) Registry {
+// wait is the per-host limiter for sources that send more than one request per board.
+func NewRegistry(c *fetch.Client, wait func(ctx context.Context, host string) error) Registry {
 	return Registry{
 		"greenhouse": Greenhouse{Client: c, BaseURL: "https://boards-api.greenhouse.io"},
 		"lever":      Lever{Client: c, BaseURL: "https://api.lever.co"},
 		"ashby":      Ashby{Client: c, BaseURL: "https://api.ashbyhq.com"},
+		"workday":    Workday{Client: c, Wait: wait},
 	}
 }
 

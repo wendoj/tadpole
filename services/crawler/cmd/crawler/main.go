@@ -52,13 +52,14 @@ func run(log *slog.Logger) error {
 	}
 
 	m := metrics.New()
+	limiter := ratelimit.New(cfg.HostRPS, 4)
 	c := &crawl.Crawler{
 		Metrics:     m,
 		Store:       st,
-		Sources:     source.NewRegistry(fetch.New()),
+		Sources:     source.NewRegistry(fetch.New(), limiter.Wait),
 		Blobs:       blobs,
 		Policy:      store.EnrichPolicy{Countries: cfg.Regions},
-		Limiter:     ratelimit.New(cfg.HostRPS, 4),
+		Limiter:     limiter,
 		Concurrency: cfg.Concurrency,
 		Interval:    cfg.Interval,
 		Log:         log,

@@ -93,13 +93,13 @@ func TestSources(t *testing.T) {
 }
 
 func TestRegistry(t *testing.T) {
-	r := NewRegistry(fetch.New())
-	for _, ats := range []string{"greenhouse", "lever", "ashby"} {
+	r := NewRegistry(fetch.New(), nil)
+	for _, ats := range []string{"greenhouse", "lever", "ashby", "workday"} {
 		if _, err := r.Get(ats); err != nil {
 			t.Errorf("%s: %v", ats, err)
 		}
 	}
-	if _, err := r.Get("workday"); !errors.Is(err, ErrUnsupported) {
-		t.Fatalf("workday: want ErrUnsupported, got %v", err)
+	if _, err := r.Get("smartrecruiters"); !errors.Is(err, ErrUnsupported) {
+		t.Fatalf("smartrecruiters: want ErrUnsupported, got %v", err)
 	}
 }

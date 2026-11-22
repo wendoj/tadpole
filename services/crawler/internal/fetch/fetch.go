@@ -3,6 +3,7 @@
 package fetch
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -35,11 +36,25 @@ func (c *Client) Get(ctx context.Context, url, etag string) (Response, error) {
 	if err != nil {
 		return Response{}, err
 	}
-	req.Header.Set("User-Agent", UserAgent)
-	req.Header.Set("Accept", "application/json")
 	if etag != "" {
 		req.Header.Set("If-None-Match", etag)
 	}
+	return c.do(req)
+}
+
+// PostJSON is for search APIs that take their query as a JSON body (Workday, spec §5.5). It never writes data.
+func (c *Client) PostJSON(ctx context.Context, url string, body []byte) (Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
+	if err != nil {
+		return Response{}, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	return c.do(req)
+}
+
+func (c *Client) do(req *http.Request) (Response, error) {
+	req.Header.Set("User-Agent", UserAgent)
+	req.Header.Set("Accept", "application/json")
 	res, err := c.HTTP.Do(req)
 	if err != nil {
 		return Response{}, err

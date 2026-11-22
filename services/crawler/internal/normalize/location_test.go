@@ -14,6 +14,8 @@ func TestParseLocations(t *testing.T) {
 	}{
 		{[]string{"London"}, []string{"gb:london"}, []string{"GB"}, false},
 		{[]string{"London, England, United Kingdom"}, []string{"gb:london"}, []string{"GB"}, false},
+		{[]string{"London, Greater London, United Kingdom"}, []string{"gb:london"}, []string{"GB"}, false},
+		{[]string{"London, Greater London"}, []string{"gb:london"}, []string{"GB"}, false},
 		{[]string{"Greater London"}, []string{"gb:london"}, []string{"GB"}, false},
 		{[]string{"Remote (UK)"}, []string{"gb"}, []string{"GB"}, true},
 		{[]string{"UK Remote"}, []string{"gb"}, []string{"GB"}, true},

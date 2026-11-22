@@ -1,0 +1,26 @@
+{
+ "total": 3,
+ "jobPostings": [
+  {
+   "title": "Associate, Java Engineer, BGM Data & Analytics",
+   "externalPath": "/job/London-Greater-London/Associate--Java-Engineer--BGM-Data---Analytics_R265900-1",
+   "timeType": "Full time",
+   "locationsText": "London, Greater London",
+   "postedOn": "Posted 30+ Days Ago",
+   "bulletFields": [
+    "R265900"
+   ]
+  },
+  {
+   "title": "Director - UI Architect",
+   "externalPath": "/job/London-Greater-London/Director---UI-Architect_R267168",
+   "timeType": "Full time",
+   "locationsText": "London, Greater London",
+   "postedOn": "Posted 5 Days Ago",
+   "bulletFields": [
+    "R267168"
+   ]
+  }
+ ],
+ "facets": []
+}
