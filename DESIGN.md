@@ -4,8 +4,8 @@ description: Roles that fit your CV, the day they open.
 colors:
   ultramarine: "#2B3BFF"
   ultramarine-deep: "#1C27C9"
+  ultramarine-pale: "#DADEFF"
   lime: "#D4F24A"
-  lime-deep: "#BFDD2F"
   ink: "#0E1030"
   paper: "#FAFAF7"
   white: "#FFFFFF"
@@ -33,41 +33,40 @@ colors:
   fail-tint: "#FBE9E5"
 typography:
   display:
-    fontFamily: "Gabarito, system-ui, sans-serif"
-    fontSize: "clamp(3rem, 7.6vw, 6rem)"
-    fontWeight: 800
-    lineHeight: 0.92
-    letterSpacing: "-0.035em"
-  headline:
-    fontFamily: "Gabarito, system-ui, sans-serif"
-    fontSize: "clamp(2.25rem, 4.4vw, 3.5rem)"
-    fontWeight: 800
-    lineHeight: 1.02
-    letterSpacing: "-0.03em"
-  statement:
-    fontFamily: "Gabarito, system-ui, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 800
-    lineHeight: 1.02
+    fontFamily: "Instrument Serif, ui-serif, Georgia, serif"
+    fontSize: "clamp(3.25rem, 7vw, 6rem)"
+    fontWeight: 400
+    lineHeight: 0.94
     letterSpacing: "-0.025em"
-  card-title:
-    fontFamily: "Gabarito, system-ui, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 700
-    lineHeight: 1.12
+  headline:
+    fontFamily: "Instrument Serif, ui-serif, Georgia, serif"
+    fontSize: "clamp(2.5rem, 4.6vw, 4rem)"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Instrument Serif, ui-serif, Georgia, serif"
+    fontSize: "2.25rem"
+    fontWeight: 400
+    lineHeight: 1.05
     letterSpacing: "-0.015em"
+  statement:
+    fontFamily: "Instrument Serif, ui-serif, Georgia, serif"
+    fontSize: "2rem"
+    fontWeight: 400
+    lineHeight: 1.05
+    letterSpacing: "-0.015em"
+  card-title:
+    fontFamily: "Instrument Serif, ui-serif, Georgia, serif"
+    fontSize: "1.625rem"
+    fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: "-0.01em"
   lead:
     fontFamily: "Geist, system-ui, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.5
-    letterSpacing: "0em"
-  title:
-    fontFamily: "Geist, system-ui, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: "-0.025em"
   heading:
     fontFamily: "Geist, system-ui, sans-serif"
     fontSize: "1.25rem"
@@ -79,13 +78,11 @@ typography:
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.5
-    letterSpacing: "0em"
   body-sm:
     fontFamily: "Geist, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
-    letterSpacing: "0em"
   label:
     fontFamily: "Geist, system-ui, sans-serif"
     fontSize: "0.8125rem"
@@ -97,12 +94,16 @@ typography:
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.35
-    letterSpacing: "0em"
+  data:
+    fontFamily: "Geist Mono, ui-monospace, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.35
 rounded:
-  tag: "6px"
-  panel: "12px"
-  shell: "16px"
-  card: "28px"
+  tag: "2px"
+  panel: "4px"
+  shell: "6px"
+  card: "8px"
   pill: "999px"
 spacing:
   "1": "4px"
@@ -117,56 +118,53 @@ spacing:
   "24": "96px"
 components:
   button-go:
-    backgroundColor: "{colors.lime}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
     typography: "{typography.label}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.tag}"
     height: "48px"
     padding: "0 24px"
   button-go-hover:
-    backgroundColor: "{colors.lime-deep}"
+    backgroundColor: "{colors.ultramarine-deep}"
+  button-light:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.tag}"
+  button-light-hover:
+    backgroundColor: "{colors.ultramarine-pale}"
   button-primary:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
     typography: "{typography.label}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.tag}"
     height: "36px"
     padding: "0 16px"
   button-confirm:
     backgroundColor: "{colors.ok}"
     textColor: "{colors.white}"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    height: "36px"
-    padding: "0 16px"
+    rounded: "{rounded.tag}"
   button-secondary:
     backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    height: "36px"
-    padding: "0 16px"
-  statement-card:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.card}"
-    padding: "24px"
+    rounded: "{rounded.tag}"
   type-chip:
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
+    typography: "{typography.caption}"
     rounded: "{rounded.pill}"
     height: "24px"
     padding: "0 10px"
   mode-switch:
     backgroundColor: "{colors.shell}"
     textColor: "{colors.text-2}"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.panel}"
     height: "32px"
     padding: "3px"
-  mode-switch-selected:
-    backgroundColor: "{colors.white}"
-    textColor: "{colors.ink}"
+  art-card:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.card}"
+    padding: "32px"
   app-card:
     backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
@@ -176,205 +174,103 @@ components:
 
 # Design System: tadpole
 
-Status: direction stage. This file was written from the chosen direction before the first real build, so the brand and logo work have something to build on. After the landing page ships, run `/impeccable document` to replace these values with what the build uses. The landing page (`/`, `apps/web/src/app/(marketing)/page.tsx`) is the first real build. Its direction contract is in `apps/web/.impeccable/surfaces/src-app-page-tsx.md`.
+The world is called **Painted pond**. Old paintings, dithered into ultramarine, hold the real product UI. It combines two references the founder picked: Orbit (halftone ultramarine, a classical figure, ink and paper buttons) and Qredible (a blue sky, a serif headline, product UI floating over a landscape).
 
-Product truth, including the voice, the mascot's placement and the no-invention rule, lives in `PRODUCT.md`. This file covers how things look.
+Product truth lives in `PRODUCT.md`: the voice, where the mascot can appear, and the no-invention rule (no invented users, testimonials, logos, metrics or speed figures). This file covers how things look. The landing page's direction contract is in `apps/web/.impeccable/surfaces/src-app-page-tsx.md`.
 
-## Overview
+There are two registers:
 
-The world is called **Statement cards**. Every new role arrives as one bold card in a solid colour field. The card says why the role is yours and when it closes. It draws on the card programmes UK students already trust and share: challenger-bank cards and year-in-review story slides.
-
-There are two registers, one for each kind of surface:
-
-- **Loud (Persuade):** the landing page, emails, social posts and empty states. Ultramarine owns whole regions, Gabarito sets the headlines, and cards are big and tilted.
-- **Quiet (Operate):** onboarding, matches, applications and settings. These follow the Glaze discipline:
-  - paper and ink, with colour that means something
-  - one primary action per group
-  - receipts written in the past tense
-  - brand only in small, exact details: the type chips, the card corner, the time ruler and the mode switch
-
-Both registers share one idea: a match is a card with a reason and a time on it.
+- **Loud (Persuade):** the landing page, emails, social posts and empty states. Ultramarine and dithered paintings fill whole regions. Serif headlines run at display size. Example product UI floats on top, always labelled "Example".
+- **Quiet (Operate):** onboarding, matches, applications and settings. Paper and ink, with colour only where it means something. Page titles are serif. Everything else is Geist. There is one primary action per group.
 
 ## Colors
 
-The colour strategy is Committed on loud surfaces, where ultramarine fills 30–60% of the page. Quiet surfaces are Restrained, and ink and paper do the work.
-
-### Primary
-
-- **Ultramarine** `#2B3BFF` is the brand field. It fills whole regions on loud surfaces and carries paper-coloured text at 6.6:1. On quiet surfaces it is used only for links, the focus ring, the selected navigation item and the selected mode.
-
-### Secondary
-
-- **Lime** `#D4F24A` is the go colour. It appears only on the single primary action of a loud surface, such as "Find my matches" or an email's call to action, and always carries ink text. It is never decoration.
-
-### Type families
-
-Each opportunity type has a colour family: a vivid chip colour, a pale tint and a deep variant.
-
-| Opportunity type                           | Chip      | Tint      | Deep      |
-| ------------------------------------------ | --------- | --------- | --------- |
-| Summer internship and off-cycle internship | `#FF6B4A` | `#FFE4DC` | `#A8341A` |
-| Placement                                  | `#7CC4FF` | `#DDEFFF` | `#1F5F99` |
-| Spring week                                | `#B9A6FF` | `#ECE6FF` | `#5B45B0` |
-| Graduate scheme                            | `#7BE0B0` | `#DDF6EA` | `#19704C` |
-| Apprenticeship, co-op and other            | shell     | shell     | text-2    |
-
-- **Chip:** the type tag, with ink text. This is the only use on quiet surfaces.
-- **Tint:** on loud surfaces only, a secondary card, such as one in an email digest or a social post, may be filled with its type's tint.
-- **Deep:** the label and line colour on a tinted card, at 4.5:1 or better against its tint.
-- A vivid chip colour never fills a card.
-
-### Neutral
-
-- **Ink** `#0E1030` is a near-black with an ultramarine cast. It is used for all text, icons and lines, so even the quiet register feels like the brand. Pure black is never used.
-- **Paper** `#FAFAF7` is used for card faces and page grounds, **white** for app panels, and **shell** and **line** for structure.
-- Secondary text is **text-2** and tertiary text is **text-3**. Both carry the same blue cast as ink. Every text colour meets 4.5:1 on paper.
-
-### Status
-
-The status colours come from Glaze, each with a matching tint: ok, warn and fail. Status is always a glyph plus a word, never colour alone.
-
-### Named Rules
-
-- **Freshness is brightness.** A role posted in the last 24 hours shows its chip at full colour. After that the chip fades toward shell, and a closed role is shown as ink on shell.
-- **One go per screen.** Lime on loud surfaces, or the ink primary button on quiet surfaces, appears once per action group.
+- **Ultramarine** `#2B3BFF` is the brand field. On quiet surfaces it is used only for links, the focus ring, the selected navigation item and the selected mode. **Ultramarine-deep** `#1C27C9` is used for the footer bar and the go button's hover.
+- **Ink** `#0E1030` is used for text and for the go button. Pure black is never used.
+- **Paper** `#FAFAF7` is the page ground and the light button. White is used for app panels, and shell and line for structure.
+- **Lime** `#D4F24A` is not a button colour. It is only used to highlight the CV line a reason points at, for the focus ring on brand surfaces and for text selection.
+- **Type families** (coral, sky, lilac, mint) are only used for opportunity chips, the swatch and the ruler bars. A vivid chip colour never fills a card.
+- **Status:** ok, warn and fail, each with a tint, and always shown as a glyph plus a word.
+- **Freshness is brightness:** a chip for a role posted in the last 24 hours is full colour. After that it fades toward shell.
 
 ## Typography
 
-- **Gabarito** (OFL) is the display face: weight 800 for statements and 700 for card titles. It is chunky and rounded, so it reads as friendly without looking childish. It is only used at 20px or larger.
-- **Geist** (OFL) sets all interface and body text.
+- **Instrument Serif** (OFL, weight 400) is used for `display`, `headline`, `title`, `statement` and `card-title`. It is set tight and never bold, and only at 20px or larger.
+- **Geist** sets all interface and body text.
+- **Geist Mono** is only used for dates, times and the job-board strip, where it reads as data. It is never used for buttons or headings.
 - Every time, date, count and score uses tabular numerals.
-- Geist Mono is used only for IDs and keys, at 0.8 of the size of the surrounding text.
-- Headings use sentence case. Nothing is set in all capitals, and there are no eyebrow labels above headings.
-
-### Hierarchy
-
-- `display`: the opening statement of a loud surface, at most two lines. It may appear once more as the closing statement.
-- `statement`: a Gabarito line inside a card, such as "Drop your CV".
-- `headline`: a section head on a loud surface.
-- `card-title`: a role's title on a statement card.
-- `lead`: the paragraph under a loud headline.
-- `title`, `heading`, `body`, `body-sm`, `label` and `caption`: the Glaze scale, used on quiet surfaces.
+- Headings use sentence case. There are no eyebrow labels and no all-caps text.
 
 ## Layout
 
-- Spacing uses a 4px grid.
-- Quiet surfaces cap text at 68ch and use 36px rows and 32–36px controls.
-- Loud surfaces bleed to the edges. Statement cards may overlap the display line and tilt between -6° and 6°.
-- **Time ruler:** matches share one horizontal time axis, from the opening date to the closing date. Each deadline is a tick on that ruler and is also written as text ("Closes 28 Nov", "in 16 days"), so the student can compare roles at a glance.
-- **Mobile web is a first-class target.** Students check roles on the move.
-  - Loud surfaces stack their cards vertically, with no tilt.
-  - The time ruler becomes a vertical rail.
-  - Leader lines become an inline "From your CV" quote.
-  - Quiet surfaces drop to one column, and the matches table drops the score and status columns into the row's second line.
-
-## Elevation & Depth
-
-Nothing has a shadow and nothing has a gradient. Depth comes from overlap, from colour fields and from tint shifts: paper under white panels, shell under paper. Overlays lift with a 1px ring at 10% ink.
-
-## Shapes
-
-- 28px corners for statement cards, the brand shape.
-- 12px corners for app panels and 16px for shells.
-- Pills for every one-line control and chip, and 6px corners for tags.
-- **Leader lines:** 1.5px ink, straight, with a dot at each end. They pin a reason to the CV line that earns it.
+- Spacing uses a 4px grid. Loud sections use a 12-column grid: the headline on the left (7 columns) and the lead on the right (5 columns), aligned to the bottom.
+- White loud sections sit inside a page frame with 1px side rails (`border-x border-line`), which is Orbit's ruled-page detail.
+- Quiet surfaces cap text at 56–68ch and use 32–36px controls.
+- **Time ruler:** deadlines share one horizontal axis, and each is also written as text ("Closes 28 Nov, in 16 days").
+- **Mobile web is a first-class target.** Grids stack, the floating example card drops below the call to action, the strip hides its label, and the marquee keeps running.
 
 ## Imagery
 
-- There are no photos. Imagery is the product itself, plus the mascot.
-- On loud surfaces and in empty states, the mascot appears as simple ink line drawings with at most one family colour as a fill.
-- The mascot's placement rules are in `PRODUCT.md` under Brand Commitments.
+- Imagery is public-domain paintings, never stock photos of graduates.
+  - John Constable, "Wivenhoe Park, Essex" (1816): a pond, a meadow and sky.
+  - Raphael, "The School of Athens" (1509–11): students.
+- **Dithered treatment:** greyscale, then a 4×4 Bayer dither onto a ramp of five brand blues (ink, deep, brand, light, pale), then a nearest-neighbour 2× upscale. It is shown with `.art-pixel` so the pixels stay hard.
+- **Colour treatment:** used only for the full-width steps card and the close, where the painting rises out of the ultramarine field (`.art-rise` mask).
+- Text on art always sits on a scrim (a brand or ink gradient) so it keeps 4.5:1.
+- Every raster is rebuilt by `node apps/web/scripts/dither-art.mjs <source dir>`. The script header names the sources, and the landing footer credits both paintings.
+- The mascot rules in `PRODUCT.md` still apply.
+
+## Elevation & Depth
+
+- Depth comes from colour fields, overlap and the art.
+- Floating example UI over art may use one soft shadow (`shadow-2xl` at 40% ink) plus a 1px ring at 10% ink.
+- Gradients are allowed only as scrims over art and as the close's mask. Nowhere else.
+
+## Shapes
+
+- Corners are small: 2px for buttons and tags, 4px for panels, 6px for shells and 8px for art cards and floating cards.
+- Type chips stay as pills, since they are the only rounded shape.
+- **Leader lines:** a short 1px ink rule pins a reason to its highlighted CV line.
 
 ## Logo
 
-- **Mark:** "Big eye". A round body, a swept tail and a forward-looking eye with a pupil. The white of the eye is a hole, so the ground shows through it.
-- **Wordmark:** lowercase "tadpole", set in Gabarito 800 at -30 tracking and outlined. ".work" stays in the domain, not the mark.
-- **Colours:** ultramarine on paper, or paper on ultramarine. Ink is used only where colour can't print.
-- **App icon, favicon and avatar:** the mark in paper on an ultramarine tile with 13/48 corners (`apps/web/src/app/icon.svg`, `apple-icon.png`, `favicon.ico`).
-- **Source files:** `docs/brand/` holds the SVGs, a 1024 px PNG, the font licence and the trademark search sheet. In code, use `Mark`, `Wordmark` and `Lockup` from `@/components/brand/mark`.
-- **Mascot use:** the pupil can move to show where tadpole is looking. Keep the body, the tail and the eye's size fixed.
+- **Mark:** "Big eye". A round body, a swept tail and a forward-looking eye. The white of the eye is a hole.
+- **Wordmark:** lowercase "tadpole", outlined from Gabarito 800 (the font file is no longer loaded; the wordmark is a path).
+- **Colours:** ultramarine on paper, or paper on ultramarine.
+- **Source files:** `docs/brand/`. In code, use `Mark`, `Wordmark` and `Lockup` from `@/components/brand/mark`.
 
 ## Components
 
-### Buttons
-
-- `button-go` (lime) is the loud primary action.
-- `button-primary` (ink) is the quiet primary action.
-- `button-confirm` (green) approves something tadpole has proposed and is waiting on.
-- `button-secondary` is white with a 1px line.
-- Interaction: a pressed button scales to 0.96 over 150ms with `ease-out`, and a disabled or pending one never scales. Colour and opacity changes take 150ms. Under reduced motion the scale is dropped and the colour change stays. Nothing springs.
-- Tabs, filters, row hovers and nav links change colour only, with no press scale.
-- Pending: the label and width stay, a spinner sits in the same box, and `aria-busy` and `aria-disabled` block repeat presses while focus stays put.
-
-### Statement card
-
-The face is paper with 28px corners. It shows:
-
-- the type chip
-- the employer
-- the role, in `card-title`
-- two or three "why you" reasons with leader lines
-- an "Opened 2h ago · Closes 28 Nov" line in tabular numerals
-
-On a loud surface it sits on ultramarine.
-
-### Match row (quiet)
-
-A Glaze item row with the type chip, the role, the employer, the score as a number, the deadline as relative time, and a status glyph plus word.
-
-### Mode switch
-
-A segmented pill in the app's top bar, also in settings, that shows and sets the current mode.
-
-- **Segments:** Scan and Assist. Auto gets a segment only if it ships, and its segment then always reads "Auto, asks first".
-- **Look:** a shell pill with 3px inset. The selected segment is a white pill with ink text and an ultramarine dot glyph. The other segments are text-2.
-- **No colour:** modes are never colour-coded. The mode shapes what each match offers: Scan shows "Apply on site", and Assist shows "Build my pack".
-- **Receipts:** every receipt names the mode it came from.
-
-### Receipts
-
-After tadpole acts, it says what happened in the past tense: "Built your pack for Graduate Analyst at Fenwick & Rowe, 09:12". The receipt lists the steps, names the CV lines it used, and offers a time-limited undo when one is possible.
-
-### Apply cap (Auto only)
-
-If Auto ships, the daily apply cap is a segmented fill with one segment per allowed application. It cannot overflow.
+- **Buttons:**
+  - `go` is ink with paper text. It is the loud primary action, and on ultramarine it reads like Orbit's black button.
+  - `light` is paper with ink text. It is the primary action inside an ultramarine field (the hero and the nav).
+  - `primary` (ink), `confirm` (green), `secondary` (white with a 1px line) and `secondary-on-brand` are unchanged.
+  - Every button has a 2px corner.
+  - A pressed button scales to 0.96 over 150ms with `ease-out`, and a disabled or pending one never scales. Under reduced motion the scale is dropped.
+- **Art card (landing):** an ink card with 8px corners and a painting behind it. A product UI panel is centred in it, with the serif title and one line of body text at the bottom on an ink scrim.
+- **Board strip:** a 44px band under the nav, ruled top and bottom with `line-on-brand`. It holds a label and a marquee of employer names in mono. The marquee moves only under `motion-safe`.
+- **Employer grid:** a bordered cell grid of employer names in serif, labelled as boards tadpole checks, never as partners or customers.
+- **Match row (quiet):** the type chip, the role, the employer, the score, the deadline and a status glyph plus word.
+- **Mode switch:** a segmented control with 4px corners. The selected segment is white with an ultramarine dot. Modes are never colour-coded.
+- **Receipts:** written in the past tense, naming the mode and the CV lines used.
 
 ## Implementation
 
-- **Tokens** live in `apps/web/src/app/globals.css` in two layers:
-  - **Primitives** (`--palette-*`) sit in `:root`. Only the semantic layer reads them.
-  - **Semantic roles** sit in `@theme static`. Tailwind turns them into utilities, and product code uses only these:
-
-    | Category | Utilities |
-    | --- | --- |
-    | Surfaces | `bg-surface-page`, `-raised`, `-sunken`, `-brand`, `-inverse`, `-ok`, `-warn`, `-fail` |
-    | Text | `text-fg`, `-subtle`, `-faint`, `-inverse`, `-on-brand`, `-on-brand-subtle`, `-link`, `-ok`, `-warn`, `-fail` |
-    | Lines, hover, focus | `border-line`, `-line-on-brand`, `bg-hover`, `-hover-on-brand`, `focus`, `focus-on-brand`, `highlight` |
-    | Actions | `bg-action-go`, `-go-hover`, `-primary`, `-confirm` |
-    | Opportunity families | `bg-type-<kind>`, `-faded`, `-surface`, `text-type-<kind>-fg` |
-    | Type roles | `text-display`, `-headline`, `-statement`, `-card-title`, `-lead`, `-title`, `-heading`, `-body`, `-body-sm`, `-label`, `-caption`, each carrying its line height, tracking and weight |
-    | Radius, width | `rounded-tag`, `-panel`, `-shell`, `-card`, `max-w-page`, `max-w-measure` |
-    | Motion | `.press`, `animate-loader`, `duration-(--duration-micro)` |
-- **Components** live in `apps/web/src/components/ui`, are listed in `registry.json`, and are imported from `@/components/ui`:
-  - `Text`, `Meta`, `Heading`
-  - `Button`, `TextButton`, `buttonClasses`
-  - `Icon`, `Status`, `InlineAlert`
-  - `TypeChip`, `TypeSwatch`
-  - `StatementCard`, `Panel`
-  - `Segmented`
-- **Showcase:** `/preview/components` shows every component in every state.
-- **Check:** `pnpm --filter @tadpole/web check:ui` fails on:
-  - raw colours, palette classes and arbitrary values
-  - visual overrides on registered components
-  - unregistered files in the `ui` folder
-
-  Its allowlist (`apps/web/scripts/check-allowlist.json`) holds today's one-off layout values and only shrinks.
+- **Tokens:** primitives (`--palette-*`) sit in `:root`. Semantic roles sit in `@theme static` in `apps/web/src/app/globals.css`, and product code uses only the semantic utilities. Roles added in this pass:
+  - `bg-surface-brand-deep`
+  - `bg-action-light`, `bg-action-light-hover`
+  - `max-w-hero`
+  - `animate-marquee`
+  - `.art-pixel`, `.art-rise`
+- **Components** live in `apps/web/src/components/ui`, are listed in `registry.json` and are imported from `@/components/ui`.
+- **Showcase:** `/preview/components`.
+- **Check:** `pnpm --filter @tadpole/web check:ui` fails on raw colours, arbitrary values and visual overrides on registered components.
 
 ## Do's and Don'ts
 
-- Do show the mechanism: a card with a reason and a time on it. The rules for example data are in `PRODUCT.md` under Evidence on Hand.
-- Do say what happens and when: "We check employers' job boards several times a day."
-- Don't use gradients, glows, shadows, emoji in the interface, rows of equal stat cards, logo strips, icon tiles, eyebrow labels or coloured edge bars.
-- Don't fill a card with a vivid chip colour, and don't use lime for anything but the one go action.
+- Do show the mechanism: a match card with a reason and a deadline, labelled as an example.
+- Do name employers only as job boards tadpole checks.
+- Don't invent social proof: no "Used by N students", customer logos, testimonials or stat rows (`PRODUCT.md`, Evidence on Hand).
+- Don't use lime for buttons, monospace for headings, bold serif or eyebrow labels.
 - Don't use pure black, or greys without the ink's blue cast.
 - Don't use "seamless", "effortless", "dream job" or "unlock".
