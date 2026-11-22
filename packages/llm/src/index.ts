@@ -1,3 +1,4 @@
+export * from "./bedrock.ts";
 export * from "./client.ts";
 export * from "./cv.ts";
 export * from "./enrich.ts";
