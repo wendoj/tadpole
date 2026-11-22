@@ -138,14 +138,11 @@ function CvPill() {
   );
 }
 
-/**
- * What a match looks like, tilted over the upload panel's bottom-left corner so the hero reads as one
- * picture: drop your CV, get this. It overlaps only the panel's padding, never the form.
- */
+/** What a match looks like, at the foot of the intro column, level with the bottom of the upload panel. */
 function PeekMatch() {
   const m = PEEK;
   return (
-    <figure className="absolute -bottom-32 -left-32 z-10 hidden w-96 -rotate-3 rounded-card bg-surface-chrome p-5 shadow-float lg:block">
+    <figure className="hidden w-full max-w-sm -rotate-2 rounded-card bg-surface-chrome p-5 shadow-float lg:block">
       <div className="flex items-baseline justify-between gap-4">
         <p className="truncate text-body font-medium text-fg">{m.title}</p>
         <p className="flex shrink-0 items-baseline gap-1">
@@ -167,18 +164,21 @@ function PeekMatch() {
 
 function Hero({ board, now }: { board: Board | null; now: number }) {
   return (
-    <header className={`${pad} pt-14 pb-16 md:pt-20 lg:pb-40`}>
+    <header className={`${pad} pt-14 pb-16 md:pt-20 lg:pb-24`}>
       <Heading as="h1" size="display" continuation="the day they open." className="max-w-5xl text-balance">
         Roles that fit your <CvPill />,
       </Heading>
-      <div className="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+      <div className="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
         <Effects holdDelay={100} delay={100} {...line} className="lg:col-span-5">
-          <div>
+          <div className="flex h-full flex-col">
             <Text size="lead" tone="subtle" className="max-w-md">
               Internships, placements, spring weeks and graduate schemes, ranked against your CV. Free, with
               no account needed.
             </Text>
             <Updated board={board} now={now} />
+            <div className="mt-12 flex flex-1 items-end pb-2 pl-2">
+              <PeekMatch />
+            </div>
           </div>
         </Effects>
         <Effect
@@ -198,7 +198,6 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
           <HandNote direction="down" className="mb-1 ml-6 lg:hidden">
             drop your CV here
           </HandNote>
-          <PeekMatch />
           <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand p-3 sm:p-6">
             <DotGrid className="inset-0 -z-10 size-full" />
             <section
