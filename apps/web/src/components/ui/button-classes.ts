@@ -1,10 +1,11 @@
 import { cx } from "./cx";
 
-export type ButtonVariant = "go" | "primary" | "confirm" | "secondary" | "secondary-on-brand";
+export type ButtonVariant = "go" | "light" | "primary" | "confirm" | "secondary" | "secondary-on-brand";
 export type ButtonSize = "md" | "lg";
 
 const variantClass: Record<ButtonVariant, string> = {
-  go: "bg-action-go text-fg hover:bg-action-go-hover font-semibold",
+  go: "bg-action-go text-fg-inverse hover:bg-action-go-hover font-medium",
+  light: "bg-action-light text-fg hover:bg-action-light-hover font-medium",
   primary: "bg-action-primary text-fg-inverse hover:opacity-90 font-medium",
   confirm: "bg-action-confirm text-fg-inverse hover:opacity-90 font-medium",
   secondary: "border border-line bg-surface-raised text-fg hover:bg-surface-sunken font-medium",
@@ -29,7 +30,7 @@ export function buttonClasses({
   className?: string;
 } = {}) {
   return cx(
-    "press relative inline-flex shrink-0 items-center justify-center gap-2 rounded-full no-underline",
+    "press relative inline-flex shrink-0 items-center justify-center gap-2 rounded-tag no-underline",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed",
     variantClass[variant],
     sizeClass[size],

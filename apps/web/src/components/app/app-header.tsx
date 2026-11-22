@@ -23,7 +23,7 @@ export function AppHeader({ column = "narrow", deadline, account }: Props) {
         </Link>
         <nav className="flex min-w-0 items-center gap-4">
           {deadline && (
-            <p className="hidden min-w-0 items-center gap-1.5 rounded-full bg-surface-sunken px-3 py-1 text-label font-medium tabular-nums md:flex">
+            <p className="hidden min-w-0 items-center gap-1.5 rounded-tag bg-surface-sunken px-3 py-1 text-label font-medium tabular-nums md:flex">
               <Icon name="clock" className="shrink-0" />
               <span className="truncate">
                 {deadline.company} closes{" "}

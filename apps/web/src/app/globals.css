@@ -42,6 +42,7 @@
   --color-surface-raised: var(--palette-white);
   --color-surface-sunken: var(--palette-paper-100);
   --color-surface-brand: var(--palette-ultramarine-500);
+  --color-surface-brand-deep: var(--palette-ultramarine-600);
   --color-surface-inverse: var(--palette-night-950);
   --color-surface-ok: var(--palette-green-50);
   --color-surface-warn: var(--palette-amber-50);
@@ -67,8 +68,10 @@
   --color-focus-on-brand: var(--palette-lime-300);
   --color-highlight: color-mix(in oklab, var(--palette-lime-300) 50%, transparent);
 
-  --color-action-go: var(--palette-lime-300);
-  --color-action-go-hover: var(--palette-lime-400);
+  --color-action-go: var(--palette-night-950);
+  --color-action-go-hover: var(--palette-ultramarine-600);
+  --color-action-light: var(--palette-paper-50);
+  --color-action-light-hover: var(--palette-ultramarine-100);
   --color-action-primary: var(--palette-night-950);
   --color-action-confirm: var(--palette-green-700);
 
@@ -94,32 +97,32 @@
   --color-type-other-surface: var(--palette-paper-100);
   --color-type-other-fg: var(--palette-night-600);
 
-  --font-display: var(--font-gabarito), system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
   --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --text-display: clamp(3rem, 7.6vw, 6rem);
-  --text-display--line-height: 0.92;
-  --text-display--letter-spacing: -0.035em;
-  --text-display--font-weight: 800;
-  --text-headline: clamp(2.25rem, 4.4vw, 3.5rem);
-  --text-headline--line-height: 1.02;
-  --text-headline--letter-spacing: -0.03em;
-  --text-headline--font-weight: 800;
-  --text-statement: 1.75rem;
-  --text-statement--line-height: 1.02;
-  --text-statement--letter-spacing: -0.025em;
-  --text-statement--font-weight: 800;
-  --text-card-title: 1.375rem;
-  --text-card-title--line-height: 1.12;
-  --text-card-title--letter-spacing: -0.015em;
-  --text-card-title--font-weight: 700;
+  --text-display: clamp(3.25rem, 7vw, 6rem);
+  --text-display--line-height: 0.94;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 400;
+  --text-headline: clamp(2.5rem, 4.6vw, 4rem);
+  --text-headline--line-height: 1;
+  --text-headline--letter-spacing: -0.02em;
+  --text-headline--font-weight: 400;
+  --text-statement: 2rem;
+  --text-statement--line-height: 1.05;
+  --text-statement--letter-spacing: -0.015em;
+  --text-statement--font-weight: 400;
+  --text-card-title: 1.625rem;
+  --text-card-title--line-height: 1.1;
+  --text-card-title--letter-spacing: -0.01em;
+  --text-card-title--font-weight: 400;
   --text-lead: 1.0625rem;
   --text-lead--line-height: 1.5;
-  --text-title: 1.75rem;
-  --text-title--line-height: 1.2;
-  --text-title--letter-spacing: -0.025em;
-  --text-title--font-weight: 500;
+  --text-title: 2.25rem;
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 400;
   --text-heading: 1.25rem;
   --text-heading--line-height: 1.3;
   --text-heading--letter-spacing: -0.025em;
@@ -137,14 +140,16 @@
   --container-page: 1440px;
   --container-measure: 56ch;
   --container-headline: 18ch;
+  --container-hero: 12ch;
 
   --animate-loader: tp-loader var(--duration-loader) linear infinite;
   --animate-swim: pond-swim 2.4s ease-in-out infinite;
+  --animate-marquee: tp-marquee 80s linear infinite;
 
-  --radius-tag: 6px;
-  --radius-panel: 12px;
-  --radius-shell: 16px;
-  --radius-card: 28px;
+  --radius-tag: 2px;
+  --radius-panel: 4px;
+  --radius-shell: 6px;
+  --radius-card: 8px;
 
   /* Motion presets by job (better-ui values). */
   --ease-press: ease-out;
@@ -158,7 +163,7 @@
 }
 
 ::selection {
-  background: var(--color-action-go);
+  background: var(--palette-lime-300);
   color: var(--color-fg);
 }
 
@@ -205,9 +210,20 @@ a {
   }
 }
 
-/* Landing pond (M2 spec 5.1): brand sections show the pond only once its canvas is running. */
-[data-pond="on"] .pond-reveal {
-  background-color: transparent;
+@keyframes tp-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Dithered art keeps its hard pixels when the browser scales it (DESIGN.md, Imagery). */
+.art-pixel {
+  image-rendering: pixelated;
+}
+
+/* The close's painting rises out of the ultramarine field. */
+.art-rise {
+  mask-image: linear-gradient(to bottom, transparent, black 38%);
 }
 
 @keyframes pond-swim {

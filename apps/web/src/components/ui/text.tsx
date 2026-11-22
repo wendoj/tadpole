@@ -103,7 +103,7 @@ const headingClass: Record<HeadingSize, string> = {
   headline: "font-display text-headline text-balance",
   statement: "font-display text-statement",
   "card-title": "font-display text-card-title",
-  title: "text-title",
+  title: "font-display text-title",
   heading: "text-heading",
 };
 
