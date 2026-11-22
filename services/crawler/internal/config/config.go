@@ -17,6 +17,8 @@ type Config struct {
 	Interval    time.Duration
 	Concurrency int
 	HostRPS     float64
+	// WorkdayRPS caps requests across every Workday tenant, which rate-limit together by client.
+	WorkdayRPS float64
 	// Enabled turns the scheduled crawl loop on. Admin-triggered crawls work either way.
 	Enabled bool
 	// Regions limits LLM enrichment to jobs in these countries; every job is still stored.
@@ -39,6 +41,9 @@ func Load() (Config, error) {
 	}
 	if c.HostRPS, err = strconv.ParseFloat(env("CRAWL_HOST_RPS", "2"), 64); err != nil || c.HostRPS <= 0 {
 		errs = append(errs, errors.New("CRAWL_HOST_RPS must be a positive number"))
+	}
+	if c.WorkdayRPS, err = strconv.ParseFloat(env("CRAWL_WORKDAY_RPS", "0.5"), 64); err != nil || c.WorkdayRPS <= 0 {
+		errs = append(errs, errors.New("CRAWL_WORKDAY_RPS must be a positive number"))
 	}
 	if c.Enabled, err = strconv.ParseBool(env("CRAWL_ENABLED", "false")); err != nil {
 		errs = append(errs, fmt.Errorf("CRAWL_ENABLED: %w", err))

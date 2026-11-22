@@ -53,10 +53,17 @@ func run(log *slog.Logger) error {
 
 	m := metrics.New()
 	limiter := ratelimit.New(cfg.HostRPS, 4)
+	workdayBudget := ratelimit.New(cfg.WorkdayRPS, 1)
+	workdayWait := func(ctx context.Context, host string) error {
+		if err := workdayBudget.Wait(ctx, "myworkdayjobs.com"); err != nil {
+			return err
+		}
+		return limiter.Wait(ctx, host)
+	}
 	c := &crawl.Crawler{
 		Metrics:     m,
 		Store:       st,
-		Sources:     source.NewRegistry(fetch.New(), limiter.Wait),
+		Sources:     source.NewRegistry(fetch.New(), workdayWait),
 		Blobs:       blobs,
 		Policy:      store.EnrichPolicy{Countries: cfg.Regions},
 		Limiter:     limiter,
