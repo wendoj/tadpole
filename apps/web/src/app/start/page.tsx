@@ -35,36 +35,37 @@ export default function StartPage() {
             settings.
           </Meta>
         </div>
-        <aside className="on-brand relative isolate self-start overflow-hidden rounded-card bg-surface-brand p-6 text-fg-on-brand lg:col-span-2">
-          <Image
-            src="/art/pond-dither.png"
-            alt=""
-            fill
-            unoptimized
-            sizes="(min-width: 1024px) 24rem, 100vw"
-            className="art-pixel -z-10 object-cover object-bottom"
-          />
-          <div className="absolute inset-0 -z-10 bg-linear-to-b from-surface-brand via-surface-brand/85 to-surface-brand/30" />
-          <Heading as="h2" size="card-title" tone="on-brand">
-            What happens next
-          </Heading>
-          <ol className="mt-5 flex flex-col gap-4">
-            {NEXT.map((step, i) => (
-              <li key={step.title} className="flex gap-3">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-tag bg-surface-page font-mono text-caption text-fg tabular-nums">
-                  {i + 1}
-                </span>
-                <div>
-                  <Text weight="medium" tone="on-brand">
-                    {step.title}
-                  </Text>
-                  <Text size="body-sm" tone="on-brand-subtle" className="mt-0.5">
-                    {step.body}
-                  </Text>
-                </div>
-              </li>
-            ))}
-          </ol>
+        <aside className="self-start overflow-hidden rounded-card bg-surface-sunken lg:col-span-2">
+          <div className="relative h-28">
+            <Image
+              src="/art/wivenhoe-lake.jpg"
+              alt=""
+              fill
+              unoptimized
+              sizes="(min-width: 1024px) 24rem, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="p-6">
+            <Heading as="h2" size="card-title">
+              What happens next
+            </Heading>
+            <ol className="mt-5 flex flex-col gap-4">
+              {NEXT.map((step, i) => (
+                <li key={step.title} className="flex gap-3">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-tag bg-surface-raised font-mono text-caption text-fg tabular-nums ring-1 ring-line">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <Text weight="medium">{step.title}</Text>
+                    <Text size="body-sm" tone="subtle" className="mt-0.5">
+                      {step.body}
+                    </Text>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </aside>
       </main>
     </>

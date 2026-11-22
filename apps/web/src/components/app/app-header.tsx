@@ -18,7 +18,7 @@ export function AppHeader({ column = "narrow", deadline, account }: Props) {
   return (
     <header className="border-b border-line bg-surface-raised">
       <div className={cx("mx-auto flex h-14 items-center justify-between gap-4 px-4", COLUMN[column])}>
-        <Link href="/" aria-label="tadpole home" className="flex items-center text-fg-link no-underline">
+        <Link href="/" aria-label="tadpole home" className="flex items-center text-fg no-underline">
           <Lockup className="text-heading" />
         </Link>
         <nav className="flex min-w-0 items-center gap-4">

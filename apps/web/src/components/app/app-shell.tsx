@@ -61,28 +61,25 @@ function NavLinks({
 
 function KeepCard() {
   return (
-    <div className="on-brand relative isolate overflow-hidden rounded-panel bg-surface-brand p-4 text-fg-on-brand">
-      <Image
-        src="/art/pond-dither.png"
-        alt=""
-        fill
-        unoptimized
-        sizes="16rem"
-        className="art-pixel -z-10 object-cover object-bottom opacity-50"
-      />
-      <p className="flex items-center gap-1.5 text-label font-medium">
-        <Icon name="lock" />
-        Keep your matches
-      </p>
-      <Text size="body-sm" tone="on-brand" className="mt-1">
-        Without an account, your CV and matches are deleted after 7 days. An account is free.
-      </Text>
-      <Link
-        href="/login?next=/matches"
-        className={buttonClasses({ variant: "light", className: "mt-3 w-full" })}
-      >
-        Create a free account
-      </Link>
+    <div className="overflow-hidden rounded-shell bg-surface-raised ring-1 ring-line">
+      <div className="relative h-16">
+        <Image src="/art/wivenhoe-lake.jpg" alt="" fill unoptimized sizes="16rem" className="object-cover" />
+      </div>
+      <div className="p-4">
+        <p className="flex items-center gap-1.5 text-label font-medium text-fg">
+          <Icon name="lock" />
+          Keep your matches
+        </p>
+        <Text size="body-sm" tone="subtle" className="mt-1">
+          Without an account, your CV and matches are deleted after 7 days. An account is free.
+        </Text>
+        <Link
+          href="/login?next=/matches"
+          className={buttonClasses({ variant: "primary", className: "mt-3 w-full" })}
+        >
+          Create a free account
+        </Link>
+      </div>
     </div>
   );
 }
@@ -115,7 +112,7 @@ export function AppShell({ current, account, deadline, matchCount, children }: P
         <Link
           href="/"
           aria-label="tadpole home"
-          className="flex h-9 items-center px-2.5 text-fg-link no-underline"
+          className="flex h-9 items-center px-2.5 text-fg no-underline"
         >
           <Lockup className="text-heading" />
         </Link>
@@ -138,7 +135,7 @@ export function AppShell({ current, account, deadline, matchCount, children }: P
 
       <header className="sticky top-0 z-10 border-b border-line bg-surface-raised lg:hidden">
         <div className="flex h-14 items-center justify-between gap-3 px-4">
-          <Link href="/" aria-label="tadpole home" className="flex items-center text-fg-link no-underline">
+          <Link href="/" aria-label="tadpole home" className="flex items-center text-fg no-underline">
             <Lockup className="text-heading" />
           </Link>
           <nav aria-label="App" className="flex items-center gap-2">

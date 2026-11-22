@@ -43,15 +43,22 @@ type TypeChipProps = {
   className?: string;
 };
 
+/**
+ * The opportunity type as a quiet tag: a paper pill whose family colour is only the dot, so a list
+ * of mixed types stays calm. The pastel tints are for large tiles, never for tags (DESIGN.md).
+ */
 export function TypeChip({ kind, fresh = true, label, className }: TypeChipProps) {
   return (
     <span
       className={cx(
-        "inline-flex h-6 w-fit shrink-0 items-center whitespace-nowrap rounded-full px-2.5 text-caption font-medium text-fg",
-        fresh ? fill[kind].fresh : fill[kind].faded,
+        "inline-flex h-6 w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-raised pr-2.5 pl-2 text-caption font-medium text-fg ring-1 ring-line",
         className,
       )}
     >
+      <span
+        aria-hidden
+        className={cx("size-2 shrink-0 rounded-full", fresh ? fill[kind].fresh : fill[kind].faded)}
+      />
       {label ?? kindLabel[kind]}
     </span>
   );

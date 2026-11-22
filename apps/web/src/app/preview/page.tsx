@@ -9,11 +9,10 @@ const GROUPS: { title: string; pages: Entry[] }[] = [
   {
     title: "Marketing",
     pages: [
-      { path: "/", title: "Landing", note: "Live open-roles board, CV drop in the hero." },
       {
-        path: "/preview/home-b",
-        title: "Landing, paper direction",
-        note: "Candidate after Amplemarket and ElevenLabs.",
+        path: "/",
+        title: "Landing",
+        note: "Painted pond hero with the CV drop, year tiles, live open roles.",
       },
     ],
   },
@@ -43,7 +42,6 @@ const GROUPS: { title: string; pages: Entry[] }[] = [
     title: "System",
     pages: [
       { path: "/preview/components", title: "Components", note: "Every UI component in every state." },
-      { path: "/preview/fonts", title: "Font options", note: "Display face candidates side by side." },
       { path: "/preview/not-a-page", title: "Not found", note: "The 404 page." },
     ],
   },

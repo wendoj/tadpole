@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { PondWindow } from "@/components/marketing/pond-window";
 import { Badge, buttonClasses, cx, Heading, Icon, Meta, Text, TypeChip } from "@/components/ui";
 import type { MatchRow } from "@/lib/data";
 import { deadlineText, kindOf, typeLabel } from "@/lib/kinds";
@@ -10,33 +10,25 @@ function applyHref(jobId: string) {
   return `/go/${encodeURIComponent(jobId)}`;
 }
 
-/** The one loud screen inside the app: the best match on the landing page's pond (M2 spec §2.4). */
+/** The one loud screen inside the app: the best match under the landing page's painted pond (M2 spec §2.4). */
 export function FirstMatchCard({ match, total }: { match: MatchRow; total: number }) {
   const place = placeNames(match.locations, 1)[0];
   return (
-    <article className="on-brand relative isolate overflow-hidden rounded-card bg-surface-brand text-fg-on-brand">
-      <Image
-        src="/art/pond-dither.png"
-        alt=""
-        fill
-        priority
-        unoptimized
-        className="art-pixel -z-10 object-cover object-bottom"
-      />
-      <div className="absolute inset-0 -z-10 bg-linear-to-b from-surface-brand via-surface-brand/80 to-surface-brand/20" />
+    <article className="overflow-hidden rounded-card bg-surface-raised ring-1 ring-line">
+      <PondWindow className="h-40 sm:h-52" />
       <div className="p-6 sm:p-10">
-        <Meta tone="on-brand" weight="regular">
+        <Meta tone="subtle" weight="regular" className="tabular-nums">
           Your closest fit, out of {total} open {total === 1 ? "role" : "roles"}
         </Meta>
-        <Heading as="h1" size="headline" tone="on-brand" className="mt-3">
+        <Heading as="h1" size="headline" className="mt-3">
           {match.title}
         </Heading>
-        <Text size="lead" tone="on-brand" className="mt-2">
+        <Text size="lead" tone="subtle" className="mt-2">
           {match.company}
           {place ? `, ${place}` : ""}
         </Text>
-        <div className="mt-8 rounded-panel bg-surface-page p-5 text-fg ring-1 ring-surface-inverse/10">
-          <div className="flex items-center justify-between gap-3">
+        <div className="mt-8 rounded-shell bg-surface-sunken p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <TypeChip kind={kindOf(match.opportunityType)} label={typeLabel[match.opportunityType]} />
             {(match.closesAt || match.rolling) && (
               <span className="font-mono text-caption text-fg-subtle tabular-nums">
@@ -51,25 +43,25 @@ export function FirstMatchCard({ match, total }: { match: MatchRow; total: numbe
           </Text>
         </div>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/matches" className={buttonClasses({ variant: "light", size: "lg", icon: true })}>
-            <Icon name="list" />
-            See all {total} matches
-          </Link>
           <a
             href={applyHref(match.jobId)}
             target="_blank"
             rel="noreferrer"
-            className={buttonClasses({ variant: "go", size: "lg" })}
+            className={buttonClasses({ variant: "primary", size: "lg" })}
           >
             Apply on {match.company}
           </a>
+          <Link href="/matches" className={buttonClasses({ size: "lg", icon: true })}>
+            <Icon name="list" />
+            See all {total} matches
+          </Link>
         </div>
       </div>
     </article>
   );
 }
 
-/** "London, London, United Kingdom" and "London" are one place to a student. */
+/** "London, London, United Kingdom", "GB-London" and "London" are one place to a student. */
 export function placeNames(locations: string[], max = 3): string[] {
   const seen = new Set<string>();
   for (const l of locations) {
