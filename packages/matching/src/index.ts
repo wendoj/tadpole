@@ -37,3 +37,5 @@ export function closingSoon(closesAt: Date | null, now: Date = new Date(), days 
   const diff = closesAt.getTime() - now.getTime();
   return diff > 0 && diff <= days * DAY_MS;
 }
+
+export * from "./study.ts";
