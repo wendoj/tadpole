@@ -124,7 +124,6 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
         />
       </label>
       <Checkbox
-        className="px-1"
         checked={adult}
         invalid={Boolean(held) && !adult}
         onChange={(next) => {
