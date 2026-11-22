@@ -13,7 +13,7 @@ import {
 import { MatchItem } from "@/components/app/match-card";
 import { PondTile } from "@/components/app/pond-tile";
 import { buttonClasses, Heading, Panel, Text } from "@/components/ui";
-import { auth, currentUser } from "@/lib/auth";
+import { currentUser, getAuth } from "@/lib/auth";
 import { appliedPrompt, getMatches, getProfile, nextDeadline, pendingReasons } from "@/lib/data";
 
 export const metadata = { title: "Your matches · tadpole" };
@@ -26,7 +26,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   if (!state) redirect("/start");
   if (!state.confirmed) redirect("/start/confirm");
 
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getAuth().api.getSession({ headers: await headers() });
   const [matches, pending, deadline, prompt] = await Promise.all([
     getMatches(user.id),
     pendingReasons(user.id),
