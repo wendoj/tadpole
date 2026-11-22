@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { spiralNotebookDef } from "trazo-stickers/svg";
 import { AppHeader } from "@/components/app/app-header";
 import { StartForm } from "@/components/app/start-form";
+import { BrandBand } from "@/components/brand/brand-band";
 import { Heading, Icon, Meta, Text } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Find your matches · tadpole" };
@@ -36,16 +37,7 @@ export default function StartPage() {
           </Meta>
         </div>
         <aside className="self-start overflow-hidden rounded-card bg-surface-sunken lg:col-span-2">
-          <div className="relative h-28">
-            <Image
-              src="/art/wivenhoe-lake.jpg"
-              alt=""
-              fill
-              unoptimized
-              sizes="(min-width: 1024px) 24rem, 100vw"
-              className="object-cover"
-            />
-          </div>
+          <BrandBand sticker={spiralNotebookDef} className="h-28" />
           <div className="p-6">
             <Heading as="h2" size="card-title">
               What happens next

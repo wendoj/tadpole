@@ -1,6 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { doubleHeartsDef } from "trazo-stickers/svg";
+import { BrandBand } from "@/components/brand/brand-band";
 import { Lockup } from "@/components/brand/mark";
 import { Badge, buttonClasses, cx, Icon, type IconName, Meta, Text } from "@/components/ui";
 import { deadlineText } from "@/lib/kinds";
@@ -62,9 +63,7 @@ function NavLinks({
 function KeepCard() {
   return (
     <div className="overflow-hidden rounded-shell bg-surface-raised ring-1 ring-line">
-      <div className="relative h-16">
-        <Image src="/art/wivenhoe-lake.jpg" alt="" fill unoptimized sizes="16rem" className="object-cover" />
-      </div>
+      <BrandBand sticker={doubleHeartsDef} size={44} rotate={-6} className="h-16" />
       <div className="p-4">
         <p className="flex items-center gap-1.5 text-label font-medium text-fg">
           <Icon name="lock" />

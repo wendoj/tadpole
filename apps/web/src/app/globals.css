@@ -19,6 +19,10 @@
   --palette-paper: #fafaf7;
   --palette-periwinkle-200: #dadeff;
   --palette-ultramarine-400: #5865ff;
+  --palette-ultramarine-300: #8f98ff;
+  --palette-lime-100: #f1fbc6;
+  --palette-lime-600: #9cb82a;
+  --palette-green-400: #3ddc84;
   --palette-coral-400: #ff6b4a;
   --palette-coral-100: #ffe4dc;
   --palette-coral-800: #a8341a;
@@ -56,6 +60,15 @@
   --radius-frame: 24px;
   /* The rail handle: a 7px square centred on a 1px line. */
   --size-handle: 7px;
+  /* The pill inside a heading, in em so it scales with whatever heading holds it. */
+  --size-pill: 0.92em;
+  --size-pill-icon: 0.78em;
+  --size-pill-dot: 0.22em;
+  --spacing-pill-gap: 0.12em;
+  --spacing-pill-start: 0.16em;
+  --spacing-pill-end: 0.26em;
+  --spacing-pill-drop: -0.1em;
+  --radius-pill-inline: 0.24em;
   --shadow-product:
     0 4px 10px 0 color-mix(in oklab, var(--palette-navy-950) 12%, transparent),
     0 2px 4px -1px color-mix(in oklab, var(--palette-navy-950) 12%, transparent),
@@ -77,6 +90,15 @@
   --color-fg-link: var(--palette-ultramarine-500);
   --color-fg-link-hover: var(--palette-ultramarine-600);
   --color-fg-ok: var(--palette-green-700);
+  /* The live dot only. Too light for text: green words stay fg-ok. */
+  --color-live: var(--palette-green-400);
+  /* Brand ramp for recoloured crayon stickers, dark to light (components/brand/sticker.tsx). */
+  --color-sticker-ink: var(--palette-navy-950);
+  --color-sticker-deep: var(--palette-ultramarine-600);
+  --color-sticker-mid: var(--palette-ultramarine-500);
+  --color-sticker-soft: var(--palette-ultramarine-300);
+  --color-sticker-pale: var(--palette-periwinkle-200);
+  --color-sticker-light: var(--palette-white);
   --color-fg-warn: var(--palette-amber-800);
   --color-fg-fail: var(--palette-red-700);
 
@@ -88,6 +110,7 @@
   /* Selected and on states: chips, switches, checkboxes, the current nav item. */
   --color-selected: var(--palette-ultramarine-500);
   --color-focus-on-brand: var(--palette-lime-300);
+  --color-surface-highlight: var(--palette-lime-300);
   --color-highlight: color-mix(in oklab, var(--palette-lime-300) 55%, transparent);
   --color-action-light: var(--palette-white);
   --color-action-light-hover: var(--palette-periwinkle-200);
@@ -116,8 +139,6 @@
   --color-type-other-fg: var(--palette-slate-600);
 
   --font-display: var(--font-gabarito), system-ui, sans-serif;
-  /* Hand-written notes beside the hero stickers only. */
-  --font-hand: var(--font-caveat), cursive;
   --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
@@ -233,7 +254,6 @@ a {
   }
 }
 
-/* The line grid fades out of the top-right corner as a wedge. */
 /*
  * The landing page's frame (after paper.design's canvas): vertical rails at the container's edges,
  * and square handles where a band's top border meets them. Rails exist from md up, so do handles.
@@ -268,8 +288,8 @@ a {
   text-underline-offset: 0.16em;
 }
 /*
- * Hero stickers (trazo-stickers): each pops in once, the arrow draws in from its tail, and a hover
- * tilts one 4 degrees. Under reduced motion they rest where they are.
+ * Crayon stickers: each pops in once and a hover tilts it 4 degrees. Under reduced motion they rest
+ * where they are.
  */
 .sticker {
   transition: rotate var(--duration-micro) var(--ease-press);
@@ -282,10 +302,6 @@ a {
 @media (prefers-reduced-motion: no-preference) {
   .sticker {
     animation: sticker-pop 420ms var(--ease-swap) both;
-    animation-delay: var(--sticker-delay, 0ms);
-  }
-  .sticker-draw {
-    animation: sticker-draw 700ms var(--ease-swap) both;
     animation-delay: var(--sticker-delay, 0ms);
   }
   .pulse-dot::after {
@@ -301,10 +317,12 @@ a {
     scale: 1.06;
   }
 }
-@keyframes sticker-draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
+/* A sticker on ultramarine swaps its blue steps for lime so it stays visible. */
+.sticker-lime {
+  --color-sticker-deep: var(--palette-lime-600);
+  --color-sticker-mid: var(--palette-lime-300);
+  --color-sticker-soft: var(--palette-lime-300);
+  --color-sticker-pale: var(--palette-lime-100);
 }
 /* The live dot: a ring grows out of it and fades, once every 2s. */
 .pulse-dot {
@@ -328,18 +346,32 @@ a {
     scale: 2.6;
   }
 }
-/* The fill animate-ui's HighlightText sweeps open by animating background-size. */
-.highlight-sweep {
-  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
+/* The dot grid fades out toward the bottom of its panel. */
+.dot-grid {
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
 }
-.line-grid {
-  mask-image: linear-gradient(225deg, black 0%, transparent 45%);
-  opacity: 0.7;
+/*
+ * A pill inside a heading (after Seline): it sits on the text's baseline and scales with the type.
+ * Em units keep it in proportion at every heading size.
+ */
+.inline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-pill-gap);
+  height: var(--size-pill);
+  padding-inline: var(--spacing-pill-start) var(--spacing-pill-end);
+  border-radius: var(--radius-pill-inline);
+  vertical-align: var(--spacing-pill-drop);
+  line-height: 1;
 }
-
-/* Only the lake moves: the water shader fades in below the tree line of Wivenhoe Park. */
-.art-lake {
-  mask-image: linear-gradient(to bottom, transparent 52%, black 64%, black 88%, transparent 100%);
+.inline-pill > svg {
+  height: var(--size-pill-icon);
+  width: auto;
+}
+.inline-pill > .live-dot {
+  width: var(--size-pill-dot);
+  height: var(--size-pill-dot);
+  margin-inline: var(--spacing-pill-gap) 0;
 }
 
 @keyframes pond-swim {

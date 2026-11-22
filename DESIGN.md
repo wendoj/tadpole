@@ -17,6 +17,7 @@ colors:
   paper: "#FAFAF7"
   white: "#FFFFFF"
   ok: "#1A7640"
+  live: "#3DDC84"
   ok-tint: "#E6F4EA"
   warn: "#8A5A00"
   warn-tint: "#FBF0D9"
@@ -152,11 +153,12 @@ components:
 
 # Design System: tadpole
 
-tadpole's look comes from its own logo kit (`docs/brand/brand.json`): ultramarine, paper, a blue-grey neutral, a pale periwinkle, lime and the Gabarito face the wordmark is drawn in. Three sites shaped how the kit is used:
+tadpole's look comes from its own logo kit (`docs/brand/brand.json`): ultramarine, paper, a blue-grey neutral, a pale periwinkle, lime and the Gabarito face the wordmark is drawn in. Four sites shaped how the kit is used:
 
 - **paper.design:** two-tone headings, hairline borders, product screenshots in window chrome, and the canvas frame of vertical rails with square handles.
 - **Seline:** real product UI as the main visual, and live numbers written into a sentence.
 - **ElevenLabs:** a bordered grid of names, and calm sections that each make one point.
+- **Cloudflare:** the hero as one full-width colour block with a faint dot grid.
 
 Product truth lives in `PRODUCT.md`: the voice, where the mascot can appear, and the rule against invented users, testimonials, logos and metrics. This file covers how things look.
 
@@ -174,6 +176,7 @@ There are two registers:
 - **Paper** `#FAFAF7` is the page ground. White is for cards and product frames. Slate-100 is the sunken ground for table headers and tags.
 - **Periwinkle** `#DADEFF` is the light button's hover and the heading grey on ultramarine. Use it sparingly, on small areas only.
 - **Lime** `#D4F24A` marks the CV line a reason points at, the headline highlight and text selection. It is never a button or a fill for a whole area.
+- **Live** `#3DDC84` is the live dot only. It is too light for text, so green words stay `ok`.
 - **Status:** ok, warn and fail, each with a tint, always shown as an icon or dot plus a word.
 - **Opportunity types have no colour.** A type is written as text. The family palette in `globals.css` only drives the time ruler's bars in the app.
 
@@ -181,7 +184,6 @@ There are two registers:
 
 - **Gabarito** sets display, headline, title, card-title and heading. Weights are 500 for large sizes and 600 for card titles and headings. It is never used below 20px.
 - **Geist** sets all body and interface text.
-- **Caveat** (600) sets the one hand-written note beside the hero stickers. Nowhere else.
 - **Geist Mono** sets dates, times, counts in tables and window-chrome URLs, where it reads as data. Never buttons or headings.
 - **Two-tone heading:** the `Heading` component's `continuation` prop puts a second sentence on its own line in slate-400. Each half is a full sentence.
 - Every time, date, count and score uses tabular numerals.
@@ -191,7 +193,7 @@ There are two registers:
 
 - Spacing uses a 4px grid. Landing bands use 80px of vertical padding, 112px from md up.
 - **Canvas frame (landing):** the content column has 1px side rails from md up. Each band starts with a hairline top border, and `.rail-cut` draws a 7px square handle where that border meets each rail.
-- Hero: the heading spans the full width on two balanced lines. Under it, a 12-column grid puts the intro and updated line in 4 columns and the upload panel in 8. On phones the panel drops below the intro and a "Drop your CV" button links to it.
+- Hero: one ultramarine block with 24px corners, 8px from the viewport edges, under the nav. The heading spans the block on two lines. Under it, a 12-column grid puts the intro and updated line in 4 columns and the upload window in 8. On phones the window drops below the intro and a "Drop your CV" button links to it. The page rails start below the hero.
 - Operate screens cap text at 56ch and use 36px controls.
 - **Time ruler:** deadlines share one horizontal axis, and each is also written as text ("Closes 28 Nov, in 16 days").
 - Mobile web is a first-class target. Grids stack to one column at 390px.
@@ -200,7 +202,7 @@ There are two registers:
 
 - The main imagery is the product itself: the upload form, a matches frame and small UI fragments in cards.
 - Example UI is marked "Example" once, in its window chrome. Employers in examples stay unnamed ("A trading firm").
-- John Constable's "Wivenhoe Park, Essex" (1816, public domain) appears on `/start` and in the app sidebar, with the lake animated by Paper Shaders' Water. It is not on the landing page.
+- No paintings or photographs. Where a card needs a picture, it gets a `BrandBand`: an ultramarine strip with the dot grid and one crayon sticker that names what the card is about.
 - The mascot rules in `PRODUCT.md` still apply.
 
 ## Elevation and depth
@@ -208,7 +210,7 @@ There are two registers:
 - Depth comes from colour panels and hairlines, not shadows.
 - `shadow-product` (three soft layers) is used only on product frames: the upload window and the matches frame.
 - No gradients. The one exception is the highlight sweep's flat fill.
-- The isometric `LineGrid` sits inside ultramarine panels as decoration, in `line-on-brand`.
+- `DotGrid` sits inside ultramarine panels as decoration, in `line-on-brand`, fading toward the bottom.
 
 ## Shapes
 
@@ -228,14 +230,15 @@ There are two registers:
 - **Press:** a pressed button scales to 0.96 over 150ms with `ease-out`. A disabled or pending button never scales. Reduced motion drops the scale.
 - **Type tag (`TypeChip`):** slate-100 ground, slate-600 caption text, 4px corners. No dot and no colour. Tables write the type as plain text instead of a tag.
 - **Product frame:** white, 12px corners, `shadow-product`, window chrome with three slate-300 dots and a mono URL.
-- **Brand panel:** ultramarine, 24px corners, `LineGrid` behind its content, class `on-brand` so focus rings switch to lime.
+- **Brand panel:** ultramarine, 24px corners, `DotGrid` behind its content, class `on-brand` so focus rings switch to lime.
 - **Card:** white, 12px corners, a hairline ring, title and one sentence at the top, a UI fragment pinned to the bottom.
 - **Live sentence:** a headline-size sentence of counts from `getOpenBoard()`. Each number is a `CountingNumber` with the `.live-figure` dotted ultramarine underline.
 - **Employer grid:** a bordered cell grid of the employers with the most open roles, each with its open count and its applicant tracking system in mono. It is labelled "Most open roles right now", never as partners or customers. Names only, no logos.
 - **Open board:** a filterable table of the newest roles. Columns: role and employer, type, closes, opened.
 - **FAQ:** native `details` rows with a plus that turns into a cross.
-- **Hero stickers:** three `trazo-stickers` (MIT) in the landing hero only, in their own crayon colours: a sparkle by the highlight, a backpack on the upload panel's corner, and a curly arrow with a Caveat note, "drop it here". They pop in once and tilt 4 degrees on hover. Never the "characters" set, which draws other companies' characters.
-- **Updated line:** a pulsing green dot, the open-role count and "Updated 12 min ago" from the last finished crawl. Past 24 hours it reads "Checked several times a day" and the dot stops pulsing.
+- **Inline pills (hero heading):** words in the heading set as pills that scale with the type (`.inline-pill`). "CV" is lime with a crayon notebook. "open" is white with the pulsing live dot. They are the words themselves, not extra labels.
+- **Stickers:** `Sticker` (`components/brand/sticker.tsx`) redraws a `trazo-stickers` (MIT) crayon sticker in brand colours, keeping each crayon layer's lightness step so the texture survives. `tone="lime"` swaps the blue steps for lime on ultramarine. Each sticker shows what its card is about: a notebook for the CV, two hearts for keeping matches, a sparkle for the first match, bubbles around the mascot. They pop in once and tilt 4 degrees on hover. Never the "characters" set, which draws other companies' characters.
+- **Updated line:** "76 roles, updated 12 min ago" from the last finished crawl, under the hero intro. Past 24 hours it reads "Checked several times a day" and the heading's live dot stops pulsing.
 - **Native controls:** radios, checkboxes and range inputs take the selected colour through `accent-color`.
 - **App shell, match board, form controls:** see `apps/web/src/components/app` and `/preview/components`.
 
@@ -243,7 +246,7 @@ There are two registers:
 
 - Subtle level, from Animate UI (`@animate-ui/react` on `motion`).
 - The hero's heading is on screen at first paint. The lead and the upload panel enter once on load, 100ms apart, rising 16px out of a 2px or 4px blur.
-- The lime highlight sweeps behind "your CV" 400ms after load.
+- Stickers pop in once on load.
 - The live sentence's numbers count up once when they scroll into view.
 - Nothing else fades in on scroll.
 - Under reduced motion everything is shown at rest, and counts show their final values.

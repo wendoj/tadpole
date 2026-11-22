@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PondWindow } from "@/components/marketing/pond-window";
+import { sparkleFourDef } from "trazo-stickers/svg";
+import { BrandBand } from "@/components/brand/brand-band";
 import { Badge, buttonClasses, cx, Heading, Icon, Meta, Text, TypeChip } from "@/components/ui";
 import type { MatchRow } from "@/lib/data";
 import { deadlineText, kindOf, typeLabel } from "@/lib/kinds";
@@ -10,12 +11,12 @@ function applyHref(jobId: string) {
   return `/go/${encodeURIComponent(jobId)}`;
 }
 
-/** The one loud screen inside the app: the best match under the landing page's painted pond (M2 spec §2.4). */
+/** The one loud screen inside the app: the best match under an ultramarine band (M2 spec §2.4). */
 export function FirstMatchCard({ match, total }: { match: MatchRow; total: number }) {
   const place = placeNames(match.locations, 1)[0];
   return (
     <article className="overflow-hidden rounded-card bg-surface-raised ring-1 ring-line">
-      <PondWindow className="h-40 sm:h-52" />
+      <BrandBand sticker={sparkleFourDef} size={72} rotate={12} className="h-32 sm:h-40" />
       <div className="p-6 sm:p-10">
         <Meta tone="subtle" weight="regular" className="tabular-nums">
           Your closest fit, out of {total} open {total === 1 ? "role" : "roles"}

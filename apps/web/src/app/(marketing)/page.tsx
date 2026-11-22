@@ -1,13 +1,13 @@
 import { Effect, Effects } from "@animate-ui/react/primitives/effects/effect";
 import { CountingNumber } from "@animate-ui/react/primitives/texts/counting-number";
-import { HighlightText } from "@animate-ui/react/primitives/texts/highlight";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { spiralNotebookDef } from "trazo-stickers/svg";
 import { placeNames } from "@/components/app/match-card";
 import { StartForm } from "@/components/app/start-form";
 import { Lockup } from "@/components/brand/mark";
-import { HighlightSparkle, PanelBackpack, UploadPointer } from "@/components/marketing/hero-stickers";
-import { LineGrid } from "@/components/marketing/line-grid";
+import { Sticker } from "@/components/brand/sticker";
+import { DotGrid } from "@/components/marketing/dot-grid";
 import { OpenBoard } from "@/components/marketing/open-board";
 import { buttonClasses, cx, Heading, Icon, Meta, Text } from "@/components/ui";
 import { type OpenBoard as Board, type BoardRow, getOpenBoard } from "@/lib/board";
@@ -97,7 +97,7 @@ function familyCount(board: Board, types: string[]) {
 
 function Nav() {
   return (
-    <nav className={`${pad} flex h-16 items-center justify-between`}>
+    <nav className="flex h-16 items-center justify-between px-7 sm:px-12 md:px-13 lg:px-15">
       <Link href="/" className="flex items-center text-fg no-underline" aria-label="tadpole home">
         <Lockup className="text-heading" />
       </Link>
@@ -129,67 +129,83 @@ function WindowChrome({ title, note }: { title: string; note?: string }) {
 function Updated({ board, now }: { board: Board | null; now: number }) {
   const ago = board ? updatedAgo(board.updatedAt, now) : null;
   return (
-    <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-fg-subtle">
-      <span aria-hidden className={cx("size-2 rounded-full bg-fg-ok text-fg-ok", ago && "pulse-dot")} />
-      {board && <span className="tabular-nums text-fg">{board.total} open roles</span>}
-      {board && <span aria-hidden>·</span>}
-      {ago ? <span>Updated {ago}</span> : <span>Checked several times a day</span>}
+    <p className="mt-6 text-label text-fg-on-brand-subtle tabular-nums">
+      {board && ago ? `${board.total} roles, updated ${ago}` : "Checked several times a day"}
     </p>
   );
 }
 
+/** "CV" set as a lime pill with a crayon notebook, inside the heading. */
+function CvPill() {
+  return (
+    <span className="inline-pill bg-surface-highlight text-fg">
+      <Sticker def={spiralNotebookDef} rotate={-8} className="sticker" />
+      CV
+    </span>
+  );
+}
+
+/** "open" set as a white pill with the live dot, inside the heading's grey half. */
+function OpenPill({ live }: { live: boolean }) {
+  return (
+    <span className="inline-pill bg-surface-chrome text-fg">
+      <span aria-hidden className={cx("live-dot rounded-full bg-live text-live", live && "pulse-dot")} />
+      open
+    </span>
+  );
+}
+
 function Hero({ board, now }: { board: Board | null; now: number }) {
+  const live = Boolean(board && updatedAgo(board.updatedAt, now));
   return (
     <header>
       <Nav />
-      <div className={`${pad} pt-12 pb-20 md:pt-20`}>
-        {/* The heading is on first paint; only the sweep behind "your CV" animates. */}
-        <Heading as="h1" size="display" continuation="the day they open." className="max-w-5xl text-balance">
-          Roles that fit{" "}
-          <span className="relative inline-block">
-            <HighlightText
-              text="your CV,"
-              delay={400}
-              transition={{ duration: 0.9, ease: [0.2, 0, 0, 1] }}
-              className="highlight-sweep rounded-tag px-1"
-            />
-            <HighlightSparkle className="-top-6 -right-7" />
-          </span>
-        </Heading>
-        <div className="mt-10 grid gap-12 lg:mt-12 lg:grid-cols-12 lg:gap-10">
-          <Effects holdDelay={100} delay={100} {...line} className="lg:col-span-4">
-            <div>
-              <Text size="lead" tone="subtle" className="max-w-md">
-                Internships, placements, spring weeks and graduate schemes in the UK, ranked against your CV.
-                Free, and no account needed.
-              </Text>
-              <Updated board={board} now={now} />
-              {/* Phones only: the upload sits below the fold there, so the same action needs a way to it. */}
-              <a
-                href="#start"
-                className={buttonClasses({
-                  variant: "primary",
-                  size: "lg",
-                  icon: true,
-                  className: "mt-8 lg:hidden",
-                })}
-              >
-                <Icon name="upload" />
-                Drop your CV
-              </a>
-            </div>
-          </Effects>
-          <Effect
-            delay={250}
-            slide={{ offset: 16 }}
-            blur={{ initialBlur: 4 }}
-            fade
-            className="relative lg:col-span-8"
+      <div className="px-2 pb-2 md:px-3">
+        <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand px-5 pt-12 pb-5 sm:px-10 sm:pb-10 md:pt-20 lg:px-12 lg:pb-12">
+          <DotGrid className="inset-0 -z-10 size-full" />
+          <Heading
+            as="h1"
+            size="display"
+            tone="on-brand"
+            continuation={
+              <>
+                the day they <OpenPill live={live} />
+              </>
+            }
+            className="max-w-5xl text-balance"
           >
-            <UploadPointer className="top-24 -left-6 hidden -translate-x-full lg:flex" />
-            <PanelBackpack className="-top-10 -right-6 z-10 hidden md:block" />
-            <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand p-3 sm:p-8 lg:p-10">
-              <LineGrid onBrand className="top-0 right-0 -z-10 h-full w-full" />
+            Roles that fit your <CvPill />,
+          </Heading>
+          <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-12 lg:items-start lg:gap-10">
+            <Effects holdDelay={100} delay={100} {...line} className="lg:col-span-4">
+              <div>
+                <Text size="lead" tone="on-brand-subtle" className="max-w-md">
+                  Internships, placements, spring weeks and graduate schemes in the UK, ranked against your
+                  CV. Free, and no account needed.
+                </Text>
+                <Updated board={board} now={now} />
+                {/* Phones only: the upload sits below the fold there, so the same action needs a way to it. */}
+                <a
+                  href="#start"
+                  className={buttonClasses({
+                    variant: "light",
+                    size: "lg",
+                    icon: true,
+                    className: "mt-8 lg:hidden",
+                  })}
+                >
+                  <Icon name="upload" />
+                  Drop your CV
+                </a>
+              </div>
+            </Effects>
+            <Effect
+              delay={250}
+              slide={{ offset: 16 }}
+              blur={{ initialBlur: 4 }}
+              fade
+              className="lg:col-span-8"
+            >
               <section
                 id="start"
                 aria-label="Upload your CV"
@@ -200,8 +216,8 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
                   <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
                 </div>
               </section>
-            </div>
-          </Effect>
+            </Effect>
+          </div>
         </div>
       </div>
     </header>
@@ -523,7 +539,7 @@ function Close() {
     <footer className="rail-cut">
       <div className={`${pad} py-6`}>
         <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand px-6 py-16 sm:px-12 md:py-24">
-          <LineGrid onBrand className="right-0 bottom-0 -z-10 h-full w-2/3 rotate-180" />
+          <DotGrid className="inset-0 -z-10 size-full" />
           <Heading
             size="display"
             tone="on-brand"
@@ -555,8 +571,8 @@ export default async function Home() {
   const now = Date.now();
   return (
     <div className="bg-surface-page text-fg">
+      <Hero board={board} now={now} />
       <div className="mx-auto max-w-6xl md:border-x md:border-line">
-        <Hero board={board} now={now} />
         <main>
           {board && <LiveNow board={board} now={now} />}
           <ProductFrame />

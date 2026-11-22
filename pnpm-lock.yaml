@@ -57,9 +57,6 @@ importers:
       '@next/env':
         specifier: 16.4.6
         version: 16.4.6
-      '@paper-design/shaders-react':
-        specifier: 0.0.82
-        version: 0.0.82(@types/react@19.3.0)(react@19.3.1)
       '@tadpole/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -102,6 +99,9 @@ importers:
       stripe:
         specifier: 23.2.0
         version: 23.2.0(@types/node@24.19.2)
+      trazo-stickers:
+        specifier: 0.2.0
+        version: 0.2.0(react@19.3.1)
       ulid:
         specifier: 3.0.2
         version: 3.0.2
@@ -1263,18 +1263,6 @@ packages:
 
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
-
-  '@paper-design/shaders-react@0.0.82':
-    resolution: {integrity: sha512-DSPvsCgqagN23sYJP4vB9UpKj0IM6Aq9DOulI8c6ByHdDD6mIKRCNN6tqHK1FDdzCEQNz0dstlRtcdImAWcqqQ==}
-    peerDependencies:
-      '@types/react': ^18 || ^19
-      react: ^18 || ^19
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
-
-  '@paper-design/shaders@0.0.82':
-    resolution: {integrity: sha512-eCxYQrrCxRVc4KG8sLSQecsq8Ymstbaq/FqZjq/fhOa6UiR1ZZfdMO5IJpHmwL0GYmfzvZVQ4l8ZOLux0uLVdg==}
 
   '@protobufjs/aspromise@1.1.2':
     resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
@@ -2581,6 +2569,17 @@ packages:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
 
+  trazo-stickers@0.2.0:
+    resolution: {integrity: sha512-N4Nr+teRmsHqLu36SF1gt5wfWywWTjWM1JJpdjZVZX5MbEG/w7Q3f88XI+WomSkPBY2kdyAFgpaWZCIOrbCcLQ==}
+    peerDependencies:
+      react: '>=18.0.0'
+      vue: ^3.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      vue:
+        optional: true
+
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
@@ -3452,15 +3451,6 @@ snapshots:
   '@noble/hashes@2.4.0': {}
 
   '@oxc-project/types@0.156.0': {}
-
-  '@paper-design/shaders-react@0.0.82(@types/react@19.3.0)(react@19.3.1)':
-    dependencies:
-      '@paper-design/shaders': 0.0.82
-      react: 19.3.1
-    optionalDependencies:
-      '@types/react': 19.3.0
-
-  '@paper-design/shaders@0.0.82': {}
 
   '@protobufjs/aspromise@1.1.2': {}
 
@@ -4494,6 +4484,10 @@ snapshots:
     dependencies:
       fdir: 6.5.0(picomatch@4.0.7)
       picomatch: 4.0.7
+
+  trazo-stickers@0.2.0(react@19.3.1):
+    optionalDependencies:
+      react: 19.3.1
 
   tslib@2.9.1: {}
 
