@@ -203,3 +203,18 @@ a {
     transform: translateX(300%);
   }
 }
+
+/* Landing pond (M2 spec 5.1): brand sections show the pond only once its canvas is running. */
+[data-pond="on"] .pond-reveal {
+  background-color: transparent;
+}
+
+@keyframes pond-swim {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-42%, -3px);
+  }
+}

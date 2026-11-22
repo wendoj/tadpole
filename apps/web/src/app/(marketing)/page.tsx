@@ -1,6 +1,7 @@
 import { Lockup } from "@/components/brand/mark";
 import { MatchFilters, ModeSwitch } from "@/components/marketing/controls";
 import { CvDrop } from "@/components/marketing/cv-drop";
+import { PondScene } from "@/components/marketing/pond-scene";
 import {
   Button,
   buttonClasses,
@@ -197,7 +198,10 @@ function NavLink({ href, children, className }: { href: string; children: string
 
 function Hero() {
   return (
-    <section id="start" className="on-brand relative overflow-hidden bg-surface-brand text-fg-on-brand">
+    <section
+      id="start"
+      className="on-brand pond-reveal relative overflow-hidden bg-surface-brand text-fg-on-brand"
+    >
       <div className="mx-auto max-w-page px-6 md:px-10">
         <nav className="flex h-20 items-center justify-between">
           <a
@@ -542,7 +546,7 @@ function AppPreview() {
 
 function Deadlines() {
   return (
-    <section className="on-brand bg-surface-brand py-24 text-fg-on-brand md:py-32">
+    <section className="on-brand pond-reveal bg-surface-brand py-24 text-fg-on-brand md:py-32">
       <div className="mx-auto max-w-page px-6 md:px-10">
         <Heading size="headline" tone="on-brand" className="max-w-headline">
           Every deadline on one line.
@@ -649,7 +653,7 @@ function Promises() {
 
 function Close() {
   return (
-    <footer className="on-brand bg-surface-brand text-fg-on-brand">
+    <footer className="on-brand pond-reveal bg-surface-brand text-fg-on-brand">
       <div className="mx-auto flex max-w-page flex-col gap-10 px-6 py-24 md:px-10 lg:flex-row lg:items-end lg:justify-between">
         <Heading size="display" tone="on-brand" className="max-w-[14ch]">
           Hear about the next one first.
@@ -676,6 +680,7 @@ function Close() {
 export default function Home() {
   return (
     <main>
+      <PondScene />
       <Hero />
       <Reasons />
       <Deadlines />
