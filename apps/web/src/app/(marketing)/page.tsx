@@ -6,11 +6,12 @@ import type { ReactNode } from "react";
 import { placeNames } from "@/components/app/match-card";
 import { StartForm } from "@/components/app/start-form";
 import { Lockup } from "@/components/brand/mark";
+import { HighlightSparkle, PanelBackpack, UploadPointer } from "@/components/marketing/hero-stickers";
 import { LineGrid } from "@/components/marketing/line-grid";
 import { OpenBoard } from "@/components/marketing/open-board";
-import { buttonClasses, Heading, Icon, Meta, Text } from "@/components/ui";
+import { buttonClasses, cx, Heading, Icon, Meta, Text } from "@/components/ui";
 import { type OpenBoard as Board, type BoardRow, getOpenBoard } from "@/lib/board";
-import { deadlineText, opened, typeLabel } from "@/lib/kinds";
+import { atsName, deadlineText, opened, updatedAgo } from "@/lib/kinds";
 
 export const revalidate = 600;
 
@@ -125,57 +126,83 @@ function WindowChrome({ title, note }: { title: string; note?: string }) {
   );
 }
 
-function Hero() {
+function Updated({ board, now }: { board: Board | null; now: number }) {
+  const ago = board ? updatedAgo(board.updatedAt, now) : null;
+  return (
+    <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-fg-subtle">
+      <span aria-hidden className={cx("size-2 rounded-full bg-fg-ok text-fg-ok", ago && "pulse-dot")} />
+      {board && <span className="tabular-nums text-fg">{board.total} open roles</span>}
+      {board && <span aria-hidden>·</span>}
+      {ago ? <span>Updated {ago}</span> : <span>Checked several times a day</span>}
+    </p>
+  );
+}
+
+function Hero({ board, now }: { board: Board | null; now: number }) {
   return (
     <header>
       <Nav />
-      <div className={`${pad} grid gap-12 pt-12 pb-20 md:pt-20 lg:grid-cols-12 lg:items-center lg:gap-10`}>
-        <div className="lg:col-span-7">
-          {/* The heading is on first paint; only the sweep behind "your CV" animates. */}
-          <Heading as="h1" size="display" continuation="the day they open.">
-            Roles that fit{" "}
+      <div className={`${pad} pt-12 pb-20 md:pt-20`}>
+        {/* The heading is on first paint; only the sweep behind "your CV" animates. */}
+        <Heading as="h1" size="display" continuation="the day they open." className="max-w-5xl text-balance">
+          Roles that fit{" "}
+          <span className="relative inline-block">
             <HighlightText
               text="your CV,"
               delay={400}
               transition={{ duration: 0.9, ease: [0.2, 0, 0, 1] }}
               className="highlight-sweep rounded-tag px-1"
             />
-          </Heading>
-          <Effects holdDelay={100} delay={100} {...line}>
-            <Text size="lead" tone="subtle" className="mt-6 max-w-lg">
-              Internships, placements, spring weeks and graduate schemes in the UK, ranked against your CV.
-              Free, and no account needed.
-            </Text>
-            {/* Phones only: the upload sits below the fold there, so the same action needs a way to it. */}
-            <a
-              href="#start"
-              className={buttonClasses({
-                variant: "primary",
-                size: "lg",
-                icon: true,
-                className: "mt-8 lg:hidden",
-              })}
-            >
-              <Icon name="upload" />
-              Drop your CV
-            </a>
+            <HighlightSparkle className="-top-6 -right-7" />
+          </span>
+        </Heading>
+        <div className="mt-10 grid gap-12 lg:mt-12 lg:grid-cols-12 lg:gap-10">
+          <Effects holdDelay={100} delay={100} {...line} className="lg:col-span-4">
+            <div>
+              <Text size="lead" tone="subtle" className="max-w-md">
+                Internships, placements, spring weeks and graduate schemes in the UK, ranked against your CV.
+                Free, and no account needed.
+              </Text>
+              <Updated board={board} now={now} />
+              {/* Phones only: the upload sits below the fold there, so the same action needs a way to it. */}
+              <a
+                href="#start"
+                className={buttonClasses({
+                  variant: "primary",
+                  size: "lg",
+                  icon: true,
+                  className: "mt-8 lg:hidden",
+                })}
+              >
+                <Icon name="upload" />
+                Drop your CV
+              </a>
+            </div>
           </Effects>
+          <Effect
+            delay={250}
+            slide={{ offset: 16 }}
+            blur={{ initialBlur: 4 }}
+            fade
+            className="relative lg:col-span-8"
+          >
+            <UploadPointer className="top-24 -left-6 hidden -translate-x-full lg:flex" />
+            <PanelBackpack className="-top-10 -right-6 z-10 hidden md:block" />
+            <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand p-3 sm:p-8 lg:p-10">
+              <LineGrid onBrand className="top-0 right-0 -z-10 h-full w-full" />
+              <section
+                id="start"
+                aria-label="Upload your CV"
+                className="scroll-mt-8 overflow-hidden rounded-shell bg-surface-chrome shadow-product"
+              >
+                <WindowChrome title="tadpole.work/start" />
+                <div className="p-4 sm:p-6">
+                  <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+                </div>
+              </section>
+            </div>
+          </Effect>
         </div>
-        <Effect delay={250} slide={{ offset: 16 }} blur={{ initialBlur: 4 }} fade className="lg:col-span-5">
-          <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand p-3 sm:p-8 lg:p-6">
-            <LineGrid onBrand className="top-0 right-0 -z-10 h-full w-full" />
-            <section
-              id="start"
-              aria-label="Upload your CV"
-              className="scroll-mt-8 overflow-hidden rounded-shell bg-surface-chrome shadow-product"
-            >
-              <WindowChrome title="tadpole.work/start" />
-              <div className="p-4 sm:p-6">
-                <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
-              </div>
-            </section>
-          </div>
-        </Effect>
       </div>
     </header>
   );
@@ -205,10 +232,9 @@ function LiveNow({ board, now }: { board: Board; now: number }) {
         ))}
         .
       </p>
-      <p className="mt-6 flex items-center gap-2 text-label text-fg-subtle">
-        <span className="size-2 rounded-full bg-fg-ok" aria-hidden />
-        Checked several times a day.{newest ? ` The newest opened ${opened(newest.firstSeenAt, now)}.` : ""}
-      </p>
+      {newest && (
+        <p className="mt-6 text-label text-fg-subtle">The newest opened {opened(newest.firstSeenAt, now)}.</p>
+      )}
       {board.topEmployers.length >= 6 && (
         <div className="mt-14">
           <Meta tone="subtle">Most open roles right now</Meta>
@@ -219,7 +245,10 @@ function LiveNow({ board, now }: { board: Board; now: number }) {
                 className="flex min-h-24 flex-col justify-between gap-3 border-r border-b border-line p-4"
               >
                 <span className="font-display text-body font-semibold text-fg-subtle">{e.name}</span>
-                <span className="font-mono text-caption text-fg-faint tabular-nums">{e.open} open</span>
+                <span className="flex justify-between gap-2 font-mono text-caption text-fg-faint tabular-nums">
+                  <span>{e.open} open</span>
+                  <span>{atsName(e.ats)}</span>
+                </span>
               </li>
             ))}
           </ul>
@@ -527,7 +556,7 @@ export default async function Home() {
   return (
     <div className="world-brand bg-surface-page text-fg">
       <div className="mx-auto max-w-6xl md:border-x md:border-line">
-        <Hero />
+        <Hero board={board} now={now} />
         <main>
           {board && <LiveNow board={board} now={now} />}
           <ProductFrame />

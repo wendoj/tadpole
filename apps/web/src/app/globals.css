@@ -129,7 +129,9 @@
   --color-type-other-surface: var(--palette-bone-200);
   --color-type-other-fg: var(--palette-ink-600);
 
-  --font-display: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-gabarito), system-ui, sans-serif;
+  /* Hand-written notes beside the hero stickers only. */
+  --font-hand: var(--font-caveat), cursive;
   --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
@@ -310,6 +312,67 @@ a {
   text-decoration: underline dotted var(--color-fg-link);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.16em;
+}
+/*
+ * Hero stickers (trazo-stickers): each pops in once, the arrow draws in from its tail, and a hover
+ * tilts one 4 degrees. Under reduced motion they rest where they are.
+ */
+.sticker {
+  transition: rotate var(--duration-micro) var(--ease-press);
+}
+@media (hover: hover) {
+  .sticker:hover {
+    rotate: 4deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sticker {
+    animation: sticker-pop 420ms var(--ease-swap) both;
+    animation-delay: var(--sticker-delay, 0ms);
+  }
+  .sticker-draw {
+    animation: sticker-draw 700ms var(--ease-swap) both;
+    animation-delay: var(--sticker-delay, 0ms);
+  }
+  .pulse-dot::after {
+    animation: pulse-ring 2s var(--ease-enter) infinite;
+  }
+}
+@keyframes sticker-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  70% {
+    scale: 1.06;
+  }
+}
+@keyframes sticker-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+/* The live dot: a ring grows out of it and fades, once every 2s. */
+.pulse-dot {
+  position: relative;
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+}
+@keyframes pulse-ring {
+  from {
+    opacity: 0.5;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 2.6;
+  }
 }
 /* The fill animate-ui's HighlightText sweeps open by animating background-size. */
 .highlight-sweep {

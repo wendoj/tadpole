@@ -50,3 +50,26 @@ export function opened(firstSeenAt: Date, now: number) {
   const days = Math.round(hours / 24);
   return days === 1 ? "Yesterday" : `${days} days ago`;
 }
+
+const atsNames: Record<string, string> = {
+  greenhouse: "Greenhouse",
+  lever: "Lever",
+  ashby: "Ashby",
+  smartrecruiters: "SmartRecruiters",
+  workable: "Workable",
+  workday: "Workday",
+  custom: "Own careers site",
+};
+export function atsName(ats: string) {
+  return atsNames[ats] ?? "Own careers site";
+}
+
+/** "12 min ago", or null when the last crawl is older than a day, so the page never claims freshness it lacks. */
+export function updatedAgo(at: Date | null, now: number) {
+  if (!at) return null;
+  const minutes = Math.max(1, Math.round((now - new Date(at).getTime()) / 60_000));
+  if (minutes >= 24 * 60) return null;
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  return hours === 1 ? "1 hour ago" : `${hours} hours ago`;
+}
