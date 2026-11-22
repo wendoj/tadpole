@@ -104,11 +104,6 @@ export default function ComponentsShowcase() {
             <TypeChip key={k} kind={k} />
           ))}
         </div>
-        <div className="flex flex-wrap gap-2">
-          {kinds.map((k) => (
-            <TypeChip key={k} kind={k} fresh={false} />
-          ))}
-        </div>
         <div className="flex flex-wrap items-center gap-4">
           {kinds.map((k) => (
             <span key={k} className="flex items-center gap-2">

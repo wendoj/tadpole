@@ -12,6 +12,7 @@
     "check:ui": "node scripts/check-system.mjs --root ."
   },
   "dependencies": {
+    "@animate-ui/react": "^2.4.6",
     "@next/env": "16.4.6",
     "@paper-design/shaders-react": "0.0.82",
     "@tadpole/db": "workspace:*",
@@ -20,6 +21,7 @@
     "@tadpole/storage": "workspace:*",
     "better-auth": "1.7.27",
     "drizzle-orm": "0.45.4",
+    "motion": "^14.14.0",
     "next": "16.4.6",
     "pg": "8.23.1",
     "react": "19.3.1",

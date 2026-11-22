@@ -96,11 +96,7 @@ export function MatchItem({
     <li className="flex flex-col gap-4 border-b border-line px-4 py-5 last:border-b-0 sm:flex-row sm:gap-6 sm:px-5">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <TypeChip
-            kind={kindOf(match.opportunityType)}
-            fresh={fresh}
-            label={typeLabel[match.opportunityType]}
-          />
+          <TypeChip kind={kindOf(match.opportunityType)} label={typeLabel[match.opportunityType]} />
           {fresh && markNew && <Badge tone="brand">New</Badge>}
         </div>
         <Heading as="h3" size="heading" className="mt-2.5">

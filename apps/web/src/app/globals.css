@@ -202,6 +202,7 @@
   --color-surface-tint: var(--palette-periwinkle-200);
   --color-surface-brand: var(--palette-ultramarine-500);
   --color-surface-brand-deep: var(--palette-ultramarine-600);
+  --color-surface-inverse: var(--palette-navy-950);
   --color-fg: var(--palette-navy-950);
   --color-fg-subtle: var(--palette-slate-600);
   --color-fg-faint: var(--palette-slate-500);
@@ -275,37 +276,9 @@ a {
 }
 
 /* The line grid fades out of the top-right corner as a wedge. */
-/* Staged hero entrance, 100ms apart (better-ui). The hidden state lives only in the from keyframe. */
-@media (prefers-reduced-motion: no-preference) {
-  .rise {
-    animation: rise var(--duration-enter) var(--ease-enter) both;
-  }
-  .rise-2 {
-    animation-delay: 100ms;
-  }
-  .rise-3 {
-    animation-delay: 200ms;
-  }
-  .rise-4 {
-    animation-delay: 300ms;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rise {
-    animation: fade var(--duration-enter) var(--ease-enter) both;
-  }
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    translate: 0 12px;
-  }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
+/* The fill animate-ui's HighlightText sweeps open by animating background-size. */
+.highlight-sweep {
+  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
 }
 .line-grid {
   mask-image: linear-gradient(225deg, black 0%, transparent 45%);

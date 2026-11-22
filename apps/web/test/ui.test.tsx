@@ -46,8 +46,13 @@ describe("Status", () => {
 });
 
 describe("TypeChip and TypeSwatch", () => {
-  it("fades an older role", () => {
-    expect(renderToStaticMarkup(<TypeChip kind="placement" fresh={false} />)).toContain(
+  it("names the type in text, with no family colour", () => {
+    const chip = renderToStaticMarkup(<TypeChip kind="placement" />);
+    expect(chip).toContain("Placement");
+    expect(chip).not.toContain("bg-type-");
+  });
+  it("fades an older role's swatch", () => {
+    expect(renderToStaticMarkup(<TypeSwatch kind="placement" fresh={false} />)).toContain(
       "bg-type-placement-faded",
     );
   });

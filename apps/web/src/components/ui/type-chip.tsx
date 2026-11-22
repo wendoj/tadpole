@@ -37,35 +37,33 @@ export const kindFg: Record<OpportunityKind, string> = {
 
 type TypeChipProps = {
   kind: OpportunityKind;
-  /** False once the role is older than a day. */
-  fresh?: boolean;
   label?: string;
   className?: string;
 };
 
 /**
- * The opportunity type as a quiet tag: a paper pill whose family colour is only the dot, so a list
- * of mixed types stays calm. The pastel tints are for large tiles, never for tags (DESIGN.md).
+ * The opportunity type as a plain text tag. It carries no family colour: the label already says the
+ * type, and colour on every row only adds noise.
  */
-export function TypeChip({ kind, fresh = true, label, className }: TypeChipProps) {
+export function TypeChip({ kind, label, className }: TypeChipProps) {
   return (
     <span
       className={cx(
-        "inline-flex h-6 w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-raised pr-2.5 pl-2 text-caption font-medium text-fg ring-1 ring-line",
+        "inline-flex h-6 w-fit shrink-0 items-center whitespace-nowrap rounded-tag bg-surface-sunken px-2 text-caption font-medium text-fg-subtle",
         className,
       )}
     >
-      <span
-        aria-hidden
-        className={cx("size-2 shrink-0 rounded-full", fresh ? fill[kind].fresh : fill[kind].faded)}
-      />
       {label ?? kindLabel[kind]}
     </span>
   );
 }
 
-type TypeSwatchProps = Omit<TypeChipProps, "label"> & {
-  /** square: the swatch a quiet row shows in place of the chip. dot: the chip's dot on its own. bar: a span on the time ruler. */
+type TypeSwatchProps = {
+  kind: OpportunityKind;
+  /** False once the role is older than a day. */
+  fresh?: boolean;
+  className?: string;
+  /** square: the swatch a quiet row shows in place of the chip. dot: a dot on its own. bar: a span on the time ruler. */
   shape?: "square" | "dot" | "bar";
 };
 
