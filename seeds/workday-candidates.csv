@@ -1,0 +1,31 @@
+name,sectors,slugs
+BlackRock,finance,blackrock/wd1/BlackRock_Professional
+Citi,finance;ib,citi/wd5/2
+Morgan Stanley,finance;ib,ms/wd5/External;morganstanley/wd5/External;morganstanley/wd1/External
+HSBC,finance;ib,hsbc/wd3/external;hsbc/wd3/External
+NatWest Group,finance,rbs/wd3/RBS;natwest/wd3/NatWest
+Lloyds Banking Group,finance,lbg/wd3/LBG_Careers;lloydsbankinggroup/wd3/LBG
+Nomura,finance;ib,nomura/wd1/Nomura;nomura/wd3/Nomura_Careers
+MUFG,finance;ib,mufgub/wd3/MUFG-Careers;mufg/wd3/MUFG-Careers
+State Street,finance,statestreet/wd1/Global
+BNY,finance,bnymellon/wd1/BNY_Mellon_Careers;bny/wd1/BNY_Careers
+LSEG,finance;tech,lseg/wd3/Careers
+Schroders,finance,schroders/wd3/Schroders;schroders/wd3/External
+Fidelity International,finance,fil/wd3/fidelityinternational;fidelity/wd3/fidelityinternational
+abrdn,finance,abrdn/wd3/abrdn_careers
+Legal & General,finance,landg/wd3/LG_Careers;legalandgeneral/wd3/Careers
+Aviva,finance,aviva/wd1/External;aviva/wd3/Aviva
+PwC,consulting,pwc/wd3/Global_Experienced_Careers;pwc/wd3/Global_Campus_Careers
+EY,consulting,eyglobal/wd3/EYGlobalCareers
+Accenture,consulting;tech,accenture/wd103/AccentureCareers;accenture/wd3/AccentureCareers
+Mastercard,finance;tech,mastercard/wd1/CorporateCareers
+Salesforce,tech,salesforce/wd12/External_Career_Site
+NVIDIA,tech,nvidia/wd5/NVIDIAExternalCareerSite
+Adobe,tech,adobe/wd5/external_experienced
+Intel,tech,intel/wd1/External
+Arm,tech,arm/wd1/Careers;arm/wd3/Careers
+Rolls-Royce,engineering,rollsroyce/wd3/professional;rollsroyce/wd3/Careers
+BAE Systems,engineering,baesystems/wd3/BAE_Systems_Careers
+GSK,other,gsk/wd5/GSKCareers
+AstraZeneca,other,astrazeneca/wd3/Careers
+Unilever,other,unilever/wd3/Unilever_Experienced_Professionals
