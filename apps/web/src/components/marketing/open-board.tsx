@@ -73,11 +73,11 @@ export function OpenBoard({
                 className="grid grid-cols-1 gap-2 border-b border-line px-5 py-4 last:border-b-0 md:grid-cols-12 md:items-center md:gap-4"
               >
                 <div className="min-w-0 md:col-span-5">
-                  <p className="truncate text-body font-medium text-fg">{r.title}</p>
+                  <p className="text-body font-medium text-fg md:truncate">{r.title}</p>
                   <p className="truncate text-label text-fg-subtle">
                     {r.company}
                     {place ? ` · ${place}` : ""}
-                    <span className="font-mono text-caption text-fg-faint">
+                    <span className="font-mono text-caption text-fg-subtle">
                       {" "}
                       · opened {opened(r.firstSeenAt, now)}
                     </span>
@@ -96,7 +96,7 @@ export function OpenBoard({
                 <a
                   href="#start"
                   className={cx(
-                    "hidden items-center gap-2 text-label font-medium text-fg-link decoration-transparent hover:decoration-current md:col-span-3 md:flex",
+                    "hidden items-center gap-2 text-label font-medium text-fg-subtle decoration-transparent hover:text-fg hover:decoration-current md:col-span-3 md:flex",
                   )}
                 >
                   <Icon name="lock" className="shrink-0" />

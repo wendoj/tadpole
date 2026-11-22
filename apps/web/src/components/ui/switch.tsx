@@ -30,7 +30,7 @@ export function Switch({ checked, onChange, label, description, pending = false,
         aria-hidden
         className={cx(
           "relative mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-(--duration-micro)",
-          checked ? "bg-focus" : "bg-line group-hover:bg-fg-faint",
+          checked ? "bg-selected" : "bg-line group-hover:bg-fg-faint",
           pending && "opacity-60",
         )}
       >

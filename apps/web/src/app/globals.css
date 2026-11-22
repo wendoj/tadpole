@@ -44,7 +44,7 @@
   --color-surface-page: var(--palette-eggshell-50);
   --color-surface-raised: var(--palette-white);
   --color-surface-sunken: var(--palette-taupe-100);
-  --color-surface-brand: var(--palette-ultramarine-500);
+  --color-surface-brand: var(--palette-night-950);
   --color-surface-brand-deep: var(--palette-ultramarine-600);
   --color-surface-inverse: var(--palette-night-950);
   --color-surface-ok: var(--palette-green-50);
@@ -68,6 +68,8 @@
   --color-hover: color-mix(in oklab, var(--palette-night-950) 4%, transparent);
   --color-hover-on-brand: color-mix(in oklab, var(--palette-white) 10%, transparent);
   --color-focus: var(--palette-ultramarine-500);
+  /* Selected and on states: chips, switches, checkboxes, the current nav item. */
+  --color-selected: var(--palette-night-950);
   --color-focus-on-brand: var(--palette-lime-300);
   --color-highlight: color-mix(in oklab, var(--palette-lime-300) 50%, transparent);
 

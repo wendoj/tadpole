@@ -77,12 +77,15 @@ export function placeNames(locations: string[], max = 3): string[] {
 export function MatchItem({
   match,
   now,
+  markNew = true,
   awaitingReason,
   children,
 }: {
   match: MatchRow;
   /** One clock for the whole list, so freshness and "soon" agree between server and client. */
   now: number;
+  /** Off when every role in the list is new, where the badge would tell the student nothing. */
+  markNew?: boolean;
   awaitingReason: boolean;
   children?: React.ReactNode;
 }) {
@@ -98,7 +101,7 @@ export function MatchItem({
             fresh={fresh}
             label={typeLabel[match.opportunityType]}
           />
-          {fresh && <Badge tone="brand">New</Badge>}
+          {fresh && markNew && <Badge tone="brand">New</Badge>}
         </div>
         <Heading as="h3" size="heading" className="mt-2.5">
           {match.title}

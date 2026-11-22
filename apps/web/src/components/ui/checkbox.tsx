@@ -31,7 +31,7 @@ export function Checkbox({
         "group flex cursor-pointer items-start gap-3",
         look === "card" &&
           "rounded-panel border bg-surface-raised p-4 transition-colors duration-(--duration-micro) hover:bg-surface-sunken",
-        look === "card" && (invalid ? "border-fg-fail" : checked ? "border-focus" : "border-line"),
+        look === "card" && (invalid ? "border-fg-fail" : checked ? "border-selected" : "border-line"),
         className,
       )}
     >
@@ -48,7 +48,7 @@ export function Checkbox({
         className={cx(
           "mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-(--duration-micro)",
           "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus",
-          checked ? "border-focus bg-focus text-fg-on-brand" : "border-fg-faint bg-surface-raised",
+          checked ? "border-selected bg-selected text-fg-inverse" : "border-fg-faint bg-surface-raised",
           invalid && !checked && "border-fg-fail",
         )}
       >

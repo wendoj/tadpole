@@ -82,14 +82,14 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
           busy
             ? "cursor-progress border-line"
             : dragging
-              ? "cursor-copy border-focus"
+              ? "cursor-copy border-selected"
               : "cursor-pointer border-line hover:border-fg-faint",
         )}
       >
         <span
           className={cx(
             "flex size-12 items-center justify-center rounded-panel transition-colors duration-(--duration-micro)",
-            dragging || busy ? "bg-focus text-fg-on-brand" : "bg-surface-sunken text-fg",
+            dragging || busy ? "bg-selected text-fg-inverse" : "bg-surface-sunken text-fg",
           )}
         >
           <Icon name={held ? "doc" : "upload"} />
@@ -108,7 +108,7 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
         </div>
         {busy && (
           <span className="absolute inset-x-0 bottom-0 h-1 overflow-hidden bg-surface-sunken" aria-hidden>
-            <span className="block h-full w-1/3 bg-focus motion-safe:animate-loader" />
+            <span className="block h-full w-1/3 bg-selected motion-safe:animate-loader" />
           </span>
         )}
         <input

@@ -55,7 +55,7 @@ export function SignInPanel({ reason, callbackURL, google, onClose }: Props) {
               placeholder="you@university.ac.uk"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="flex-1"
+              className="sm:flex-1"
             />
             <Button type="submit" variant={google ? "secondary" : "primary"} pending={state === "sending"}>
               Email me a link

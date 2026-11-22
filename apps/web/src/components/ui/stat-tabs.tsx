@@ -40,8 +40,8 @@ export function StatTabs<T extends string>({ label, options, value, onChange, cl
               {o.label}
             </span>
             <span className="flex items-center gap-2">
-              <span className="font-mono text-heading text-fg tabular-nums">{o.count}</span>
-              {selected && <span className="size-1.5 rounded-full bg-focus" aria-hidden />}
+              <span className="text-title text-fg tabular-nums">{o.count}</span>
+              {selected && <span className="size-1.5 rounded-full bg-selected" aria-hidden />}
             </span>
           </button>
         );

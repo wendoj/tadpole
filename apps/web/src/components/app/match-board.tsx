@@ -160,7 +160,13 @@ export function MatchBoard({
             <Panel>
               <ul>
                 {shown.map((m, i) => (
-                  <MatchItem key={m.jobId} match={m} now={now} awaitingReason={i < 20 && pending > 0}>
+                  <MatchItem
+                    key={m.jobId}
+                    match={m}
+                    now={now}
+                    markNew={counts.new < matches.length}
+                    awaitingReason={i < 20 && pending > 0}
+                  >
                     <SaveButton jobId={m.jobId} saved={m.saved} />
                   </MatchItem>
                 ))}

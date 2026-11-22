@@ -46,7 +46,7 @@ function NavLinks({
                 selected ? "text-fg" : "text-fg-subtle hover:text-fg",
               )}
             >
-              <Icon name={item.icon} className={selected ? "text-fg-link" : undefined} />
+              <Icon name={item.icon} />
               <span className={cx(compact && "sr-only sm:not-sr-only")}>{item.label}</span>
               {!compact && item.page === "matches" && matchCount !== undefined && (
                 <Badge className="ml-auto">{matchCount}</Badge>
@@ -141,7 +141,7 @@ export function AppShell({ current, account, deadline, matchCount, children }: P
           <nav aria-label="App" className="flex items-center gap-2">
             <NavLinks current={current} compact />
             {account.isAnonymous && (
-              <Link href="/login?next=/matches" className={buttonClasses({ variant: "primary" })}>
+              <Link href="/login?next=/matches" className={buttonClasses()}>
                 Sign up
               </Link>
             )}

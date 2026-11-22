@@ -26,28 +26,28 @@ const FAMILIES: { kind: OpportunityKind; title: string; who: string; types: stri
     title: "Spring weeks",
     who: "First years",
     types: ["spring_week"],
-    empty: "Arriving with the banks and the Big 4.",
+    empty: "Hear when they open",
   },
   {
     kind: "internship",
     title: "Internships",
     who: "Penultimate years",
     types: ["summer_internship", "off_cycle_internship"],
-    empty: "None open right now.",
+    empty: "Hear when they open",
   },
   {
     kind: "placement",
     title: "Placements",
     who: "A year in industry",
     types: ["placement"],
-    empty: "None open right now.",
+    empty: "Hear when they open",
   },
   {
     kind: "graduate",
     title: "Graduate schemes",
     who: "Finalists and graduates",
     types: ["graduate_scheme"],
-    empty: "None open right now.",
+    empty: "Hear when they open",
   },
 ];
 
@@ -79,10 +79,7 @@ function Nav() {
         <Lockup className="text-heading" />
       </Link>
       <div className="flex items-center gap-1">
-        <Link
-          href="/login"
-          className={buttonClasses({ variant: "secondary", className: "border-transparent bg-transparent" })}
-        >
+        <Link href="/login" className={buttonClasses({ variant: "ghost" })}>
           Sign in
         </Link>
         <a href="#start" className={buttonClasses({ variant: "primary" })}>
@@ -147,13 +144,16 @@ function Families({ board }: { board: Board | null }) {
           Tell us your year and graduation date, and we only show roles you can actually apply for.
         </Text>
       </div>
-      <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {FAMILIES.map((f) => {
           const count = board ? f.types.reduce((n, t) => n + (board.byType[t] ?? 0), 0) : null;
           return (
             <li
               key={f.kind}
-              className={cx("flex min-h-64 flex-col justify-between rounded-card p-5", kindSurface[f.kind])}
+              className={cx(
+                "flex min-h-48 flex-col justify-between gap-6 rounded-card p-4 sm:min-h-64 sm:p-5",
+                kindSurface[f.kind],
+              )}
             >
               <div>
                 <p className={cx("text-label font-medium", kindFg[f.kind])}>{f.who}</p>
@@ -161,20 +161,23 @@ function Families({ board }: { board: Board | null }) {
                   {f.title}
                 </Heading>
               </div>
-              <div>
-                {count !== null && count > 0 ? (
-                  <>
-                    <p className="font-display text-headline tabular-nums">{count}</p>
+              {count !== null && (
+                <div>
+                  <p className="font-display text-headline tabular-nums">{count}</p>
+                  {count > 0 ? (
                     <Meta tone="subtle" weight="regular">
                       open now
                     </Meta>
-                  </>
-                ) : (
-                  <Text size="body-sm" tone="subtle">
-                    {f.empty}
-                  </Text>
-                )}
-              </div>
+                  ) : (
+                    <a
+                      href="#start"
+                      className="text-label font-medium text-fg underline-offset-4 hover:underline"
+                    >
+                      {f.empty}
+                    </a>
+                  )}
+                </div>
+              )}
             </li>
           );
         })}

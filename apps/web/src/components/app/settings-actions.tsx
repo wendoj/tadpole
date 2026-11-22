@@ -37,7 +37,9 @@ export function DeleteAccount() {
   if (!confirming) {
     return (
       <div>
-        <Button onClick={() => setConfirming(true)}>Delete my account</Button>
+        <Button variant="danger" onClick={() => setConfirming(true)}>
+          Delete my account
+        </Button>
       </div>
     );
   }

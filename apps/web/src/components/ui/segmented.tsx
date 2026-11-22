@@ -52,7 +52,9 @@ export function Segmented<T extends string>({
                   ),
             )}
           >
-            {look === "switch" && selected && <span className="size-1.5 rounded-full bg-focus" aria-hidden />}
+            {look === "switch" && selected && (
+              <span className="size-1.5 rounded-full bg-selected" aria-hidden />
+            )}
             {option}
           </button>
         );

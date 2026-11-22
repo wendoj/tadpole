@@ -8,7 +8,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const callbackURL = next?.startsWith("/") && !next.startsWith("//") ? next : "/matches";
   return (
     <>
-      <AppHeader />
+      <AppHeader onSignIn />
       <main className="mx-auto max-w-2xl px-4 py-12 md:py-16">
         <SignInPanel
           reason="Sign in to tadpole"
