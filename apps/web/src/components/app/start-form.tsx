@@ -95,7 +95,7 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
           <Icon name={held ? "doc" : "upload"} />
         </span>
         <div className="min-w-0 max-w-full">
-          <Heading as="p" size="statement" className="truncate">
+          <Heading as="p" size="statement" className={cx(held && "truncate")}>
             {busy ? "Reading your file" : held ? held.name : "Drop your CV here"}
           </Heading>
           <Text tone="subtle" className="mt-1">

@@ -223,7 +223,7 @@ a {
   --color-surface-sunken: var(--palette-taupe-100);
   --color-line: var(--palette-stone-200);
   --font-display: var(--font-geist), system-ui, sans-serif;
-  --text-display: clamp(3rem, 7.2vw, 6rem);
+  --text-display: clamp(3rem, 6.4vw, 5.5rem);
   --text-display--font-weight: 400;
   --text-display--letter-spacing: -0.055em;
   --text-display--line-height: 0.95;
@@ -243,23 +243,9 @@ a {
   --radius-card: 16px;
 }
 
-/* The paper world's hero wash: one ultramarine spark in the corner fading through sky and lilac to eggshell. */
-.wash-hero {
-  background:
-    radial-gradient(
-      70% 60% at 0% 0%,
-      var(--palette-ultramarine-500) 0%,
-      var(--palette-sky-300) 22%,
-      transparent 55%
-    ),
-    radial-gradient(
-      60% 70% at 100% 10%,
-      var(--palette-lilac-300) 0%,
-      var(--palette-lilac-100) 30%,
-      transparent 65%
-    ),
-    radial-gradient(80% 60% at 50% 100%, var(--palette-mint-100) 0%, transparent 70%),
-    var(--palette-eggshell-50);
+/* Only the lake moves: the water shader fades in below the tree line of Wivenhoe Park. */
+.art-lake {
+  mask-image: linear-gradient(to bottom, transparent 52%, black 64%, black 88%, transparent 100%);
 }
 
 @keyframes tp-marquee {

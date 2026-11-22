@@ -2,6 +2,7 @@ import Link from "next/link";
 import { StartForm } from "@/components/app/start-form";
 import { Lockup, Mark } from "@/components/brand/mark";
 import { OpenBoard } from "@/components/marketing/open-board";
+import { PondWindow } from "@/components/marketing/pond-window";
 import {
   buttonClasses,
   cx,
@@ -95,31 +96,42 @@ function Nav() {
 
 function Hero({ board }: { board: Board | null }) {
   return (
-    <header className="wash-hero">
+    <header>
       <Nav />
-      <div className={`${container} flex flex-col items-center pt-16 pb-24 text-center md:pt-24`}>
-        {board && (
-          <p className="flex items-center gap-2 rounded-full bg-surface-raised py-1.5 pr-3.5 pl-2.5 text-label font-medium text-fg ring-1 ring-line">
-            <span className="size-2 rounded-full bg-type-graduate motion-safe:animate-pulse" aria-hidden />
-            <span className="tabular-nums">{board.total} UK roles open now</span>
-            <span className="text-fg-faint">·</span>
-            <span className="text-fg-subtle tabular-nums">{board.employers} employers</span>
-          </p>
-        )}
-        <Heading as="h1" size="display" className="mt-8 max-w-4xl">
+      <div className={`${container} grid gap-8 pt-14 md:pt-24 lg:grid-cols-12 lg:items-end`}>
+        <Heading as="h1" size="display" className="lg:col-span-9">
           Roles that fit your CV, the day they open.
         </Heading>
-        <Text size="lead" tone="subtle" className="mt-6 max-w-xl">
-          Internships, placements, spring weeks and graduate schemes, ranked against your CV, with the reason
-          each one fits and the date it closes. Free, and no account needed.
-        </Text>
-        <section
-          id="start"
-          aria-label="Upload your CV"
-          className="mt-12 w-full max-w-xl scroll-mt-8 rounded-card bg-surface-raised p-3 text-left shadow-2xl shadow-surface-inverse/10 ring-1 ring-line"
-        >
-          <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
-        </section>
+        <div className="lg:col-span-3 lg:pb-2">
+          <Text size="lead" tone="subtle">
+            Internships, placements, spring weeks and graduate schemes, ranked against your CV, with the
+            reason each one fits and the date it closes. Free, and no account needed.
+          </Text>
+          {board && (
+            <p className="mt-5 flex items-start gap-2 text-label font-medium text-fg tabular-nums">
+              <span className="mt-1.5 size-2 shrink-0 rounded-full bg-type-graduate" aria-hidden />
+              <span>
+                {board.total} UK early-careers roles open now, from {board.employers} employers' own job
+                boards.
+              </span>
+            </p>
+          )}
+        </div>
+      </div>
+      <div className={`${container} mt-12 pb-8 md:mt-16`}>
+        <div className="relative">
+          <PondWindow className="aspect-4/3 rounded-card sm:aspect-video lg:aspect-21/9" />
+          <p className="absolute top-3 left-3 rounded-tag bg-surface-raised/90 px-2.5 py-1 text-caption text-fg-subtle backdrop-blur-sm">
+            John Constable, <span className="italic">Wivenhoe Park, Essex</span>, 1816
+          </p>
+          <section
+            id="start"
+            aria-label="Upload your CV"
+            className="relative mx-3 -mt-24 scroll-mt-8 rounded-card bg-surface-raised p-3 shadow-2xl shadow-surface-inverse/20 ring-1 ring-line sm:mx-8 lg:absolute lg:top-1/2 lg:right-8 lg:mx-0 lg:mt-0 lg:w-md lg:-translate-y-1/2"
+          >
+            <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+          </section>
+        </div>
       </div>
     </header>
   );
