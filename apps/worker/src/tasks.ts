@@ -6,6 +6,8 @@ import { defineTask, notYet } from "./defineTask.ts";
 import type { Embedder } from "./embed.ts";
 import { jobEmbed } from "./tasks/jobEmbed.ts";
 import { jobEnrich } from "./tasks/jobEnrich.ts";
+import { matchJob } from "./tasks/matchJob.ts";
+import { matchUser } from "./tasks/matchUser.ts";
 import { profileBuild } from "./tasks/profileBuild.ts";
 
 export type Deps = { jobsLlm?: JobsLlm; cvLlm?: CvLlm; embedder: Embedder; blobs?: BlobStore };
@@ -18,8 +20,8 @@ export function createTaskList(deps: Deps): Partial<Record<TaskName, Task>> & Ta
   const all: Record<TaskName, Task | undefined> = {
     job_enrich: deps.jobsLlm ? defineTask("job_enrich", jobEnrich(deps.jobsLlm)) : undefined,
     job_embed: defineTask("job_embed", jobEmbed(deps.embedder)),
-    match_job: defineTask("match_job", notYet("match_job", "M2")),
-    match_user: defineTask("match_user", notYet("match_user", "M2")),
+    match_job: defineTask("match_job", matchJob({ cvLlm: deps.cvLlm })),
+    match_user: defineTask("match_user", matchUser({ embedder: deps.embedder, cvLlm: deps.cvLlm })),
     profile_build:
       deps.cvLlm && deps.blobs
         ? defineTask("profile_build", profileBuild({ cvLlm: deps.cvLlm, blobs: deps.blobs }))
