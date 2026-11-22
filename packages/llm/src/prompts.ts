@@ -19,4 +19,6 @@ export const modelVersion = (ref: PromptRef, model: string) => `${ref.name}@v${r
 
 export const PROMPTS = {
   enrichJob: { name: "enrich-job", version: 1 },
+  parseCv: { name: "parse-cv", version: 1 },
+  rerankMatch: { name: "rerank-match", version: 1 },
 } as const satisfies Record<string, PromptRef>;

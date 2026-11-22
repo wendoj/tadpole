@@ -12,6 +12,19 @@ const PATTERNS: [keyof RedactionCounts, RegExp, string][] = [
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const NAME_WORD = /^[A-Z][a-z'’-]+$|^[A-Z]\.?$/;
+
+/** Anonymous users have no account name, so take it from the CV's first line if that line looks like one. */
+export function guessName(text: string): string | undefined {
+  const first = text
+    .split("\n")
+    .map((l) => l.trim())
+    .find(Boolean);
+  if (!first || first.length > 60 || /\d|@|\|/.test(first)) return undefined;
+  const words = first.split(/\s+/);
+  return words.length >= 2 && words.length <= 4 && words.every((w) => NAME_WORD.test(w)) ? first : undefined;
+}
+
 export function redactCv(text: string, opts: { fullName?: string } = {}) {
   const counts: RedactionCounts = { email: 0, phone: 0, url: 0, postcode: 0, name: 0 };
   let out = text;
@@ -31,7 +44,7 @@ export function redactCv(text: string, opts: { fullName?: string } = {}) {
   // Emails and links first, since they often contain the name.
   replace(["email", "url"]);
 
-  const name = opts.fullName?.trim();
+  const name = opts.fullName?.trim() || guessName(text);
   if (name) {
     const parts = name.split(/\s+/).filter((p) => p.length >= 3);
     // Single names only match capitalised, so a first name like "Will" doesn't remove the word "will".

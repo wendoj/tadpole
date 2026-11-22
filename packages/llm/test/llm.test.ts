@@ -160,7 +160,9 @@ describe("redactCv", () => {
 
 describe("prompts", () => {
   it("loads every registered prompt", () => {
-    for (const ref of Object.values(PROMPTS)) expect(loadPrompt(ref)).toContain("{{posting}}");
+    expect(loadPrompt(PROMPTS.enrichJob)).toContain("{{posting}}");
+    expect(loadPrompt(PROMPTS.parseCv)).toContain("{{cv}}");
+    expect(loadPrompt(PROMPTS.rerankMatch)).toMatch(/\{\{profile\}\}[\s\S]*\{\{posting\}\}/);
   });
   it("rejects path-like names", () => {
     expect(() => loadPrompt({ name: "../secret", version: 1 })).toThrow(/invalid prompt ref/);

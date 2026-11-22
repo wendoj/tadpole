@@ -106,6 +106,7 @@ export const MatchReasons = z.object({
   matched: z.array(z.string()),
   gaps: z.array(z.string()),
   why: z.string(),
+  evidence: z.array(z.string()).default([]),
 });
 export type MatchReasons = z.infer<typeof MatchReasons>;
 
