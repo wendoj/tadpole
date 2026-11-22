@@ -36,6 +36,7 @@ const GROUPS: { title: string; pages: Entry[] }[] = [
     title: "System",
     pages: [
       { path: "/preview/components", title: "Components", note: "Every UI component in every state." },
+      { path: "/preview/fonts", title: "Font options", note: "Display face candidates side by side." },
       { path: "/preview/not-a-page", title: "Not found", note: "The 404 page." },
     ],
   },
