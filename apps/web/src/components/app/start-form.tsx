@@ -76,34 +76,36 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
           void upload(e.dataTransfer.files[0]);
         }}
         className={cx(
-          "relative flex min-h-56 flex-col items-center justify-center gap-4 overflow-hidden rounded-shell border-2 border-dashed bg-surface-raised p-8 text-center",
+          "relative flex min-h-56 flex-col items-center justify-center gap-4 overflow-hidden rounded-shell border-2 border-dashed p-8 text-center",
           "transition-colors duration-(--duration-micro)",
           "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
           busy
-            ? "cursor-progress border-line"
+            ? "cursor-progress border-line bg-surface-raised"
             : dragging
-              ? "cursor-copy border-selected"
-              : "cursor-pointer border-line hover:border-fg-faint",
+              ? "cursor-copy border-selected bg-surface-highlight"
+              : "cursor-pointer border-line bg-surface-raised hover:border-fg-faint",
         )}
       >
         <span
           className={cx(
-            "flex size-12 items-center justify-center rounded-panel transition-colors duration-(--duration-micro)",
-            dragging || busy ? "bg-selected text-fg-inverse" : "bg-surface-sunken text-fg",
+            "flex size-16 items-center justify-center rounded-card transition-colors duration-(--duration-micro)",
+            dragging || busy ? "bg-selected text-fg-inverse" : "bg-surface-tint text-fg-link",
           )}
         >
-          <Icon name={held ? "doc" : "upload"} />
+          <Icon name={held ? "doc" : "upload"} className="size-7" />
         </span>
         <div className="min-w-0 max-w-full">
           <Heading as="p" size="statement" className={cx(held && "truncate")}>
-            {busy ? "Reading your file" : held ? held.name : "Drop your CV here"}
+            {busy ? "Reading your file" : held ? held.name : dragging ? "Drop it" : "Drop your CV here"}
           </Heading>
           <Text tone="subtle" className="mt-1">
             {busy
               ? "This takes a few seconds."
               : held
                 ? "Tick the box below and we'll start."
-                : "or click to choose a PDF, up to 5 MB"}
+                : dragging
+                  ? "We'll start reading as soon as you let go."
+                  : "or click to choose a PDF, up to 5 MB"}
           </Text>
         </div>
         {busy && (
@@ -122,14 +124,13 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
         />
       </label>
       <Checkbox
-        look="card"
+        className="px-1"
         checked={adult}
         invalid={Boolean(held) && !adult}
         onChange={(next) => {
           setAdult(next);
           if (next && held) void upload(held, true);
         }}
-        description="tadpole is for students aged 18 and over."
       >
         I'm 18 or over
       </Checkbox>

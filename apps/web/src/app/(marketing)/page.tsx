@@ -115,13 +115,24 @@ function WindowChrome({ title, note }: { title: string; note?: string }) {
   );
 }
 
+/** Live proof beside the action: who is hiring now and how fresh the list is, all from getOpenBoard(). */
 function Updated({ board, now }: { board: Board | null; now: number }) {
   const ago = board ? updatedAgo(board.updatedAt, now) : null;
+  const named = board ? board.topEmployers.slice(0, 3).map((e) => e.name) : [];
+  const more = board ? board.employers - named.length : 0;
   return (
-    <p className="mt-6 flex items-center gap-2 text-label text-fg-subtle tabular-nums">
-      {ago && <span aria-hidden className="size-2 rounded-full bg-live" />}
-      {board && ago ? `${board.total} roles, updated ${ago}` : "Checked several times a day"}
-    </p>
+    <div className="mt-6 flex flex-col gap-1.5 text-label text-fg-subtle">
+      {named.length === 3 && (
+        <p>
+          Open now at <span className="text-fg">{named.join(", ")}</span>
+          {more > 0 ? ` and ${more} more.` : "."}
+        </p>
+      )}
+      <p className="flex items-center gap-2 tabular-nums">
+        {ago && <span aria-hidden className="size-2 rounded-full bg-live" />}
+        {board && ago ? `${board.total} roles, updated ${ago}` : "Checked several times a day"}
+      </p>
+    </div>
   );
 }
 
@@ -135,11 +146,14 @@ function CvPill() {
   );
 }
 
-/** What a match looks like, tilted under the intro so the hero shows the result as well as the ask. */
+/**
+ * What a match looks like, tilted over the upload panel's bottom-left corner so the hero reads as one
+ * picture: drop your CV, get this. It overlaps only the panel's padding, never the form.
+ */
 function PeekMatch() {
   const m = PEEK;
   return (
-    <figure className="mt-12 hidden max-w-sm -rotate-2 rounded-card bg-surface-chrome p-5 shadow-float lg:block">
+    <figure className="absolute -bottom-32 -left-32 z-10 hidden w-96 -rotate-3 rounded-card bg-surface-chrome p-5 shadow-float lg:block">
       <div className="flex items-baseline justify-between gap-4">
         <p className="truncate text-body font-medium text-fg">{m.title}</p>
         <p className="flex shrink-0 items-baseline gap-1">
@@ -165,11 +179,11 @@ function PeekMatch() {
 
 function Hero({ board, now }: { board: Board | null; now: number }) {
   return (
-    <header className={`${pad} pt-14 pb-20 md:pt-20 md:pb-28`}>
+    <header className={`${pad} pt-14 pb-16 md:pt-20 lg:pb-40`}>
       <Heading as="h1" size="display" continuation="the day they open." className="max-w-5xl text-balance">
         Roles that fit your <CvPill />,
       </Heading>
-      <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-12 lg:items-start lg:gap-12">
+      <div className="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-12 lg:items-start lg:gap-12">
         <Effects holdDelay={100} delay={100} {...line} className="lg:col-span-5">
           <div>
             <Text size="lead" tone="subtle" className="max-w-md">
@@ -177,7 +191,6 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
               Free, and no account needed.
             </Text>
             <Updated board={board} now={now} />
-            <PeekMatch />
           </div>
         </Effects>
         <Effect
@@ -197,6 +210,7 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
           <HandNote direction="down" className="mb-1 ml-6 lg:hidden">
             drop your CV here
           </HandNote>
+          <PeekMatch />
           <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand p-3 sm:p-6">
             <DotGrid className="inset-0 -z-10 size-full" />
             <section
