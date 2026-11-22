@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { sparkleFourDef } from "trazo-stickers/svg";
 import { BrandBand } from "@/components/brand/brand-band";
 import { Badge, buttonClasses, cx, Heading, Icon, Meta, Text, TypeChip } from "@/components/ui";
 import type { MatchRow } from "@/lib/data";
@@ -16,7 +15,7 @@ export function FirstMatchCard({ match, total }: { match: MatchRow; total: numbe
   const place = placeNames(match.locations, 1)[0];
   return (
     <article className="overflow-hidden rounded-card bg-surface-raised ring-1 ring-line">
-      <BrandBand sticker={sparkleFourDef} size={72} rotate={12} className="h-32 sm:h-40" />
+      <BrandBand icon="sparkle" className="h-32 sm:h-40" />
       <div className="p-6 sm:p-10">
         <Meta tone="subtle" weight="regular" className="tabular-nums">
           Your closest fit, out of {total} open {total === 1 ? "role" : "roles"}

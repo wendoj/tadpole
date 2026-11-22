@@ -3,10 +3,17 @@ import { useId, useState } from "react";
 import { Button, Heading, InlineAlert, Input, Text, TextButton } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 
-type Props = { reason: string; callbackURL: string; google: boolean; onClose?: () => void };
+type Props = {
+  reason: string;
+  callbackURL: string;
+  google: boolean;
+  onClose?: () => void;
+  /** page: the whole of /login, so no box and the reason is the page's h1. */
+  look?: "card" | "page";
+};
 
 /** Signup only appears when a student wants to save a role or get alerts (M2 spec §1). */
-export function SignInPanel({ reason, callbackURL, google, onClose }: Props) {
+export function SignInPanel({ reason, callbackURL, google, onClose, look = "card" }: Props) {
   const emailId = useId();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -20,10 +27,10 @@ export function SignInPanel({ reason, callbackURL, google, onClose }: Props) {
 
   return (
     <section
-      className="rounded-shell border border-line bg-surface-raised p-5"
+      className={look === "card" ? "rounded-card border border-line bg-surface-raised p-5" : undefined}
       aria-label="Create your account"
     >
-      <Heading as="h2" size="heading">
+      <Heading as={look === "page" ? "h1" : "h2"} size={look === "page" ? "title" : "heading"}>
         {reason}
       </Heading>
       <Text tone="subtle" className="mt-1">

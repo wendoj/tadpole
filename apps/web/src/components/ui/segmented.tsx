@@ -25,7 +25,7 @@ export function Segmented<T extends string>({
     <fieldset
       className={cx(
         "flex flex-wrap items-center",
-        look === "switch" ? "h-8 rounded-panel bg-surface-sunken p-[3px]" : "gap-1.5",
+        look === "switch" ? "h-8 rounded-full bg-surface-sunken p-[3px]" : "gap-1.5",
         className,
       )}
     >
@@ -40,7 +40,7 @@ export function Segmented<T extends string>({
             onClick={() => onChange(option)}
             className={cx(
               // A tab switch is high-frequency: colour changes only, no press scale (better-ui).
-              "flex items-center gap-1.5 rounded-tag px-3 text-label font-medium",
+              "flex items-center gap-1.5 rounded-full px-3 text-label font-medium",
               "transition-colors duration-(--duration-micro)",
               look === "switch"
                 ? cx("h-full", selected ? "bg-surface-raised text-fg" : "text-fg-subtle hover:text-fg")

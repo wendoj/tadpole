@@ -13,7 +13,7 @@ export function Input({ invalid = false, className, ...props }: InputProps) {
       {...props}
       aria-invalid={invalid || undefined}
       className={cx(
-        "h-9 min-w-0 rounded-tag border bg-surface-raised px-3 text-body text-fg placeholder:text-fg-faint",
+        "h-9 min-w-0 rounded-panel border bg-surface-raised px-3 text-body text-fg placeholder:text-fg-faint",
         "transition-colors duration-(--duration-micro) hover:border-fg-faint focus-visible:border-focus",
         invalid ? "border-fg-fail" : "border-line",
         className,

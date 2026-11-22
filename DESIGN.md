@@ -158,7 +158,9 @@ tadpole's look comes from its own logo kit (`docs/brand/brand.json`): ultramarin
 - **paper.design:** two-tone headings, hairline borders, product screenshots in window chrome, and the canvas frame of vertical rails with square handles.
 - **Seline:** real product UI as the main visual, and live numbers written into a sentence.
 - **ElevenLabs:** a bordered grid of names, and calm sections that each make one point.
-- **Cloudflare:** the hero as one full-width colour block with a faint dot grid.
+- **Cloudflare:** a faint dot grid inside colour panels.
+- **Firecrawl:** a sticky, frosted nav that runs inside the page rails.
+- **shadcn signup-02:** `/login` as a form beside a product panel.
 
 Product truth lives in `PRODUCT.md`: the voice, where the mascot can appear, and the rule against invented users, testimonials, logos and metrics. This file covers how things look.
 
@@ -193,7 +195,8 @@ There are two registers:
 
 - Spacing uses a 4px grid. Landing bands use 80px of vertical padding, 112px from md up.
 - **Canvas frame (landing):** the content column has 1px side rails from md up. Each band starts with a hairline top border, and `.rail-cut` draws a 7px square handle where that border meets each rail.
-- Hero: one ultramarine block with 24px corners, 8px from the viewport edges, under the nav. The heading spans the block on two lines. Under it, a 12-column grid puts the intro and updated line in 4 columns and the upload window in 8. On phones the window drops below the intro and a "Drop your CV" button links to it. The page rails start below the hero.
+- **Nav (landing):** sticky and frosted (`bg-surface-page/80` with a blur), inside the rails. Its bottom hairline appears once the page scrolls. "Drop your CV" joins "Sign in" only after the hero's upload has scrolled out of view.
+- **Hero:** inside the rails like every other band, on the paper ground. The heading spans the column on two lines. Under it, a 12-column grid puts the intro and updated line in 5 columns and the upload window, on an ultramarine panel, in 7. On phones the window drops below the intro and a "Drop your CV" button links to it.
 - Operate screens cap text at 56ch and use 36px controls.
 - **Time ruler:** deadlines share one horizontal axis, and each is also written as text ("Closes 28 Nov, in 16 days").
 - Mobile web is a first-class target. Grids stack to one column at 390px.
@@ -202,7 +205,7 @@ There are two registers:
 
 - The main imagery is the product itself: the upload form, a matches frame and small UI fragments in cards.
 - Example UI is marked "Example" once, in its window chrome. Employers in examples stay unnamed ("A trading firm").
-- No paintings or photographs. Where a card needs a picture, it gets a `BrandBand`: an ultramarine strip with the dot grid and one crayon sticker that names what the card is about.
+- No paintings or photographs. Where a card needs a picture, it gets a `BrandBand`: an ultramarine strip with the dot grid and one line icon that names what the card is about.
 - The mascot rules in `PRODUCT.md` still apply.
 
 ## Elevation and depth
@@ -214,7 +217,7 @@ There are two registers:
 
 ## Shapes
 
-- Corners: 4px buttons and tags, 8px panels and inner lists, 12px cards and product frames, 24px brand panels.
+- Corners: fully round buttons, chips and segmented controls. 4px tags, 8px inputs and inner lists, 12px icon tiles, 20px cards, panels and product frames, 24px brand panels.
 - An inner surface inside a padded parent keeps the parent's radius minus the padding, or its own token when the padding is over 24px.
 
 ## Logo
@@ -226,19 +229,21 @@ There are two registers:
 
 ## Components
 
-- **Buttons:** `primary` is ultramarine and the only filled button on a light ground. `light` is white with navy text and is the primary action on ultramarine. `secondary` is white with a hairline, `ghost` has no fill, and `danger` is white with red text. Green is a status colour, never a button.
+- **Buttons:** fully round. `primary` is ultramarine and the only filled button on a light ground. `light` is white with navy text and is the primary action on ultramarine. `secondary` is white with a hairline, `ghost` has no fill, and `danger` is white with red text. Green is a status colour, never a button.
 - **Press:** a pressed button scales to 0.96 over 150ms with `ease-out`. A disabled or pending button never scales. Reduced motion drops the scale.
 - **Type tag (`TypeChip`):** slate-100 ground, slate-600 caption text, 4px corners. No dot and no colour. Tables write the type as plain text instead of a tag.
-- **Product frame:** white, 12px corners, `shadow-product`, window chrome with three slate-300 dots and a mono URL.
+- **Product frame:** white, 20px corners, `shadow-product`, window chrome with three slate-300 dots and a mono URL.
 - **Brand panel:** ultramarine, 24px corners, `DotGrid` behind its content, class `on-brand` so focus rings switch to lime.
-- **Card:** white, 12px corners, a hairline ring, title and one sentence at the top, a UI fragment pinned to the bottom.
+- **Card:** white, 20px corners, a hairline ring, an icon tile, the title and one sentence at the top, a UI fragment pinned to the bottom.
+- **Sign in (`/login`):** two columns. The left holds the lockup, "Sign in to tadpole", Google (when configured), the email-link field, and one line saying the same link makes a new account. The right is an ultramarine panel with an example match. Phones show the left column only.
 - **Live sentence:** a headline-size sentence of counts from `getOpenBoard()`. Each number is a `CountingNumber` with the `.live-figure` dotted ultramarine underline.
 - **Employer grid:** a bordered cell grid of the employers with the most open roles, each with its open count and its applicant tracking system in mono. It is labelled "Most open roles right now", never as partners or customers. Names only, no logos.
 - **Open board:** a filterable table of the newest roles. Columns: role and employer, type, closes, opened.
 - **FAQ:** native `details` rows with a plus that turns into a cross.
-- **Inline pills (hero heading):** words in the heading set as pills that scale with the type (`.inline-pill`). "CV" is lime with a crayon notebook. "open" is white with the pulsing live dot. They are the words themselves, not extra labels.
-- **Stickers:** `Sticker` (`components/brand/sticker.tsx`) redraws a `trazo-stickers` (MIT) crayon sticker in brand colours, keeping each crayon layer's lightness step so the texture survives. `tone="lime"` swaps the blue steps for lime on ultramarine. Each sticker shows what its card is about: a notebook for the CV, two hearts for keeping matches, a sparkle for the first match, bubbles around the mascot. They pop in once and tilt 4 degrees on hover. Never the "characters" set, which draws other companies' characters.
-- **Updated line:** "76 roles, updated 12 min ago" from the last finished crawl, under the hero intro. Past 24 hours it reads "Checked several times a day" and the heading's live dot stops pulsing.
+- **Inline pill (hero heading):** "CV" is set as a lime pill with the `doc` icon (`.inline-pill`), sized in em so it scales with the heading. It is the word itself, not an extra label.
+- **Icons:** one set, `Icon` in `components/ui/icon.tsx`: 16px line icons drawn in Lucide's style, `currentColor`, stroke matched to the text weight. No sticker or illustration packs. Each icon names what it sits beside: `cap` for eligibility, `clock` for deadlines, `lock` for privacy, `arrow-right` for applying, `doc` for the CV, `bookmark` for keeping matches, `sparkle` for the first match.
+- **Brand band:** `BrandBand` heads a card with an ultramarine strip, the dot grid and one icon in a lime tile. It replaces pictures on `/start`, the first match, the sidebar's "Keep your matches" card, and the mascot's pond tile.
+- **Updated line:** a still live-green dot and "76 roles, updated 12 min ago" from the last finished crawl, under the hero intro. Past 24 hours it reads "Checked several times a day" with no dot. Nothing pulses.
 - **Native controls:** radios, checkboxes and range inputs take the selected colour through `accent-color`.
 - **App shell, match board, form controls:** see `apps/web/src/components/app` and `/preview/components`.
 
@@ -246,7 +251,6 @@ There are two registers:
 
 - Subtle level, from Animate UI (`@animate-ui/react` on `motion`).
 - The hero's heading is on screen at first paint. The lead and the upload panel enter once on load, 100ms apart, rising 16px out of a 2px or 4px blur.
-- Stickers pop in once on load.
 - The live sentence's numbers count up once when they scroll into view.
 - Nothing else fades in on scroll.
 - Under reduced motion everything is shown at rest, and counts show their final values.

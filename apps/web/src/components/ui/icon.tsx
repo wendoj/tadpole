@@ -15,7 +15,9 @@ export type IconName =
   | "arrow-right"
   | "close"
   | "lock"
-  | "plus";
+  | "plus"
+  | "sparkle"
+  | "cap";
 
 const paths: Record<IconName, ReactNode> = {
   clock: (
@@ -60,6 +62,13 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   plus: <path d="M8 3v10M3 8h10" />,
+  sparkle: <path d="M8 2.5c.4 2.9 2.1 4.6 5 5-2.9.4-4.6 2.1-5 5-.4-2.9-2.1-4.6-5-5 2.9-.4 4.6-2.1 5-5z" />,
+  cap: (
+    <>
+      <path d="M1.5 6.5 8 3.5l6.5 3L8 9.5z" />
+      <path d="M4.5 8v3c0 .9 1.6 1.8 3.5 1.8s3.5-.9 3.5-1.8V8M14.5 6.5v3.5" />
+    </>
+  ),
 };
 
 type IconProps = {

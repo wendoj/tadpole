@@ -40,7 +40,7 @@ export function Panel({ children, as: Tag = "div", inset = "none", className }: 
   return (
     <Tag
       className={cx(
-        "overflow-hidden rounded-shell border border-line bg-surface-raised",
+        "overflow-hidden rounded-card border border-line bg-surface-raised",
         panelInset[inset],
         className,
       )}

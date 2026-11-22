@@ -1,23 +1,21 @@
 import type { ReactNode } from "react";
-import type { StickerDef } from "trazo-stickers/svg";
 import { DotGrid } from "@/components/marketing/dot-grid";
 import { cx } from "../ui/cx";
-import { Sticker } from "./sticker";
+import { Icon, type IconName } from "../ui/icon";
 
 /**
- * The ultramarine strip that heads a card: the dot grid and one crayon sticker that names what the
- * card is about. Decorative, so it is hidden from screen readers.
+ * The ultramarine strip that heads a card: the dot grid and one line icon that names what the card
+ * is about, in a lime tile. Decorative, so it is hidden from screen readers.
  */
 export function BrandBand({
-  sticker,
-  size = 64,
-  rotate = -8,
+  icon,
+  small = false,
   className,
   children,
 }: {
-  sticker?: StickerDef;
-  size?: number;
-  rotate?: number;
+  icon?: IconName;
+  /** A short band (under 80px) takes the smaller tile. */
+  small?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
@@ -30,7 +28,16 @@ export function BrandBand({
       )}
     >
       <DotGrid className="inset-0 -z-10 size-full" />
-      {sticker && <Sticker def={sticker} size={size} rotate={rotate} tone="lime" className="sticker" />}
+      {icon && (
+        <span
+          className={cx(
+            "flex items-center justify-center bg-surface-highlight text-fg",
+            small ? "size-8 rounded-panel" : "size-12 rounded-shell",
+          )}
+        >
+          <Icon name={icon} className={small ? "size-4" : "size-6"} />
+        </span>
+      )}
       {children}
     </div>
   );

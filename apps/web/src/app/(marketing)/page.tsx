@@ -2,14 +2,13 @@ import { Effect, Effects } from "@animate-ui/react/primitives/effects/effect";
 import { CountingNumber } from "@animate-ui/react/primitives/texts/counting-number";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { spiralNotebookDef } from "trazo-stickers/svg";
 import { placeNames } from "@/components/app/match-card";
 import { StartForm } from "@/components/app/start-form";
 import { Lockup } from "@/components/brand/mark";
-import { Sticker } from "@/components/brand/sticker";
 import { DotGrid } from "@/components/marketing/dot-grid";
 import { OpenBoard } from "@/components/marketing/open-board";
-import { buttonClasses, cx, Heading, Icon, Meta, Text } from "@/components/ui";
+import { SiteNav } from "@/components/marketing/site-nav";
+import { buttonClasses, Heading, Icon, type IconName, Meta, Text } from "@/components/ui";
 import { type OpenBoard as Board, type BoardRow, getOpenBoard } from "@/lib/board";
 import { atsName, deadlineText, opened, updatedAgo } from "@/lib/kinds";
 
@@ -95,19 +94,6 @@ function familyCount(board: Board, types: string[]) {
   return types.reduce((n, t) => n + (board.byType[t] ?? 0), 0);
 }
 
-function Nav() {
-  return (
-    <nav className="flex h-16 items-center justify-between px-7 sm:px-12 md:px-13 lg:px-15">
-      <Link href="/" className="flex items-center text-fg no-underline" aria-label="tadpole home">
-        <Lockup className="text-heading" />
-      </Link>
-      <Link href="/login" className={buttonClasses({ variant: "ghost" })}>
-        Sign in
-      </Link>
-    </nav>
-  );
-}
-
 function WindowChrome({ title, note }: { title: string; note?: string }) {
   return (
     <div className="flex h-10 items-center gap-3 border-b border-line px-4">
@@ -129,96 +115,67 @@ function WindowChrome({ title, note }: { title: string; note?: string }) {
 function Updated({ board, now }: { board: Board | null; now: number }) {
   const ago = board ? updatedAgo(board.updatedAt, now) : null;
   return (
-    <p className="mt-6 text-label text-fg-on-brand-subtle tabular-nums">
+    <p className="mt-6 flex items-center gap-2 text-label text-fg-subtle tabular-nums">
+      {ago && <span aria-hidden className="size-2 rounded-full bg-live" />}
       {board && ago ? `${board.total} roles, updated ${ago}` : "Checked several times a day"}
     </p>
   );
 }
 
-/** "CV" set as a lime pill with a crayon notebook, inside the heading. */
+/** "CV" set as a lime pill with the document icon, inside the heading (after Seline). */
 function CvPill() {
   return (
     <span className="inline-pill bg-surface-highlight text-fg">
-      <Sticker def={spiralNotebookDef} rotate={-8} className="sticker" />
+      <Icon name="doc" stroke={1.5} />
       CV
     </span>
   );
 }
 
-/** "open" set as a white pill with the live dot, inside the heading's grey half. */
-function OpenPill({ live }: { live: boolean }) {
-  return (
-    <span className="inline-pill bg-surface-chrome text-fg">
-      <span aria-hidden className={cx("live-dot rounded-full bg-live text-live", live && "pulse-dot")} />
-      open
-    </span>
-  );
-}
-
 function Hero({ board, now }: { board: Board | null; now: number }) {
-  const live = Boolean(board && updatedAgo(board.updatedAt, now));
   return (
-    <header>
-      <Nav />
-      <div className="px-2 pb-2 md:px-3">
-        <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand px-5 pt-12 pb-5 sm:px-10 sm:pb-10 md:pt-20 lg:px-12 lg:pb-12">
-          <DotGrid className="inset-0 -z-10 size-full" />
-          <Heading
-            as="h1"
-            size="display"
-            tone="on-brand"
-            continuation={
-              <>
-                the day they <OpenPill live={live} />
-              </>
-            }
-            className="max-w-5xl text-balance"
-          >
-            Roles that fit your <CvPill />,
-          </Heading>
-          <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-12 lg:items-start lg:gap-10">
-            <Effects holdDelay={100} delay={100} {...line} className="lg:col-span-4">
-              <div>
-                <Text size="lead" tone="on-brand-subtle" className="max-w-md">
-                  Internships, placements, spring weeks and graduate schemes in the UK, ranked against your
-                  CV. Free, and no account needed.
-                </Text>
-                <Updated board={board} now={now} />
-                {/* Phones only: the upload sits below the fold there, so the same action needs a way to it. */}
-                <a
-                  href="#start"
-                  className={buttonClasses({
-                    variant: "light",
-                    size: "lg",
-                    icon: true,
-                    className: "mt-8 lg:hidden",
-                  })}
-                >
-                  <Icon name="upload" />
-                  Drop your CV
-                </a>
-              </div>
-            </Effects>
-            <Effect
-              delay={250}
-              slide={{ offset: 16 }}
-              blur={{ initialBlur: 4 }}
-              fade
-              className="lg:col-span-8"
+    <header className={`${pad} pt-14 pb-20 md:pt-20 md:pb-28`}>
+      <Heading as="h1" size="display" continuation="the day they open." className="max-w-5xl text-balance">
+        Roles that fit your <CvPill />,
+      </Heading>
+      <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-12 lg:items-start lg:gap-12">
+        <Effects holdDelay={100} delay={100} {...line} className="lg:col-span-5">
+          <div>
+            <Text size="lead" tone="subtle" className="max-w-md">
+              Internships, placements, spring weeks and graduate schemes in the UK, ranked against your CV.
+              Free, and no account needed.
+            </Text>
+            <Updated board={board} now={now} />
+            {/* Phones only: the upload sits below the fold there, so the same action needs a way to it. */}
+            <a
+              href="#start"
+              className={buttonClasses({
+                variant: "primary",
+                size: "lg",
+                icon: true,
+                className: "mt-8 lg:hidden",
+              })}
             >
-              <section
-                id="start"
-                aria-label="Upload your CV"
-                className="scroll-mt-8 overflow-hidden rounded-shell bg-surface-chrome shadow-product"
-              >
-                <WindowChrome title="tadpole.work/start" />
-                <div className="p-4 sm:p-6">
-                  <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
-                </div>
-              </section>
-            </Effect>
+              <Icon name="upload" />
+              Drop your CV
+            </a>
           </div>
-        </div>
+        </Effects>
+        <Effect delay={250} slide={{ offset: 16 }} blur={{ initialBlur: 4 }} fade className="lg:col-span-7">
+          <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand p-3 sm:p-6">
+            <DotGrid className="inset-0 -z-10 size-full" />
+            <section
+              id="start"
+              aria-label="Upload your CV"
+              className="scroll-mt-24 overflow-hidden rounded-card bg-surface-chrome shadow-product"
+            >
+              <WindowChrome title="tadpole.work/start" />
+              <div className="p-4 sm:p-6">
+                <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+              </div>
+            </section>
+          </div>
+        </Effect>
       </div>
     </header>
   );
@@ -280,7 +237,7 @@ function ProductFrame() {
       <Heading size="headline" continuation="And points at the CV line behind it." className="max-w-3xl">
         Every match says why.
       </Heading>
-      <figure className="mt-12 overflow-hidden rounded-shell bg-surface-chrome shadow-product">
+      <figure className="mt-12 overflow-hidden rounded-card bg-surface-chrome shadow-product">
         <WindowChrome title="tadpole.work/matches" note="Example" />
         <div className="grid md:grid-cols-12">
           <aside className="hidden border-r border-line p-4 md:col-span-3 md:block" aria-hidden>
@@ -327,11 +284,27 @@ function ProductFrame() {
   );
 }
 
-function Card({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+function Card({
+  icon,
+  title,
+  body,
+  children,
+}: {
+  icon: IconName;
+  title: string;
+  body: string;
+  children: ReactNode;
+}) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-shell bg-surface-raised ring-1 ring-line">
+    <li className="flex flex-col overflow-hidden rounded-card bg-surface-raised ring-1 ring-line">
       <div className="p-6 pb-0 sm:p-8 sm:pb-0">
-        <Heading as="h3" size="card-title">
+        <span
+          className="flex size-10 items-center justify-center rounded-shell bg-surface-tint text-fg-link"
+          aria-hidden
+        >
+          <Icon name={icon} className="size-5" />
+        </span>
+        <Heading as="h3" size="card-title" className="mt-5">
           {title}
         </Heading>
         <Text tone="subtle" className="mt-2 max-w-md">
@@ -381,6 +354,7 @@ function Details({ board, now }: { board: Board | null; now: number }) {
       </Heading>
       <ul className="mt-12 grid gap-3 md:grid-cols-2">
         <Card
+          icon="cap"
           title="Only roles you can apply for"
           body="Tell us your year and graduation date, and we leave out everything you're not eligible for."
         >
@@ -404,6 +378,7 @@ function Details({ board, now }: { board: Board | null; now: number }) {
           </ul>
         </Card>
         <Card
+          icon="clock"
           title="Every deadline in plain sight"
           body="Matches are ranked by fit, and the date each one closes sits on the same line. These close soonest."
         >
@@ -414,6 +389,7 @@ function Details({ board, now }: { board: Board | null; now: number }) {
           )}
         </Card>
         <Card
+          icon="lock"
           title="Your name never reaches the AI"
           body="We remove your name, email and phone number before the AI reads your CV. Without an account, everything is deleted after 7 days."
         >
@@ -432,6 +408,7 @@ function Details({ board, now }: { board: Board | null; now: number }) {
           </div>
         </Card>
         <Card
+          icon="arrow-right"
           title="You apply on the employer's site"
           body="Each match links to the employer's own form. Nothing is sent without you, and no listing comes from LinkedIn or Indeed."
         >
@@ -455,7 +432,7 @@ function Details({ board, now }: { board: Board | null; now: number }) {
 
 function OpenNow({ board, now }: { board: Board; now: number }) {
   return (
-    <section id="open" className={`${band} scroll-mt-4`}>
+    <section id="open" className={`${band} scroll-mt-16`}>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <Heading size="headline" continuation="From employers' own job boards." className="max-w-3xl">
           The newest roles.
@@ -571,8 +548,9 @@ export default async function Home() {
   const now = Date.now();
   return (
     <div className="bg-surface-page text-fg">
-      <Hero board={board} now={now} />
+      <SiteNav />
       <div className="mx-auto max-w-6xl md:border-x md:border-line">
+        <Hero board={board} now={now} />
         <main>
           {board && <LiveNow board={board} now={now} />}
           <ProductFrame />

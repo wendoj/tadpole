@@ -19,9 +19,6 @@
   --palette-paper: #fafaf7;
   --palette-periwinkle-200: #dadeff;
   --palette-ultramarine-400: #5865ff;
-  --palette-ultramarine-300: #8f98ff;
-  --palette-lime-100: #f1fbc6;
-  --palette-lime-600: #9cb82a;
   --palette-green-400: #3ddc84;
   --palette-coral-400: #ff6b4a;
   --palette-coral-100: #ffe4dc;
@@ -63,7 +60,6 @@
   /* The pill inside a heading, in em so it scales with whatever heading holds it. */
   --size-pill: 0.92em;
   --size-pill-icon: 0.78em;
-  --size-pill-dot: 0.22em;
   --spacing-pill-gap: 0.12em;
   --spacing-pill-start: 0.16em;
   --spacing-pill-end: 0.26em;
@@ -92,13 +88,6 @@
   --color-fg-ok: var(--palette-green-700);
   /* The live dot only. Too light for text: green words stay fg-ok. */
   --color-live: var(--palette-green-400);
-  /* Brand ramp for recoloured crayon stickers, dark to light (components/brand/sticker.tsx). */
-  --color-sticker-ink: var(--palette-navy-950);
-  --color-sticker-deep: var(--palette-ultramarine-600);
-  --color-sticker-mid: var(--palette-ultramarine-500);
-  --color-sticker-soft: var(--palette-ultramarine-300);
-  --color-sticker-pale: var(--palette-periwinkle-200);
-  --color-sticker-light: var(--palette-white);
   --color-fg-warn: var(--palette-amber-800);
   --color-fg-fail: var(--palette-red-700);
 
@@ -287,65 +276,6 @@ a {
   text-decoration-thickness: 2px;
   text-underline-offset: 0.16em;
 }
-/*
- * Crayon stickers: each pops in once and a hover tilts it 4 degrees. Under reduced motion they rest
- * where they are.
- */
-.sticker {
-  transition: rotate var(--duration-micro) var(--ease-press);
-}
-@media (hover: hover) {
-  .sticker:hover {
-    rotate: 4deg;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sticker {
-    animation: sticker-pop 420ms var(--ease-swap) both;
-    animation-delay: var(--sticker-delay, 0ms);
-  }
-  .pulse-dot::after {
-    animation: pulse-ring 2s var(--ease-enter) infinite;
-  }
-}
-@keyframes sticker-pop {
-  from {
-    opacity: 0;
-    scale: 0.6;
-  }
-  70% {
-    scale: 1.06;
-  }
-}
-/* A sticker on ultramarine swaps its blue steps for lime so it stays visible. */
-.sticker-lime {
-  --color-sticker-deep: var(--palette-lime-600);
-  --color-sticker-mid: var(--palette-lime-300);
-  --color-sticker-soft: var(--palette-lime-300);
-  --color-sticker-pale: var(--palette-lime-100);
-}
-/* The live dot: a ring grows out of it and fades, once every 2s. */
-.pulse-dot {
-  position: relative;
-}
-.pulse-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0;
-}
-@keyframes pulse-ring {
-  from {
-    opacity: 0.5;
-    scale: 1;
-  }
-  to {
-    opacity: 0;
-    scale: 2.6;
-  }
-}
 /* The dot grid fades out toward the bottom of its panel. */
 .dot-grid {
   mask-image: linear-gradient(to bottom, black, transparent 85%);
@@ -367,11 +297,6 @@ a {
 .inline-pill > svg {
   height: var(--size-pill-icon);
   width: auto;
-}
-.inline-pill > .live-dot {
-  width: var(--size-pill-dot);
-  height: var(--size-pill-dot);
-  margin-inline: var(--spacing-pill-gap) 0;
 }
 
 @keyframes pond-swim {

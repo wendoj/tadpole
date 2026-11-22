@@ -30,7 +30,7 @@ export function buttonClasses({
   className?: string;
 } = {}) {
   return cx(
-    "press relative inline-flex shrink-0 items-center justify-center gap-2 rounded-tag no-underline",
+    "press relative inline-flex shrink-0 items-center justify-center gap-2 rounded-full no-underline",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed",
     variantClass[variant],
     sizeClass[size],

@@ -99,9 +99,6 @@ importers:
       stripe:
         specifier: 23.2.0
         version: 23.2.0(@types/node@24.19.2)
-      trazo-stickers:
-        specifier: 0.2.0
-        version: 0.2.0(react@19.3.1)
       ulid:
         specifier: 3.0.2
         version: 3.0.2
@@ -2569,17 +2566,6 @@ packages:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
 
-  trazo-stickers@0.2.0:
-    resolution: {integrity: sha512-N4Nr+teRmsHqLu36SF1gt5wfWywWTjWM1JJpdjZVZX5MbEG/w7Q3f88XI+WomSkPBY2kdyAFgpaWZCIOrbCcLQ==}
-    peerDependencies:
-      react: '>=18.0.0'
-      vue: ^3.0.0
-    peerDependenciesMeta:
-      react:
-        optional: true
-      vue:
-        optional: true
-
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
@@ -4484,10 +4470,6 @@ snapshots:
     dependencies:
       fdir: 6.5.0(picomatch@4.0.7)
       picomatch: 4.0.7
-
-  trazo-stickers@0.2.0(react@19.3.1):
-    optionalDependencies:
-      react: 19.3.1
 
   tslib@2.9.1: {}
 

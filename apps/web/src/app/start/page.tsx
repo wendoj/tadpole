@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { spiralNotebookDef } from "trazo-stickers/svg";
 import { AppHeader } from "@/components/app/app-header";
 import { StartForm } from "@/components/app/start-form";
 import { BrandBand } from "@/components/brand/brand-band";
@@ -37,7 +36,7 @@ export default function StartPage() {
           </Meta>
         </div>
         <aside className="self-start overflow-hidden rounded-card bg-surface-sunken lg:col-span-2">
-          <BrandBand sticker={spiralNotebookDef} className="h-28" />
+          <BrandBand icon="doc" className="h-28" />
           <div className="p-6">
             <Heading as="h2" size="card-title">
               What happens next

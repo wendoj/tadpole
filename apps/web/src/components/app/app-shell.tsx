@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { doubleHeartsDef } from "trazo-stickers/svg";
 import { BrandBand } from "@/components/brand/brand-band";
 import { Lockup } from "@/components/brand/mark";
 import { Badge, buttonClasses, cx, Icon, type IconName, Meta, Text } from "@/components/ui";
@@ -63,12 +62,9 @@ function NavLinks({
 function KeepCard() {
   return (
     <div className="overflow-hidden rounded-shell bg-surface-raised ring-1 ring-line">
-      <BrandBand sticker={doubleHeartsDef} size={44} rotate={-6} className="h-16" />
+      <BrandBand icon="bookmark" small className="h-16" />
       <div className="p-4">
-        <p className="flex items-center gap-1.5 text-label font-medium text-fg">
-          <Icon name="lock" />
-          Keep your matches
-        </p>
+        <p className="text-label font-medium text-fg">Keep your matches</p>
         <Text size="body-sm" tone="subtle" className="mt-1">
           Without an account, your CV and matches are deleted after 7 days. An account is free.
         </Text>
