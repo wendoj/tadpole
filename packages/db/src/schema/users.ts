@@ -7,6 +7,7 @@ import {
   MODES,
   NOTIFICATION_KINDS,
   type Profile,
+  SECTORS,
   YEARS_OF_STUDY,
 } from "@tadpole/schema";
 import { sql } from "drizzle-orm";
@@ -44,6 +45,8 @@ export const cvFiles = pgTable(
     sizeBytes: integer("size_bytes").notNull(),
     textBlobKey: text("text_blob_key"),
     status: text("status", { enum: CV_STATUSES }).notNull().default("uploaded"),
+    // Sectors picked on the start screen, read by profile_build before a profile exists.
+    sectors: text("sectors").array().notNull().default(emptyArray),
     uploadedAt: tstz("uploaded_at").notNull().defaultNow(),
   },
   (t) => [
@@ -51,6 +54,7 @@ export const cvFiles = pgTable(
     index("cv_files_user_idx").on(t.userId, t.uploadedAt.desc()),
     check("cv_files_size_ck", sql`${t.sizeBytes} BETWEEN 1 AND 5242880`),
     check("cv_files_status_ck", inList(t.status, CV_STATUSES)),
+    check("cv_files_sectors_ck", subsetOf(t.sectors, SECTORS)),
   ],
 );
 

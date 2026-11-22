@@ -1,0 +1,2 @@
+ALTER TABLE "cv_files" ADD COLUMN "sectors" text[] DEFAULT '{}' NOT NULL;--> statement-breakpoint
+ALTER TABLE "cv_files" ADD CONSTRAINT "cv_files_sectors_ck" CHECK ("cv_files"."sectors" <@ ARRAY['tech', 'quant', 'finance', 'consulting', 'other']::text[]);
