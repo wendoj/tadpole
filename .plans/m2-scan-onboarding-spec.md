@@ -227,6 +227,24 @@ The flat-colour rule still holds everywhere else: dithering is a pattern of soli
 12. **Workday ingestion** (spec §5.5) and the UK spring-week employers.
 13. **Private beta** for friends, then the launch gate.
 
+### 6.1 Build status
+
+| Step                    | State                                                                                                                                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Auth base            | Done. Better Auth with anonymous users, magic link and Google; linking moves data (`packages/db/src/link.ts`).                                                                                                                                                     |
+| 2. CV upload            | Done. `/api/cv` with the 18+ check, Turnstile, a 3-per-IP daily limit and magic-byte checks.                                                                                                                                                                       |
+| 3. `profile_build`      | Done. A test checks the fixture CV's identifiers never reach the model.                                                                                                                                                                                            |
+| 4. Confirm four         | Done.                                                                                                                                                                                                                                                              |
+| 5. Matching             | Done. `match_user`, `match_job`, top-20 rerank with a cache.                                                                                                                                                                                                       |
+| 6. First match and list | Done. Walked through in Playwright at 1280 and 390 px with `scripts/fake-llm.ts`.                                                                                                                                                                                  |
+| 7. Applied prompt       | Done (`/go/[jobId]` records the click).                                                                                                                                                                                                                            |
+| 8. Retention            | Done. 7-day anonymous purge, 11-month warning, 12-month deletion, data pruning.                                                                                                                                                                                    |
+| 9. Landing pond         | Done. The catalogue and privacy-block sections from §5.1 are not built yet.                                                                                                                                                                                        |
+| 10. Stripe              | Done in test mode. Nothing calls checkout until Assist (M4) exists.                                                                                                                                                                                                |
+| 11. Export and delete   | Done.                                                                                                                                                                                                                                                              |
+| 12. Workday             | Adapter and BlackRock seed existed already. `seeds/discover-workday.ts` checks 30 more candidates, but Workday returned 429 to every tenant on the first run, so none are verified or seeded yet. The crawler now shares one Workday budget (`CRAWL_WORKDAY_RPS`). |
+| 13. Private beta        | Not started; needs real OpenRouter keys.                                                                                                                                                                                                                           |
+
 ## 7. Launch gate (all required before public signups)
 
 - [ ] Workday employers crawled and checked; coverage copy matches `companies.sectors`
