@@ -73,7 +73,10 @@ export function FirstMatchCard({ match, total }: { match: MatchRow; total: numbe
 export function placeNames(locations: string[], max = 3): string[] {
   const seen = new Set<string>();
   for (const l of locations) {
-    const city = l.split(/[,;(]/)[0]?.trim();
+    const city = l
+      .split(/[,;(]/)[0]
+      ?.trim()
+      .replace(/^[A-Z]{2}-/, "");
     if (city) seen.add(city);
   }
   return [...seen].slice(0, max);

@@ -46,7 +46,7 @@ export function Checkbox({
       <span
         aria-hidden
         className={cx(
-          "mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-tag border transition-colors duration-(--duration-micro)",
+          "mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-(--duration-micro)",
           "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus",
           checked ? "border-focus bg-focus text-fg-on-brand" : "border-fg-faint bg-surface-raised",
           invalid && !checked && "border-fg-fail",

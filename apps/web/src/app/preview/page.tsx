@@ -8,7 +8,14 @@ type Entry = { path: string; title: string; note: string; session?: boolean };
 const GROUPS: { title: string; pages: Entry[] }[] = [
   {
     title: "Marketing",
-    pages: [{ path: "/", title: "Landing", note: "Live open-roles board, CV drop in the hero." }],
+    pages: [
+      { path: "/", title: "Landing", note: "Live open-roles board, CV drop in the hero." },
+      {
+        path: "/preview/home-b",
+        title: "Landing, paper direction",
+        note: "Candidate after Amplemarket and ElevenLabs.",
+      },
+    ],
   },
   {
     title: "Onboarding",
