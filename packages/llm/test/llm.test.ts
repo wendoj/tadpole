@@ -1,5 +1,147 @@
-import { describe, expect, it } from "vitest";
-import { loadPrompt, modelVersion, PROMPTS } from "../src/index.ts";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { JobEnrichment } from "@tadpole/schema";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  createLlms,
+  enrichJob,
+  type LlmCall,
+  LlmOutputError,
+  loadPrompt,
+  modelVersion,
+  PROMPTS,
+  redactCv,
+  toProviderSchema,
+} from "../src/index.ts";
+
+const enrichment = {
+  opportunityType: "summer_internship",
+  startSeason: "summer-2027",
+  durationMonths: 3,
+  coopTermLengths: [],
+  eligibleYears: ["penultimate"],
+  gradYearMin: 2028,
+  gradYearMax: 2028,
+  degreeReqs: [{ minClass: "2:1", subjects: ["Computer Science"] }],
+  rightToWork: "unknown",
+  skills: ["Python", " python", "SQL"],
+};
+
+let server: Server;
+let baseURL = "";
+const requests: { auth: string | undefined; body: Record<string, unknown> }[] = [];
+let reply: string = JSON.stringify(enrichment);
+
+beforeAll(async () => {
+  server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => {
+      raw += c;
+    });
+    req.on("end", () => {
+      requests.push({ auth: req.headers.authorization, body: JSON.parse(raw) });
+      res.setHeader("content-type", "application/json");
+      res.end(
+        JSON.stringify({
+          id: "x",
+          object: "chat.completion",
+          created: 0,
+          model: "m",
+          choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content: reply } }],
+          usage: { prompt_tokens: 120, completion_tokens: 40, total_tokens: 160 },
+        }),
+      );
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, r));
+  baseURL = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+});
+afterAll(() => new Promise<void>((r) => server.close(() => r())));
+
+const env = () => ({
+  LLM_JOBS_BASE_URL: baseURL,
+  LLM_JOBS_API_KEY: "jobs-key",
+  LLM_JOBS_MODEL: "gemini-flash-lite",
+  LLM_CV_BASE_URL: baseURL,
+  LLM_CV_API_KEY: "cv-key",
+  LLM_CV_MODEL: "gemini-flash-lite",
+});
+
+describe("createLlms", () => {
+  it("refuses one key for both projects", () => {
+    expect(() => createLlms({ ...env(), LLM_CV_API_KEY: "jobs-key" })).toThrow(/different keys/);
+  });
+  it("requires both configurations", () => {
+    expect(() => createLlms({ ...env(), LLM_CV_MODEL: undefined })).toThrow(/LLM_CV_/);
+  });
+});
+
+describe("enrichJob", () => {
+  it("sends the posting with the jobs key, validates the reply and logs the call", async () => {
+    const calls: LlmCall[] = [];
+    const { jobs } = createLlms(env(), (c) => calls.push(c));
+    const out = await enrichJob(jobs, {
+      company: "Acme",
+      title: "SWE Intern",
+      locations: ["London"],
+      descriptionMd: "Penultimate-year students, 2:1 in Computer Science. Python and SQL.",
+    });
+    expect(out.opportunityType).toBe("summer_internship");
+    expect(out.skills).toEqual(["python", "sql"]);
+
+    const req = requests.at(-1);
+    expect(req?.auth).toBe("Bearer jobs-key");
+    expect(JSON.stringify(req?.body)).toContain("SWE Intern");
+    expect((req?.body.response_format as { type: string } | undefined)?.type).toBe("json_schema");
+    expect(calls).toEqual([
+      expect.objectContaining({
+        purpose: "jobs",
+        feature: "job_enrich",
+        inputTokens: 120,
+        outputTokens: 40,
+        ok: true,
+      }),
+    ]);
+  });
+
+  it("rejects output that does not match the schema and still logs the call", async () => {
+    reply = JSON.stringify({ ...enrichment, opportunityType: "sophomore_thing" });
+    const calls: LlmCall[] = [];
+    const { jobs } = createLlms(env(), (c) => calls.push(c));
+    await expect(
+      enrichJob(jobs, { company: "A", title: "T", locations: [], descriptionMd: "d" }),
+    ).rejects.toBeInstanceOf(LlmOutputError);
+    expect(calls[0]?.ok).toBe(false);
+    reply = JSON.stringify(enrichment);
+  });
+});
+
+describe("toProviderSchema", () => {
+  it("uses OpenAPI-style nullable and drops unsupported keywords", () => {
+    const s = JSON.stringify(toProviderSchema(JobEnrichment));
+    expect(s).toContain('"nullable":true');
+    expect(s).not.toContain("additionalProperties");
+    expect(s).not.toContain("$schema");
+  });
+});
+
+describe("redactCv", () => {
+  it("removes name, email, phone, links and postcode but keeps years and grades", () => {
+    const cv = [
+      "Jane Q Smith",
+      "jane.smith@uni.ac.uk | +44 7700 900123 | linkedin.com/in/janesmith | github.com/jsmith",
+      "12 Example Road, London SW1A 1AA",
+      "BSc Computer Science, 2024-2027, predicted 2:1. Smith Prize for best project.",
+      "Portfolio: https://jane.dev",
+    ].join("\n");
+    const { text, counts } = redactCv(cv, { fullName: "Jane Q Smith" });
+    expect(text).not.toMatch(/jane|smith|7700|SW1A|linkedin|github|jane\.dev/i);
+    expect(text).toContain("2024-2027");
+    expect(text).toContain("2:1");
+    expect(counts).toMatchObject({ email: 1, phone: 1, postcode: 1, url: 3 });
+    expect(counts.name).toBeGreaterThanOrEqual(2);
+  });
+});
 
 describe("prompts", () => {
   it("loads every registered prompt", () => {
