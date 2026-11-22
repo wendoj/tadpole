@@ -1,7 +1,7 @@
 import { Lockup } from "@/components/brand/mark";
 import { MatchFilters, ModeSwitch } from "@/components/marketing/controls";
 import { CvDrop } from "@/components/marketing/cv-drop";
-import { PondScene } from "@/components/marketing/pond-scene";
+import { Pond } from "@/components/marketing/pond";
 import {
   Button,
   buttonClasses,
@@ -680,7 +680,7 @@ function Close() {
 export default function Home() {
   return (
     <main>
-      <PondScene />
+      <Pond />
       <Hero />
       <Reasons />
       <Deadlines />

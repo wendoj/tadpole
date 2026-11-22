@@ -67,18 +67,11 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, wi
   ctx.putImageData(img, 0, 0);
 }
 
-export const clockLabel = (t: number) => {
-  const minutes = Math.round((7 + t * 16) * 60);
-  const h24 = Math.floor(minutes / 60) % 24;
-  const m = minutes % 60;
-  return `${((h24 + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h24 < 12 ? "am" : "pm"}`;
-};
-
 /**
  * A fixed pixel pond behind the landing page that goes from morning to night as you scroll.
  * Still frame only under reduced motion, data saver or a low-power device.
  */
-export function Pond({ onTime }: { onTime?: (t: number) => void }) {
+export function Pond() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -109,7 +102,6 @@ export function Pond({ onTime }: { onTime?: (t: number) => void }) {
       if (t === last || document.hidden) return;
       last = t;
       draw(ctx, canvas.width, canvas.height, t, window.innerWidth >= 1200);
-      onTime?.(t);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(render);
@@ -132,7 +124,7 @@ export function Pond({ onTime }: { onTime?: (t: number) => void }) {
       document.removeEventListener("visibilitychange", schedule);
       delete document.documentElement.dataset.pond;
     };
-  }, [onTime]);
+  }, []);
 
   return (
     <canvas

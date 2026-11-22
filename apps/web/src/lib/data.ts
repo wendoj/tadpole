@@ -116,18 +116,6 @@ export async function nextDeadline(userId: string) {
   return r ? { title: r.title as string, company: r.company as string, closesAt: r.closes_at as Date } : null;
 }
 
-/** Landing clock chip: the soonest real UK deadline crawled (M2 spec §5.1). Never invented. */
-export async function nextUkDeadline() {
-  const { rows } = await pg().query(
-    `SELECT j.title, c.name AS company, j.closes_at FROM jobs j JOIN companies c ON c.id = j.company_id
-     WHERE j.status = 'open' AND j.duplicate_of IS NULL AND j.closes_at > now() AND 'GB' = ANY(j.country_codes)
-       AND j.opportunity_type <> 'not_early_careers'
-     ORDER BY j.closes_at LIMIT 1`,
-  );
-  const r = rows[0];
-  return r ? { title: r.title as string, company: r.company as string, closesAt: r.closes_at as Date } : null;
-}
-
 /** Live employers per sector, so coverage copy never claims more than is crawled. */
 export async function coverage(): Promise<Record<string, number>> {
   const { rows } = await pg().query(
