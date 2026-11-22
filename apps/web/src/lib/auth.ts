@@ -65,6 +65,13 @@ export async function currentUser(): Promise<SessionUser | null> {
   const s = await auth.api.getSession({ headers: await headers() });
   if (!s) return null;
   const u = s.user as typeof s.user & { isAnonymous?: boolean | null; ageConfirmedAt?: Date | null };
+  // Feeds the 12-month inactivity deletion (M2 spec §3.3); written at most once a day per user.
+  void getDb()
+    .$client.query(
+      `UPDATE "user" SET last_active_at = now() WHERE id = $1 AND last_active_at < now() - interval '1 day'`,
+      [u.id],
+    )
+    .catch(() => {});
   return {
     id: u.id,
     email: u.email,
