@@ -37,8 +37,8 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <AppHeader deadline={deadline} account={user} />
-      <main className="mx-auto max-w-3xl px-4 py-8 md:py-12">
+      <AppHeader column="wide" deadline={deadline} account={user} />
+      <main className="mx-auto max-w-3xl px-4 py-12 md:py-16">
         <ResumeAfterSignup then={user.isAnonymous ? undefined : then} />
         <RefreshWhilePending pending={pending} />
         <SignupHost google={Boolean(process.env.GOOGLE_CLIENT_ID)} />

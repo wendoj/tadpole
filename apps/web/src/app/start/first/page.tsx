@@ -19,7 +19,7 @@ export default async function FirstMatchPage() {
   return (
     <>
       <AppHeader account={user} />
-      <main className="mx-auto max-w-2xl px-4 py-10 md:py-16">
+      <main className="mx-auto max-w-2xl px-4 py-12 md:py-16">
         {best ? (
           <>
             <RefreshWhilePending pending={best.reasons ? 0 : 1} />

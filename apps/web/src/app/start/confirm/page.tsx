@@ -19,7 +19,7 @@ export default async function ConfirmPage() {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto max-w-xl px-4 py-10 md:py-16">
+      <main className="mx-auto max-w-2xl px-4 py-12 md:py-16">
         <Heading as="h1" size="title">
           Check four things
         </Heading>

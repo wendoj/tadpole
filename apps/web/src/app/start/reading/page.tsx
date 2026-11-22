@@ -13,7 +13,7 @@ export default async function ReadingPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <AppHeader />
-      <main className="mx-auto max-w-xl px-4 py-10 md:py-16">
+      <main className="mx-auto max-w-2xl px-4 py-12 md:py-16">
         <PondTile swimming />
         <Reading cvId={cv} />
       </main>

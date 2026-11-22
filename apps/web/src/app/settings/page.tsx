@@ -35,7 +35,7 @@ export default async function SettingsPage() {
   return (
     <>
       <AppHeader account={user} />
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main className="mx-auto max-w-2xl px-4 py-12 md:py-16">
         <Heading as="h1" size="title">
           Settings
         </Heading>
