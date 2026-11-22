@@ -1,21 +1,11 @@
 import { cx } from "./cx";
 
-export type ButtonVariant =
-  | "go"
-  | "light"
-  | "primary"
-  | "confirm"
-  | "secondary"
-  | "ghost"
-  | "danger"
-  | "secondary-on-brand";
+export type ButtonVariant = "light" | "primary" | "secondary" | "ghost" | "danger" | "secondary-on-brand";
 export type ButtonSize = "md" | "lg";
 
 const variantClass: Record<ButtonVariant, string> = {
-  go: "bg-action-go text-fg-inverse hover:bg-action-go-hover font-medium",
   light: "bg-action-light text-fg hover:bg-action-light-hover font-medium",
-  primary: "bg-action-primary text-fg-inverse hover:opacity-90 font-medium",
-  confirm: "bg-action-confirm text-fg-inverse hover:opacity-90 font-medium",
+  primary: "bg-action-primary text-fg-inverse hover:bg-surface-brand-deep font-medium",
   secondary: "border border-line bg-surface-raised text-fg hover:bg-surface-sunken font-medium",
   ghost: "text-fg hover:bg-hover font-medium",
   danger: "border border-line bg-surface-raised text-fg-fail hover:bg-surface-fail font-medium",

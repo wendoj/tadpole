@@ -45,11 +45,10 @@ export default function ComponentsShowcase() {
 
       <Row title="Button">
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="go" size="lg" icon="upload">
+          <Button variant="primary" size="lg" icon="upload">
             Find my matches
           </Button>
           <Button variant="primary">Review pack</Button>
-          <Button variant="confirm">Approve</Button>
           <Button>Not now</Button>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -70,7 +69,7 @@ export default function ComponentsShowcase() {
           </Button>
         </div>
         <div className="on-brand flex flex-wrap items-center gap-3 rounded-panel bg-surface-brand p-4">
-          <Button variant="go" size="lg">
+          <Button variant="light" size="lg">
             Find my matches
           </Button>
           <a href="#top" className={buttonClasses({ variant: "secondary-on-brand" })}>

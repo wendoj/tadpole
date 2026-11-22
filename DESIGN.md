@@ -160,8 +160,6 @@ tadpole's look comes from its own logo kit (`docs/brand/brand.json`): ultramarin
 
 Product truth lives in `PRODUCT.md`: the voice, where the mascot can appear, and the rule against invented users, testimonials, logos and metrics. This file covers how things look.
 
-**Status:** the landing page uses this system through the `.world-brand` class in `globals.css`. The app screens still use the earlier warm bone and black-button tokens. Moving them over means making the `.world-brand` values the defaults in `@theme`, then deleting the class.
-
 There are two registers:
 
 - **Persuade:** the landing page, emails and social posts. Ultramarine fills whole panels, headings run at display size, and example product UI sits inside window chrome.
@@ -183,6 +181,7 @@ There are two registers:
 
 - **Gabarito** sets display, headline, title, card-title and heading. Weights are 500 for large sizes and 600 for card titles and headings. It is never used below 20px.
 - **Geist** sets all body and interface text.
+- **Caveat** (600) sets the one hand-written note beside the hero stickers. Nowhere else.
 - **Geist Mono** sets dates, times, counts in tables and window-chrome URLs, where it reads as data. Never buttons or headings.
 - **Two-tone heading:** the `Heading` component's `continuation` prop puts a second sentence on its own line in slate-400. Each half is a full sentence.
 - Every time, date, count and score uses tabular numerals.
@@ -192,7 +191,7 @@ There are two registers:
 
 - Spacing uses a 4px grid. Landing bands use 80px of vertical padding, 112px from md up.
 - **Canvas frame (landing):** the content column has 1px side rails from md up. Each band starts with a hairline top border, and `.rail-cut` draws a 7px square handle where that border meets each rail.
-- Hero: a 12-column grid, the heading and lead in 7 columns, the upload panel in 5. On phones the panel drops below the lead and a "Drop your CV" button links to it.
+- Hero: the heading spans the full width on two balanced lines. Under it, a 12-column grid puts the intro and updated line in 4 columns and the upload panel in 8. On phones the panel drops below the intro and a "Drop your CV" button links to it.
 - Operate screens cap text at 56ch and use 36px controls.
 - **Time ruler:** deadlines share one horizontal axis, and each is also written as text ("Closes 28 Nov, in 16 days").
 - Mobile web is a first-class target. Grids stack to one column at 390px.
@@ -225,17 +224,20 @@ There are two registers:
 
 ## Components
 
-- **Buttons:** `primary` is ultramarine and the only filled button on a light ground. `light` is white with navy text and is the primary action on ultramarine. `secondary` is white with a hairline, `ghost` has no fill, and `danger` is white with red text. `go` and `confirm` are app-only and move to `primary` when the app adopts this system.
+- **Buttons:** `primary` is ultramarine and the only filled button on a light ground. `light` is white with navy text and is the primary action on ultramarine. `secondary` is white with a hairline, `ghost` has no fill, and `danger` is white with red text. Green is a status colour, never a button.
 - **Press:** a pressed button scales to 0.96 over 150ms with `ease-out`. A disabled or pending button never scales. Reduced motion drops the scale.
 - **Type tag (`TypeChip`):** slate-100 ground, slate-600 caption text, 4px corners. No dot and no colour. Tables write the type as plain text instead of a tag.
 - **Product frame:** white, 12px corners, `shadow-product`, window chrome with three slate-300 dots and a mono URL.
 - **Brand panel:** ultramarine, 24px corners, `LineGrid` behind its content, class `on-brand` so focus rings switch to lime.
 - **Card:** white, 12px corners, a hairline ring, title and one sentence at the top, a UI fragment pinned to the bottom.
 - **Live sentence:** a headline-size sentence of counts from `getOpenBoard()`. Each number is a `CountingNumber` with the `.live-figure` dotted ultramarine underline.
-- **Employer grid:** a bordered cell grid of the employers with the most open roles, with each count in mono. It is labelled "Most open roles right now", never as partners or customers. Names only, no logos.
+- **Employer grid:** a bordered cell grid of the employers with the most open roles, each with its open count and its applicant tracking system in mono. It is labelled "Most open roles right now", never as partners or customers. Names only, no logos.
 - **Open board:** a filterable table of the newest roles. Columns: role and employer, type, closes, opened.
 - **FAQ:** native `details` rows with a plus that turns into a cross.
-- **App shell, match board, form controls:** unchanged for now. See `apps/web/src/components/app` and `/preview/components`.
+- **Hero stickers:** three `trazo-stickers` (MIT) in the landing hero only, in their own crayon colours: a sparkle by the highlight, a backpack on the upload panel's corner, and a curly arrow with a Caveat note, "drop it here". They pop in once and tilt 4 degrees on hover. Never the "characters" set, which draws other companies' characters.
+- **Updated line:** a pulsing green dot, the open-role count and "Updated 12 min ago" from the last finished crawl. Past 24 hours it reads "Checked several times a day" and the dot stops pulsing.
+- **Native controls:** radios, checkboxes and range inputs take the selected colour through `accent-color`.
+- **App shell, match board, form controls:** see `apps/web/src/components/app` and `/preview/components`.
 
 ## Motion
 
@@ -248,7 +250,7 @@ There are two registers:
 
 ## Implementation
 
-- **Tokens:** primitives (`--palette-*`) sit in `:root`. Semantic roles sit in `@theme static` in `apps/web/src/app/globals.css`, and `.world-brand` overrides them for the landing page. Product code uses only the semantic utilities.
+- **Tokens:** primitives (`--palette-*`) sit in `:root`. Semantic roles sit in `@theme static` in `apps/web/src/app/globals.css`. Product code uses only the semantic utilities.
 - **Components** live in `apps/web/src/components/ui`, are listed in `registry.json` and are imported from `@/components/ui`.
 - **Showcase:** `/preview/components`.
 - **Check:** `node apps/web/scripts/check-system.mjs --root apps/web` fails on raw colours, arbitrary values, px values in CSS and visual overrides on registered components.

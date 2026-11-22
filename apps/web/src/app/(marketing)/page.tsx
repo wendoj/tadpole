@@ -554,7 +554,7 @@ export default async function Home() {
   const board = await getOpenBoard();
   const now = Date.now();
   return (
-    <div className="world-brand bg-surface-page text-fg">
+    <div className="bg-surface-page text-fg">
       <div className="mx-auto max-w-6xl md:border-x md:border-line">
         <Hero board={board} now={now} />
         <main>
