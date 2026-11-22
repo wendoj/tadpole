@@ -1,21 +1,4 @@
 {
-  "src/app/(marketing)/page.tsx": {
-    "rule/arbitrary-value": {
-      "-top-[5px]": 1,
-      "[box-decoration-break:clone]": 1,
-      "border-t-[1.5px]": 1,
-      "grid-cols-[minmax(0,1fr)_360px]": 1,
-      "grid-cols-[minmax(0,460px)_minmax(96px,1fr)_minmax(0,460px)]": 1,
-      "h-[1.5px]": 1,
-      "h-[9px]": 1,
-      "max-w-[14ch]": 1,
-      "max-w-[16ch]": 1,
-      "max-w-[20ch]": 1,
-      "mx-[-6px]": 1,
-      "size-[7px]": 2,
-      "w-[1.5px]": 2
-    }
-  },
   "src/components/brand/mark.tsx": {
     "rule/arbitrary-value": {
       "gap-[0.3em]": 1,
