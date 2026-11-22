@@ -8,6 +8,7 @@
     "start": "node src/index.ts",
     "migrate": "node --env-file-if-exists=../../.env src/migrate.ts",
     "backfill": "node --env-file-if-exists=../../.env src/backfill.ts",
+    "compare-llm": "node --env-file-if-exists=../../.env src/compare-llm.ts",
     "typecheck": "tsc -p .",
     "test": "vitest run"
   },
