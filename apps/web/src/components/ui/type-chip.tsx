@@ -65,8 +65,8 @@ export function TypeChip({ kind, fresh = true, label, className }: TypeChipProps
 }
 
 type TypeSwatchProps = Omit<TypeChipProps, "label"> & {
-  /** square: the swatch a quiet row shows in place of the chip. bar: a span on the time ruler. */
-  shape?: "square" | "bar";
+  /** square: the swatch a quiet row shows in place of the chip. dot: the chip's dot on its own. bar: a span on the time ruler. */
+  shape?: "square" | "dot" | "bar";
 };
 
 export function TypeSwatch({
@@ -80,7 +80,11 @@ export function TypeSwatch({
   decorative?: boolean;
 }) {
   const classes = cx(
-    shape === "square" ? "size-3 shrink-0 rounded-sm" : "h-[7px] rounded-full",
+    shape === "square"
+      ? "size-3 shrink-0 rounded-sm"
+      : shape === "dot"
+        ? "size-2 shrink-0 rounded-full"
+        : "h-[7px] rounded-full",
     fresh ? fill[kind].fresh : fill[kind].faded,
     className,
   );

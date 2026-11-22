@@ -30,11 +30,14 @@ export function Wordmark({ className }: BrandProps) {
   );
 }
 
-/** Mark and wordmark together, for headers. Size it with font-size. */
-export function Lockup({ className }: BrandProps) {
+/**
+ * Mark and wordmark together, for headers. Size it with font-size. The mark carries the one brand
+ * blue and the wordmark takes the text colour; `mono` puts both in the text colour for dark grounds.
+ */
+export function Lockup({ className, mono = false }: BrandProps & { mono?: boolean }) {
   return (
     <span className={cx("inline-flex items-center gap-[0.3em]", className)}>
-      <Mark className="h-[1.2em] w-auto" />
+      <Mark className={cx("h-[1.2em] w-auto", !mono && "text-mark")} />
       <Wordmark className="h-[0.95em] w-auto" />
     </span>
   );

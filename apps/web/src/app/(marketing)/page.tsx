@@ -1,54 +1,36 @@
 import Link from "next/link";
+import { placeNames } from "@/components/app/match-card";
 import { StartForm } from "@/components/app/start-form";
-import { Lockup, Mark } from "@/components/brand/mark";
+import { Lockup } from "@/components/brand/mark";
+import { LineGrid } from "@/components/marketing/line-grid";
 import { OpenBoard } from "@/components/marketing/open-board";
 import { PondWindow } from "@/components/marketing/pond-window";
 import {
   buttonClasses,
-  cx,
   Heading,
   Icon,
-  kindFg,
-  kindSurface,
   Meta,
   type OpportunityKind,
   Text,
   TypeChip,
+  TypeSwatch,
 } from "@/components/ui";
 import { type OpenBoard as Board, getOpenBoard } from "@/lib/board";
+import { kindOf, opened } from "@/lib/kinds";
 
 export const revalidate = 600;
 
 // Who each family is for comes from PRODUCT.md, "Users".
-const FAMILIES: { kind: OpportunityKind; title: string; who: string; types: string[]; empty: string }[] = [
-  {
-    kind: "spring-week",
-    title: "Spring weeks",
-    who: "First years",
-    types: ["spring_week"],
-    empty: "Hear when they open",
-  },
+const FAMILIES: { kind: OpportunityKind; title: string; who: string; types: string[] }[] = [
+  { kind: "spring-week", title: "Spring weeks", who: "First years", types: ["spring_week"] },
   {
     kind: "internship",
     title: "Internships",
     who: "Penultimate years",
     types: ["summer_internship", "off_cycle_internship"],
-    empty: "Hear when they open",
   },
-  {
-    kind: "placement",
-    title: "Placements",
-    who: "A year in industry",
-    types: ["placement"],
-    empty: "Hear when they open",
-  },
-  {
-    kind: "graduate",
-    title: "Graduate schemes",
-    who: "Finalists and graduates",
-    types: ["graduate_scheme"],
-    empty: "Hear when they open",
-  },
+  { kind: "placement", title: "Placements", who: "A year in industry", types: ["placement"] },
+  { kind: "graduate", title: "Graduate schemes", who: "Finalists and graduates", types: ["graduate_scheme"] },
 ];
 
 const WHY = [
@@ -71,6 +53,7 @@ const KEEPS = [
 ];
 
 const container = "mx-auto max-w-6xl px-6 md:px-10";
+const section = `${container} py-20 md:py-24`;
 
 function Nav() {
   return (
@@ -90,43 +73,104 @@ function Nav() {
   );
 }
 
-function Hero({ board }: { board: Board | null }) {
+function WindowChrome({ title }: { title: string }) {
   return (
-    <header>
+    <div className="flex h-10 items-center gap-3 border-b border-line px-4">
+      <span className="flex gap-1.5" aria-hidden>
+        <span className="size-2.5 rounded-full bg-line-strong" />
+        <span className="size-2.5 rounded-full bg-line-strong" />
+        <span className="size-2.5 rounded-full bg-line-strong" />
+      </span>
+      <span className="font-mono text-caption text-fg-subtle">{title}</span>
+    </div>
+  );
+}
+
+function LivePeek({ board, now }: { board: Board; now: number }) {
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-baseline justify-between gap-3 px-1">
+        <Meta>Open right now</Meta>
+        <Meta tone="faint" weight="regular" className="tabular-nums">
+          {board.total} in the UK
+        </Meta>
+      </div>
+      <ul className="mt-3 flex flex-col divide-y divide-line rounded-panel ring-1 ring-line">
+        {board.latest.slice(0, 4).map((r) => (
+          <li key={r.id} className="flex items-start gap-3 px-3.5 py-3">
+            <TypeSwatch kind={kindOf(r.opportunityType)} shape="dot" decorative className="mt-1.5" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-body-sm font-medium text-fg">{r.title}</p>
+              <p className="truncate text-caption text-fg-subtle">
+                {r.company}
+                {placeNames(r.locations, 1)[0] ? ` · ${placeNames(r.locations, 1)[0]}` : ""}
+              </p>
+            </div>
+            <span className="shrink-0 font-mono text-caption text-fg-faint tabular-nums">
+              {opened(r.firstSeenAt, now)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Hero({ board, now }: { board: Board | null; now: number }) {
+  return (
+    <header className="relative isolate overflow-hidden">
+      <LineGrid className="top-0 right-0 -z-10 h-160 w-3/5" />
       <Nav />
-      <div className={`${container} grid gap-8 pt-14 md:pt-24 lg:grid-cols-12 lg:items-end`}>
-        <Heading as="h1" size="display" className="lg:col-span-9">
-          Roles that fit your CV, the day they open.
+      <div className={`${container} pt-16 md:pt-28`}>
+        <Heading as="h1" size="display" continuation="the day they open." className="max-w-3xl">
+          Roles that fit your CV,
         </Heading>
-        <div className="lg:col-span-3 lg:pb-2">
-          <Text size="lead" tone="subtle">
-            Internships, placements, spring weeks and graduate schemes, ranked against your CV, with the
-            reason each one fits and the date it closes. Free, and no account needed.
-          </Text>
-          {board && (
-            <p className="mt-5 flex items-start gap-2 text-label font-medium text-fg tabular-nums">
-              <span className="mt-1.5 size-2 shrink-0 rounded-full bg-fg-ok" aria-hidden />
-              <span>
-                {board.total} UK early-careers roles open now, from {board.employers} employers' own job
-                boards.
-              </span>
-            </p>
-          )}
+        <Text size="lead" tone="subtle" className="mt-6 max-w-xl">
+          Internships, placements, spring weeks and graduate schemes, ranked against your CV, with the reason
+          each one fits and the date it closes. Free, and no account needed.
+        </Text>
+        <div className="mt-8 flex flex-wrap items-center gap-2">
+          <a href="#start" className={buttonClasses({ variant: "primary", size: "lg", icon: true })}>
+            <Icon name="upload" />
+            Drop your CV
+          </a>
+          <a href="#open" className={buttonClasses({ variant: "ghost", size: "lg" })}>
+            See what's open
+            <Icon name="arrow-right" />
+          </a>
         </div>
       </div>
-      <div className={`${container} mt-12 pb-8 md:mt-16`}>
-        <div className="relative">
-          <PondWindow className="aspect-4/3 rounded-card sm:aspect-video lg:aspect-21/9" />
-          <p className="absolute top-3 left-3 rounded-tag bg-surface-raised/90 px-2.5 py-1 text-caption text-fg-subtle backdrop-blur-sm">
+      <div className={`${container} mt-14 md:mt-20`}>
+        <div className="relative overflow-hidden rounded-frame">
+          <div className="absolute inset-0">
+            <PondWindow className="h-full" />
+          </div>
+          <div className="relative px-3 py-8 sm:px-10 sm:py-14 lg:px-16 lg:py-20">
+            <section
+              id="start"
+              aria-label="Upload your CV"
+              className="mx-auto max-w-4xl scroll-mt-8 overflow-hidden rounded-shell bg-surface-chrome shadow-product"
+            >
+              <WindowChrome title="tadpole.work/start" />
+              <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 md:grid-cols-5">
+                <div className="min-w-0 md:col-span-3">
+                  <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+                </div>
+                <div className="min-w-0 md:col-span-2">
+                  {board ? (
+                    <LivePeek board={board} now={now} />
+                  ) : (
+                    <Text size="body-sm" tone="subtle">
+                      We check employers' own job boards several times a day.
+                    </Text>
+                  )}
+                </div>
+              </div>
+            </section>
+          </div>
+          <p className="absolute bottom-3 left-3 rounded-tag bg-surface-raised/90 px-2.5 py-1 text-caption text-fg-subtle backdrop-blur-sm">
             John Constable, <span className="italic">Wivenhoe Park, Essex</span>, 1816
           </p>
-          <section
-            id="start"
-            aria-label="Upload your CV"
-            className="relative mx-3 -mt-24 scroll-mt-8 rounded-card bg-surface-raised p-3 shadow-2xl shadow-surface-inverse/20 ring-1 ring-line sm:mx-8 lg:absolute lg:top-1/2 lg:right-8 lg:mx-0 lg:mt-0 lg:w-md lg:-translate-y-1/2"
-          >
-            <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
-          </section>
         </div>
       </div>
     </header>
@@ -135,35 +179,30 @@ function Hero({ board }: { board: Board | null }) {
 
 function Families({ board }: { board: Board | null }) {
   return (
-    <section className={`${container} py-24 md:py-32`}>
-      <div className="grid gap-6 md:grid-cols-2 md:items-end">
-        <Heading size="headline" className="max-w-headline">
-          Whatever year you're in.
-        </Heading>
-        <Text size="lead" tone="subtle" className="max-w-md md:justify-self-end">
-          Tell us your year and graduation date, and we only show roles you can actually apply for.
-        </Text>
-      </div>
-      <ul className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <section className={section}>
+      <Heading size="headline" continuation="Only roles you can apply for." className="max-w-2xl">
+        Whatever year you're in.
+      </Heading>
+      <Text size="lead" tone="subtle" className="mt-5 max-w-xl">
+        Tell us your year and graduation date, and we filter out everything you're not eligible for.
+      </Text>
+      <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {FAMILIES.map((f) => {
           const count = board ? f.types.reduce((n, t) => n + (board.byType[t] ?? 0), 0) : null;
           return (
             <li
               key={f.kind}
-              className={cx(
-                "flex min-h-48 flex-col justify-between gap-6 rounded-card p-4 sm:min-h-64 sm:p-5",
-                kindSurface[f.kind],
-              )}
+              className="flex flex-col justify-between gap-6 sm:min-h-44 rounded-panel bg-surface-raised p-4 ring-1 ring-line sm:p-5"
             >
               <div>
-                <p className={cx("text-label font-medium", kindFg[f.kind])}>{f.who}</p>
-                <Heading as="h3" size="card-title" className="mt-1">
+                <TypeChip kind={f.kind} label={f.who} />
+                <Heading as="h3" size="card-title" className="mt-3">
                   {f.title}
                 </Heading>
               </div>
               {count !== null && (
-                <div>
-                  <p className="font-display text-headline tabular-nums">{count}</p>
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="font-display text-title tabular-nums">{count}</p>
                   {count > 0 ? (
                     <Meta tone="subtle" weight="regular">
                       open now
@@ -173,7 +212,7 @@ function Families({ board }: { board: Board | null }) {
                       href="#start"
                       className="text-label font-medium text-fg underline-offset-4 hover:underline"
                     >
-                      {f.empty}
+                      Hear first
                     </a>
                   )}
                 </div>
@@ -188,29 +227,26 @@ function Families({ board }: { board: Board | null }) {
 
 function OpenNow({ board, now }: { board: Board; now: number }) {
   return (
-    <section className="bg-surface-sunken py-24 md:py-32">
-      <div className={container}>
-        <div className="grid gap-6 md:grid-cols-2 md:items-end">
-          <Heading size="headline" className="max-w-headline">
-            Open right now.
-          </Heading>
-          <Text size="lead" tone="subtle" className="max-w-md md:justify-self-end">
-            The newest roles from employers' own job boards, checked several times a day.
-          </Text>
-        </div>
-        <div className="mt-12">
-          <OpenBoard rows={board.latest} byType={board.byType} total={board.total} now={now} />
-        </div>
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-          <Meta tone="subtle" weight="regular" className="tabular-nums">
-            The newest {Math.min(8, board.latest.length)} of {board.total}. Banks, the Big 4 and asset
-            managers come next.
-          </Meta>
-          <a href="#start" className={buttonClasses({ variant: "primary", size: "lg", icon: true })}>
-            <Icon name="upload" />
-            Rank these for my CV
-          </a>
-        </div>
+    <section id="open" className={`${section} scroll-mt-4`}>
+      <Heading size="headline" continuation="Straight from employers' job boards." className="max-w-3xl">
+        Open right now.
+      </Heading>
+      <Text size="lead" tone="subtle" className="mt-5 max-w-xl">
+        We check them several times a day, so you hear about a role soon after it's posted. Never LinkedIn or
+        Indeed.
+      </Text>
+      <div className="mt-12">
+        <OpenBoard rows={board.latest} byType={board.byType} total={board.total} now={now} />
+      </div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <Meta tone="subtle" weight="regular" className="tabular-nums">
+          The newest {Math.min(8, board.latest.length)} of {board.total}. Banks, the Big 4 and asset managers
+          come next.
+        </Meta>
+        <a href="#start" className={buttonClasses({ variant: "primary", size: "lg", icon: true })}>
+          <Icon name="upload" />
+          Rank these for my CV
+        </a>
       </div>
     </section>
   );
@@ -218,10 +254,10 @@ function OpenNow({ board, now }: { board: Board; now: number }) {
 
 function WhyYou() {
   return (
-    <section className={`${container} py-24 md:py-32`}>
+    <section className={section}>
       <div className="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
         <div>
-          <Heading size="headline" className="max-w-headline">
+          <Heading size="headline" continuation="And what to lead with." className="max-w-xl">
             Every match says why.
           </Heading>
           <ul className="mt-10 flex flex-col">
@@ -235,8 +271,9 @@ function WhyYou() {
             ))}
           </ul>
         </div>
-        <div className="rounded-card bg-surface-sunken p-6 sm:p-12">
-          <figure className="rounded-card bg-surface-raised p-6 shadow-2xl shadow-surface-inverse/10 ring-1 ring-line">
+        <figure className="overflow-hidden rounded-shell bg-surface-chrome shadow-product">
+          <WindowChrome title="tadpole.work/matches" />
+          <div className="p-6">
             <div className="flex items-center justify-between gap-3">
               <TypeChip kind="internship" />
               <Meta tone="faint">Example</Meta>
@@ -263,8 +300,8 @@ function WhyYou() {
               <span>Opened 2h ago</span>
               <span>Closes 28 Nov, in 16 days</span>
             </div>
-          </figure>
-        </div>
+          </div>
+        </figure>
       </div>
     </section>
   );
@@ -272,15 +309,15 @@ function WhyYou() {
 
 function Privacy() {
   return (
-    <section className={`${container} pb-24 md:pb-32`}>
-      <div className="grid gap-10 rounded-card bg-surface-sunken p-6 sm:p-10 lg:grid-cols-2">
-        <Heading size="headline" className="max-w-headline">
+    <section className={section}>
+      <div className="grid gap-10 rounded-shell bg-surface-raised p-6 ring-1 ring-line sm:p-10 lg:grid-cols-2">
+        <Heading size="headline" continuation="Always." className="max-w-md">
           Your CV stays yours.
         </Heading>
         <ul className="flex flex-col">
           {KEEPS.map((t) => (
             <li key={t} className="flex gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
-              <Icon name="check" className="mt-1 shrink-0 text-fg-link" />
+              <Icon name="check" className="mt-1 shrink-0" />
               <Text tone="subtle">{t}</Text>
             </li>
           ))}
@@ -292,26 +329,29 @@ function Privacy() {
 
 function Close() {
   return (
-    <footer className="bg-surface-inverse text-fg-inverse">
-      <div className={`${container} flex flex-col items-center py-24 text-center md:py-32`}>
-        <Mark className="h-12 text-fg-inverse motion-safe:animate-swim" />
-        <Heading size="display" className="mt-8 max-w-3xl text-fg-inverse">
+    <footer className="relative isolate overflow-hidden">
+      <LineGrid className="right-0 bottom-0 -z-10 h-full w-1/2 rotate-180" />
+      <div className={`${section} pb-24 md:pb-32`}>
+        <Heading size="display" continuation="Drop your CV and see what's open." className="max-w-4xl">
           Hear about the next one first.
         </Heading>
-        <a
-          href="#start"
-          className={buttonClasses({ variant: "light", size: "lg", icon: true, className: "mt-10" })}
-        >
-          <Icon name="upload" />
-          Find my matches
-        </a>
+        <div className="mt-10 flex flex-wrap items-center gap-2">
+          <a href="#start" className={buttonClasses({ variant: "primary", size: "lg", icon: true })}>
+            <Icon name="upload" />
+            Find my matches
+          </a>
+          <Link href="/login" className={buttonClasses({ variant: "ghost", size: "lg" })}>
+            Sign in
+            <Icon name="arrow-right" />
+          </Link>
+        </div>
       </div>
       <div
-        className={`${container} flex flex-col gap-2 border-t border-line-on-brand py-6 sm:flex-row sm:justify-between`}
+        className={`${container} flex flex-col gap-2 border-t border-line py-6 sm:flex-row sm:justify-between`}
       >
         <Lockup className="text-body" />
-        <Meta tone="on-brand-subtle" weight="regular">
-          Jobs from employers' own job boards only.
+        <Meta tone="subtle" weight="regular">
+          Jobs from employers' own job boards only. Painting: John Constable, public domain.
         </Meta>
       </div>
     </footer>
@@ -323,7 +363,7 @@ export default async function Home() {
   const now = Date.now();
   return (
     <div className="bg-surface-page text-fg">
-      <Hero board={board} />
+      <Hero board={board} now={now} />
       <main>
         <Families board={board} />
         {board && <OpenNow board={board} now={now} />}

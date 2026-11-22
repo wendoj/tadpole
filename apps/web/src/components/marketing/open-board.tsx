@@ -3,18 +3,9 @@ import { useState } from "react";
 import { placeNames } from "@/components/app/match-card";
 import { cx, Icon, Meta, Segmented, TypeChip } from "@/components/ui";
 import type { BoardRow } from "@/lib/board";
-import { deadlineText, kindOf, typeLabel } from "@/lib/kinds";
+import { deadlineText, kindOf, opened, typeLabel } from "@/lib/kinds";
 
-const HOUR = 3_600_000;
 const SHOWN = 8;
-
-function opened(firstSeenAt: Date, now: number) {
-  const hours = Math.max(1, Math.round((now - new Date(firstSeenAt).getTime()) / HOUR));
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.round(hours / 24);
-  return days === 1 ? "Yesterday" : `${days} days ago`;
-}
-
 /**
  * The landing page's live tracker: real open roles, newest first, with the "why you" column locked
  * until the visitor drops a CV (after Trackr's tracker tables and Simplify's "added today" board).

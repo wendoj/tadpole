@@ -112,9 +112,31 @@ type HeadingProps = {
   as?: "h1" | "h2" | "h3" | "h4" | "p";
   size: HeadingSize;
   tone?: Tone;
+  /**
+   * The two-tone heading: the same size and weight continued in the muted grey on a new line.
+   * Display, headline and title only, since the muted grey is a large-text colour.
+   */
+  continuation?: ReactNode;
   className?: string;
 };
 
-export function Heading({ children, as: Tag = "h2", size, tone = "default", className }: HeadingProps) {
-  return <Tag className={cx(headingClass[size], toneClass[tone], className)}>{children}</Tag>;
+export function Heading({
+  children,
+  as: Tag = "h2",
+  size,
+  tone = "default",
+  continuation,
+  className,
+}: HeadingProps) {
+  return (
+    <Tag className={cx(headingClass[size], toneClass[tone], className)}>
+      {children}
+      {continuation && (
+        <>
+          {" "}
+          <span className="block text-fg-muted">{continuation}</span>
+        </>
+      )}
+    </Tag>
+  );
 }

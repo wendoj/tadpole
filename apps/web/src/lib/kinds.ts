@@ -41,3 +41,12 @@ export function deadlineText(closesAt: Date | null, rolling: boolean, now = new 
   const when = days <= 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
   return `Closes ${dateFmt.format(closesAt)}, ${when}`;
 }
+
+const HOUR = 3_600_000;
+
+export function opened(firstSeenAt: Date, now: number) {
+  const hours = Math.max(1, Math.round((now - new Date(firstSeenAt).getTime()) / HOUR));
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "Yesterday" : `${days} days ago`;
+}

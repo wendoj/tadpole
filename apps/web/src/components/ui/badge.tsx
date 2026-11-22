@@ -14,7 +14,9 @@ export function Badge({ children, tone = "quiet", className }: BadgeProps) {
     <span
       className={cx(
         "inline-flex h-5 min-w-5 items-center justify-center rounded-tag px-1.5 font-mono text-caption tabular-nums",
-        tone === "brand" ? "bg-focus text-fg-on-brand" : "bg-surface-sunken text-fg-subtle",
+        tone === "brand"
+          ? "bg-surface-raised text-fg-link ring-1 ring-line"
+          : "bg-surface-sunken text-fg-subtle",
         className,
       )}
     >
