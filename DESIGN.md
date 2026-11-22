@@ -276,6 +276,9 @@ There are two registers:
 
 ## Conversion rules
 
+- Proof is live data, never a claim. The landing proof line and the "Open right now" board read real open roles from `getOpenBoard()`. If the data is unavailable they are hidden, not filled with placeholders.
+- The landing page's first viewport holds the real CV drop, so the first action needs no extra page.
+
 - One action per screen, and it says what you get: "Find my matches", "See all 49 matches", "Apply".
 - Ask for nothing before value. The CV drop works first; the 18+ box sits under it and a held file starts uploading the moment it is ticked.
 - The account ask appears only after value is shown (the sidebar card and the phone "Sign up"), and it names the loss: matches are deleted after 7 days.

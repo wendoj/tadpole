@@ -1,8 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Lockup } from "@/components/brand/mark";
-import { buttonClasses, cx, Heading, Icon, Meta, Text, TypeChip, TypeSwatch } from "@/components/ui";
+import { StartForm } from "@/components/app/start-form";
+import { Lockup, Mark } from "@/components/brand/mark";
+import { OpenBoard } from "@/components/marketing/open-board";
+import { buttonClasses, Heading, Icon, Meta, Text, TypeChip } from "@/components/ui";
+import { type OpenBoard as Board, getOpenBoard } from "@/lib/board";
+
+// Counts on this page are read from the jobs table, so refresh them every ten minutes.
+export const revalidate = 600;
 
 // Employers whose own public job boards tadpole checks (seeds/companies.csv). Listed as places we
 // look, never as partners (PRODUCT.md, "Be honest about coverage").
@@ -25,10 +30,21 @@ const EMPLOYERS = [
   "Deliveroo",
 ];
 
-const STEPS = [
-  { title: "Drop your CV", body: "A PDF is all we need. No account, no forms." },
-  { title: "Check four things", body: "Your year, graduation date, right to work and where you want to be." },
-  { title: "See what fits", body: "Open roles ranked for you, each with the reason and the deadline." },
+const PROMISES = ["Free", "No account needed", "Your contact details never reach the AI"];
+
+const WHY = [
+  {
+    title: "A reason you can use",
+    body: "Each role points at the line on your CV that earned it, so you know what to lead with.",
+  },
+  {
+    title: "Every deadline on one line",
+    body: "Roles are ranked by fit, and you can see at a glance which one closes first.",
+  },
+  {
+    title: "Apply on the employer's site",
+    body: "We send you to the real application. We never apply for you without asking.",
+  },
 ];
 
 const KEEPS = [
@@ -43,24 +59,8 @@ const NEVER = [
   "Copy listings from LinkedIn or Indeed.",
 ];
 
-const DEADLINES = [
-  {
-    kind: "spring-week",
-    role: "Spring insight week",
-    closes: "Closes 14 Nov",
-    bar: "col-start-1 col-span-4",
-  },
-  {
-    kind: "internship",
-    role: "Software Engineering Intern",
-    closes: "Closes 28 Nov",
-    bar: "col-start-2 col-span-7",
-  },
-  { kind: "graduate", role: "Graduate Trader", closes: "Closes 9 Jan", bar: "col-start-4 col-span-9" },
-] as const;
-
 const page = "mx-auto max-w-page px-6 md:px-10";
-const frame = "mx-auto max-w-page border-x border-line";
+const frame = "mx-auto max-w-page border-x border-line px-6 md:px-10";
 
 function Nav() {
   return (
@@ -75,30 +75,109 @@ function Nav() {
         >
           Sign in
         </Link>
-        <Link href="/start" className={buttonClasses({ variant: "light" })}>
+        <a href="#start" className={buttonClasses({ variant: "light" })}>
           Find my matches
-        </Link>
+        </a>
       </div>
     </nav>
   );
 }
 
-function BoardStrip() {
-  const names = EMPLOYERS.join("   ·   ");
+function Proof({ board }: { board: Board }) {
   return (
-    <div className="border-y border-line-on-brand">
-      <div className={`${page} flex h-11 items-center gap-6`}>
-        <p className="hidden shrink-0 text-label font-medium text-fg-on-brand sm:block">
-          Straight from employers' job boards
-        </p>
-        <div className="relative min-w-0 flex-1 overflow-hidden mask-x-from-90%" aria-hidden>
-          <p className="flex w-max gap-12 whitespace-pre font-mono text-caption text-fg-on-brand-subtle motion-safe:animate-marquee">
-            <span>{names}</span>
-            <span>{names}</span>
-          </p>
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-caption text-fg-on-brand tabular-nums">
+      <span className="flex items-center gap-2">
+        <span className="size-1.5 rounded-full bg-focus-on-brand motion-safe:animate-pulse" aria-hidden />
+        {board.total} UK early-careers roles open now
+      </span>
+      <span aria-hidden>·</span>
+      <span>from {board.employers} employers' own job boards</span>
+    </p>
+  );
+}
+
+function Hero({ board }: { board: Board | null }) {
+  return (
+    <header className="on-brand relative isolate overflow-hidden bg-surface-brand text-fg-on-brand">
+      <Image
+        src="/art/pond-dither.png"
+        alt=""
+        fill
+        priority
+        unoptimized
+        className="art-pixel -z-10 object-cover object-bottom"
+      />
+      <div className="absolute inset-0 -z-10 bg-linear-to-b from-surface-brand via-surface-brand/75 to-surface-brand/10" />
+      <Nav />
+      <div
+        className={`${page} grid gap-12 pt-12 pb-20 md:pt-20 lg:grid-cols-12 lg:items-center lg:gap-16 lg:pb-28`}
+      >
+        <div className="lg:col-span-7">
+          {board && <Proof board={board} />}
+          <Heading as="h1" size="display" tone="on-brand" className="mt-6">
+            Roles that fit your CV, the day they open.
+          </Heading>
+          <Text size="lead" tone="on-brand" className="mt-6 max-w-lg">
+            Internships, placements, spring weeks and graduate schemes, ranked against your CV, with the
+            reason each one fits and the date it closes.
+          </Text>
+          <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
+            {PROMISES.map((p) => (
+              <li key={p} className="flex items-center gap-1.5 text-label font-medium text-fg-on-brand">
+                <Icon name="check" />
+                {p}
+              </li>
+            ))}
+          </ul>
         </div>
+        <section
+          id="start"
+          aria-labelledby="start-title"
+          className="scroll-mt-6 rounded-card bg-surface-page p-5 text-fg shadow-2xl shadow-surface-inverse/40 ring-1 ring-surface-inverse/10 sm:p-6 lg:col-span-5"
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <Heading as="h2" size="card-title">
+              <span id="start-title">See what fits you</span>
+            </Heading>
+            <Meta tone="faint" weight="regular">
+              About a minute
+            </Meta>
+          </div>
+          <div className="mt-4">
+            <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+          </div>
+        </section>
       </div>
-    </div>
+    </header>
+  );
+}
+
+function OpenNow({ board, now }: { board: Board; now: number }) {
+  const shown = Math.min(8, board.latest.length);
+  return (
+    <section className={`${frame} py-24 md:py-32`}>
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <Heading size="headline" className="max-w-headline lg:col-span-7">
+          Open right now.
+        </Heading>
+        <Text size="lead" tone="subtle" className="max-w-md lg:col-span-5 lg:justify-self-end">
+          The newest roles from employers' own job boards, which we check several times a day. Drop your CV
+          and we rank every one of them for you.
+        </Text>
+      </div>
+      <div className="mt-12">
+        <OpenBoard rows={board.latest} byType={board.byType} total={board.total} now={now} />
+      </div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <Meta tone="subtle" weight="regular" className="tabular-nums">
+          Showing the newest {shown} of {board.total}. Banks, the Big 4 and asset managers come next.
+        </Meta>
+        <a href="#start" className={buttonClasses({ variant: "go", size: "lg", icon: true })}>
+          <Icon name="upload" />
+          Rank these for my CV
+        </a>
+      </div>
+    </section>
   );
 }
 
@@ -120,12 +199,15 @@ function ExampleMatch() {
         <Text className="mt-1">
           You've built a Python service that handles payments, and this team writes Python every day.
         </Text>
-        <Meta weight="regular" className="mt-3">
-          From your CV:{" "}
-          <span className="rounded-tag bg-highlight px-1.5 py-0.5 text-fg">
-            Built a Python service that reconciles card payments
-          </span>
-        </Meta>
+        <div className="mt-3 flex items-start gap-3">
+          <span className="mt-2.5 h-px w-6 shrink-0 bg-fg" aria-hidden />
+          <Meta weight="regular">
+            From your CV:{" "}
+            <span className="rounded-tag bg-highlight px-1.5 py-0.5 text-fg">
+              Built a Python service that reconciles card payments
+            </span>
+          </Meta>
+        </div>
       </div>
       <div className="mt-5 border-t border-line pt-4">
         <div className="relative h-1 rounded-tag bg-surface-sunken">
@@ -140,211 +222,40 @@ function ExampleMatch() {
   );
 }
 
-function Hero() {
+function WhyYou() {
   return (
-    <header className="on-brand relative isolate overflow-hidden bg-surface-brand text-fg-on-brand">
-      <Image
-        src="/art/pond-dither.png"
-        alt=""
-        fill
-        priority
-        unoptimized
-        className="art-pixel -z-10 object-cover object-bottom"
-      />
-      <div className="absolute inset-x-0 top-0 -z-10 h-3/5 bg-linear-to-b from-surface-brand via-surface-brand/70 to-transparent" />
-      <Nav />
-      <BoardStrip />
-      <div className={`${page} grid gap-12 pt-16 pb-20 md:pt-24 lg:grid-cols-12 lg:pb-28`}>
-        <div className="lg:col-span-7">
-          <Heading as="h1" size="display" tone="on-brand">
-            Roles that fit your CV, the day they open.
+    <section className={`${frame} border-t py-24 md:py-32`}>
+      <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+        <div className="lg:col-span-5">
+          <Heading size="headline" className="max-w-headline">
+            Every match says why.
           </Heading>
-          <Text size="lead" tone="on-brand" className="mt-6 max-w-lg">
-            See which internships, placements, spring weeks and graduate schemes fit you, and why. Free, and
-            no account needed.
-          </Text>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/start" className={buttonClasses({ variant: "light", size: "lg", icon: true })}>
-              <Icon name="upload" stroke={2} />
-              Drop your CV
-            </Link>
-            <Link href="#how" className={buttonClasses({ variant: "go", size: "lg" })}>
-              See a match
-            </Link>
-          </div>
-          <Meta tone="on-brand" weight="regular" className="mt-4">
-            PDF, up to 5 MB.
-          </Meta>
+          <ol className="mt-10 flex flex-col">
+            {WHY.map((w) => (
+              <li key={w.title} className="border-t border-line py-5">
+                <div>
+                  <Text weight="medium">{w.title}</Text>
+                  <Text tone="subtle" className="mt-1">
+                    {w.body}
+                  </Text>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
-        <div className="lg:col-span-5 lg:pt-40">
-          <ExampleMatch />
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function ArtCard({
-  art,
-  title,
-  body,
-  className,
-  children,
-}: {
-  art: { src: string; position: string; pixel?: boolean };
-  title: string;
-  body: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <article
-      className={cx(
-        "on-brand relative isolate flex min-h-112 flex-col justify-between gap-10 overflow-hidden rounded-card bg-surface-inverse p-5 text-fg-on-brand sm:p-8",
-        className,
-      )}
-    >
-      <Image
-        src={art.src}
-        alt=""
-        fill
-        unoptimized
-        sizes="(min-width: 1024px) 60vw, 100vw"
-        className={cx("-z-10 object-cover", art.position, art.pixel && "art-pixel")}
-      />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-linear-to-t from-surface-inverse/90 to-transparent" />
-      <div className="flex flex-1 items-center justify-center">{children}</div>
-      <div>
-        <Heading as="h3" size="card-title" tone="on-brand">
-          {title}
-        </Heading>
-        <Text tone="on-brand-subtle" className="mt-1 max-w-sm">
-          {body}
-        </Text>
-      </div>
-    </article>
-  );
-}
-
-function Deadlines() {
-  return (
-    <div className="w-full max-w-lg rounded-panel bg-surface-page p-5 text-fg ring-1 ring-surface-inverse/10">
-      <div className="flex items-center justify-between">
-        <Meta>Your deadlines</Meta>
-        <Meta tone="faint">Example</Meta>
-      </div>
-      <ul className="mt-4 flex flex-col gap-4">
-        {DEADLINES.map((d) => (
-          <li key={d.role}>
-            <div className="flex items-baseline justify-between gap-3">
-              <Text size="body-sm" weight="medium">
-                {d.role}
-              </Text>
-              <span className="shrink-0 font-mono text-caption text-fg-subtle tabular-nums">{d.closes}</span>
-            </div>
-            <div className="mt-1.5 grid grid-cols-12">
-              <TypeSwatch kind={d.kind} shape="bar" decorative className={d.bar} />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-4 flex justify-between border-t border-line pt-2 font-mono text-caption text-fg-faint">
-        <span>Oct</span>
-        <span>Nov</span>
-        <span>Dec</span>
-        <span>Jan</span>
-      </div>
-    </div>
-  );
-}
-
-function Reason() {
-  return (
-    <div className="w-full max-w-sm rounded-panel bg-surface-page p-5 text-fg ring-1 ring-surface-inverse/10">
-      <div className="flex items-center justify-between">
-        <Meta>Why you</Meta>
-        <Meta tone="faint">Example</Meta>
-      </div>
-      <Text className="mt-1">
-        You've led a team project end to end, and this role runs its own client work.
-      </Text>
-      <div className="mt-4 flex items-start gap-3">
-        <span className="mt-2 h-px w-6 shrink-0 bg-fg" aria-hidden />
-        <Meta weight="regular">
-          <span className="rounded-tag bg-highlight px-1.5 py-0.5 text-fg">
-            Led a team of four to ship a society booking app
-          </span>
-        </Meta>
-      </div>
-    </div>
-  );
-}
-
-function Steps() {
-  return (
-    <ol className="flex w-full max-w-4xl flex-col gap-3 md:flex-row md:gap-0">
-      {STEPS.map((s, i) => (
-        <li key={s.title} className="flex flex-1 flex-col md:flex-row">
-          {i > 0 && (
-            <span
-              className="mx-auto h-4 w-px bg-fg-on-brand md:mx-0 md:h-px md:w-8 md:self-center"
-              aria-hidden
-            />
-          )}
-          <div className="flex-1 rounded-panel bg-surface-page p-4 text-fg ring-1 ring-surface-inverse/10">
-            <Meta tone="faint" className="tabular-nums">
-              Step {i + 1}
-            </Meta>
-            <Text weight="medium" className="mt-1">
-              {s.title}
-            </Text>
-            <Meta tone="subtle" weight="regular" className="mt-1">
-              {s.body}
-            </Meta>
+        <div className="on-brand relative isolate overflow-hidden rounded-card bg-surface-inverse p-6 sm:p-12 lg:col-span-7">
+          <Image
+            src="/art/athens-dither.png"
+            alt=""
+            fill
+            unoptimized
+            sizes="(min-width: 1024px) 55vw, 100vw"
+            className="art-pixel -z-10 object-cover"
+          />
+          <div className="mx-auto max-w-md">
+            <ExampleMatch />
           </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function HowItWorks() {
-  return (
-    <section id="how" className={`${frame} scroll-mt-4 px-6 py-24 md:px-10 md:py-32`}>
-      <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-        <Heading size="headline" className="max-w-headline lg:col-span-7">
-          Here's what a match looks like.
-        </Heading>
-        <Text size="lead" tone="subtle" className="max-w-md lg:col-span-5 lg:justify-self-end">
-          Every role points at the line on your CV that earned it, so you know what to lead with when you
-          apply.
-        </Text>
-      </div>
-      <div className="mt-14 grid gap-4 lg:grid-cols-5">
-        <ArtCard
-          className="lg:col-span-2"
-          art={{ src: "/art/athens-dither.png", position: "object-left", pixel: true }}
-          title="A reason for every role"
-          body="Pinned to the CV line that earned it."
-        >
-          <Reason />
-        </ArtCard>
-        <ArtCard
-          className="lg:col-span-3"
-          art={{ src: "/art/athens-dither.png", position: "object-center", pixel: true }}
-          title="Every deadline on one line"
-          body="See what closes first, and apply while it's still open."
-        >
-          <Deadlines />
-        </ArtCard>
-        <ArtCard
-          className="lg:col-span-5"
-          art={{ src: "/art/wivenhoe.jpg", position: "object-bottom" }}
-          title="Three steps to your matches"
-          body="No account, no forms. Sign up later if you want alerts."
-        >
-          <Steps />
-        </ArtCard>
+        </div>
       </div>
     </section>
   );
@@ -352,14 +263,13 @@ function HowItWorks() {
 
 function WhereWeLook() {
   return (
-    <section className={`${frame} border-t`}>
+    <section className="mx-auto max-w-page border-x border-t border-line">
       <div className="grid gap-6 px-6 pt-24 md:px-10 md:pt-32 lg:grid-cols-12 lg:items-end">
         <Heading size="headline" className="max-w-headline lg:col-span-7">
-          Straight from employers' own job boards.
+          Straight from employers' job boards.
         </Heading>
         <Text size="lead" tone="subtle" className="max-w-md lg:col-span-5 lg:justify-self-end">
-          We check them several times a day, so you hear about a role soon after it's posted. Today that's
-          tech and quant firms, including:
+          Never LinkedIn or Indeed. Today that's tech and quant firms, including:
         </Text>
       </div>
       <ul className="mt-14 grid grid-cols-2 border-t border-line sm:grid-cols-4 lg:grid-cols-8">
@@ -383,7 +293,7 @@ function WhereWeLook() {
 
 function Privacy() {
   return (
-    <section className={`${frame} border-t px-6 py-24 md:px-10 md:py-32`}>
+    <section className={`${frame} border-t py-24 md:py-32`}>
       <div className="grid gap-12 lg:grid-cols-12">
         <Heading size="headline" className="max-w-headline lg:col-span-5">
           Your CV stays yours.
@@ -417,19 +327,20 @@ function Close() {
   return (
     <footer className="on-brand relative isolate overflow-hidden bg-surface-brand text-fg-on-brand">
       <div className={`${page} flex flex-col items-center pt-24 text-center md:pt-32`}>
-        <Heading size="display" tone="on-brand" className="max-w-hero">
+        <Mark className="h-10 text-fg-on-brand motion-safe:animate-swim" />
+        <Heading size="display" tone="on-brand" className="mt-8 max-w-hero">
           Hear about the next one first.
         </Heading>
         <Text size="lead" tone="on-brand" className="mt-5 max-w-md">
           Drop your CV and see what's open for you today.
         </Text>
-        <Link
-          href="/start"
+        <a
+          href="#start"
           className={buttonClasses({ variant: "go", size: "lg", icon: true, className: "mt-8" })}
         >
           <Icon name="upload" stroke={2} />
           Find my matches
-        </Link>
+        </a>
       </div>
       <div className="art-rise relative -mt-8 aspect-video w-full md:-mt-16 md:aspect-21/9">
         <Image src="/art/wivenhoe.jpg" alt="" fill unoptimized className="object-cover object-bottom" />
@@ -447,12 +358,15 @@ function Close() {
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const board = await getOpenBoard();
+  const now = Date.now();
   return (
     <>
-      <Hero />
+      <Hero board={board} />
       <main>
-        <HowItWorks />
+        {board && <OpenNow board={board} now={now} />}
+        <WhyYou />
         <WhereWeLook />
         <Privacy />
       </main>

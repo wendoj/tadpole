@@ -17,9 +17,13 @@ OWN-WORLD: Ultramarine #2B3BFF owns the hero and the close. Constable's "Wivenho
 
 STORY: The visitor learns that tadpole reads employers' own job boards several times a day and matches each new role against their actual CV. They come to believe they will hear about the right roles while those roles are still open. They drop in their CV.
 
-FIRST VIEWPORT: Nav, then a thin strip naming the boards tadpole checks, then the serif headline on the left with "Drop your CV" (paper) and "See a match" (ink). An example match card floats on the right over the dithered pond.
+FIRST VIEWPORT: Nav, then a live proof line in mono (open UK early-careers roles and employer count, read from the jobs table), the serif headline, one lead, three promises, and on the right the real CV drop (`StartForm`) on a paper card, `#start`. The upload happens here, not on another page.
 
-SECTIONS: How it works (serif headline left, lead right, bento of art cards: reason, deadline ruler, three steps), Where we look (bordered grid of employer names, with coverage caveat), Privacy, Close (centred serif headline over a painting that rises out of the ultramarine field, with a credits line).
+SECTIONS: Open right now (a live tracker of the newest real roles with type filters and counts; the "Why you" column is locked behind "Drop your CV to see"), Every match says why (three points beside the example match card on the dithered School of Athens), Where we look (employer grid and coverage caveat), Privacy, Close (mascot, serif headline, CTA back to `#start`, painting rising out of the ultramarine).
+
+COMPETITORS (Nov 2026 pass): Trackr leads with tracker tables of real programmes; Simplify with "fresh roles added today" and a single CTA; HigherIn with loud, student-facing type. tadpole takes the live list and the single CTA, and keeps its calmer voice. It does not take their star ratings, user counts or testimonials (PRODUCT.md, no-invention rule).
+
+DATA: every number comes from `getOpenBoard()` in `src/lib/board.ts`, revalidated every 10 minutes. If the database is unreachable the proof line and the board are hidden, and the rest of the page still renders.
 
 FINISH: every raster carries its provenance. Sources and the rebuild command are in `scripts/dither-art.mjs`, and the footer credits both paintings.
 

@@ -47,7 +47,7 @@ export function TypeChip({ kind, fresh = true, label, className }: TypeChipProps
   return (
     <span
       className={cx(
-        "inline-flex h-6 w-fit items-center rounded-full px-2.5 text-caption font-medium text-fg",
+        "inline-flex h-6 w-fit shrink-0 items-center whitespace-nowrap rounded-full px-2.5 text-caption font-medium text-fg",
         fresh ? fill[kind].fresh : fill[kind].faded,
         className,
       )}
