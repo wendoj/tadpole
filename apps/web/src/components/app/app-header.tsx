@@ -26,9 +26,12 @@ export function AppHeader({ deadline, account }: Props) {
               </span>
             </p>
           )}
-          {account && !account.isAnonymous ? (
-            <span className="truncate text-label text-fg-subtle">{account.email}</span>
-          ) : (
+          {account && (
+            <Link href="/settings" className="text-label font-medium text-fg-subtle">
+              Settings
+            </Link>
+          )}
+          {account && !account.isAnonymous ? null : (
             <Link href="/login" className="text-label font-medium text-fg-link">
               Sign in
             </Link>
