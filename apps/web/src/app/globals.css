@@ -64,6 +64,8 @@
   /* The one chromatic accent: the logo mark, links and the focus ring. Never a button fill. */
   --color-mark: var(--palette-ultramarine-500);
   --radius-frame: 24px;
+  /* The rail handle: a 7px square centred on a 1px line. */
+  --size-handle: 7px;
   --shadow-product:
     0 4px 10px 0 color-mix(in oklab, var(--palette-ink-950) 12%, transparent),
     0 2px 4px -1px color-mix(in oklab, var(--palette-ink-950) 12%, transparent),
@@ -276,6 +278,39 @@ a {
 }
 
 /* The line grid fades out of the top-right corner as a wedge. */
+/*
+ * The landing page's frame (after paper.design's canvas): vertical rails at the container's edges,
+ * and square handles where a band's top border meets them. Rails exist from md up, so do handles.
+ */
+.rail-cut {
+  position: relative;
+  border-top: 1px solid var(--color-line);
+}
+@media (width >= 48rem) {
+  .rail-cut::before,
+  .rail-cut::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--size-handle) / -2);
+    width: var(--size-handle);
+    height: var(--size-handle);
+    background: var(--color-surface-page);
+    border: 1px solid var(--color-line-strong);
+  }
+  .rail-cut::before {
+    left: calc(var(--size-handle) / -2);
+  }
+  .rail-cut::after {
+    right: calc(var(--size-handle) / -2);
+  }
+}
+/* A live number in running text: a dotted brand underline marks it as counted, not written. */
+.live-figure {
+  color: var(--color-fg);
+  text-decoration: underline dotted var(--color-fg-link);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+}
 /* The fill animate-ui's HighlightText sweeps open by animating background-size. */
 .highlight-sweep {
   background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
