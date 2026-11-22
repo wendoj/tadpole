@@ -197,7 +197,7 @@ There are two registers:
 - Spacing uses a 4px grid. Landing bands use 80px of vertical padding, 112px from md up.
 - **Canvas frame (landing):** the content column has 1px side rails from md up. Each band starts with a hairline top border, and `.rail-cut` draws a 7px square handle where that border meets each rail.
 - **Nav (landing):** sticky and frosted (`bg-surface-page/80` with a blur), inside the rails. Its bottom hairline appears once the page scrolls. "Drop your CV" joins "Sign in" only after the hero's upload has scrolled out of view.
-- **Hero:** inside the rails like every other band, on the paper ground. The heading spans the column on two lines. Under it, a 12-column grid puts the intro and the live proof lines in 5 columns, and the upload window, on an ultramarine panel, in 7. A tilted example match overlaps the panel's bottom-left corner. A hand-written "drop your CV here" sits above the panel, and its drawn arrow ends just after the upload's own "Drop your CV here" heading. On phones the example match hides and the note and window follow the intro. The example match covers only the panel's padding, never the form.
+- **Hero:** inside the rails like every other band, on the paper ground. The heading spans the column on two lines. Under it, a 12-column grid puts the intro and the updated line in 5 columns, and the upload window, on an ultramarine panel, in 7. A tilted example match overlaps the panel's bottom-left corner. A hand-written "drop your CV here" sits above the panel, and its drawn arrow ends just after the upload's own "Drop your CV here" heading. On phones the example match hides and the note and window follow the intro. The example match covers only the panel's padding, never the form.
 - Operate screens cap text at 56ch and use 36px controls.
 - **Time ruler:** deadlines share one horizontal axis, and each is also written as text ("Closes 28 Nov, in 16 days").
 - Mobile web is a first-class target. Grids stack to one column at 390px.
@@ -233,7 +233,7 @@ There are two registers:
 - **Buttons:** fully round. `primary` is ultramarine and the only filled button on a light ground. `light` is white with navy text and is the primary action on ultramarine. `secondary` is white with a hairline, `ghost` has no fill, and `danger` is white with red text. Green is a status colour, never a button.
 - **Press:** a pressed button scales to 0.96 over 150ms with `ease-out`. A disabled or pending button never scales. Reduced motion drops the scale.
 - **Type tag (`TypeChip`):** slate-100 ground, slate-600 caption text, 4px corners. No dot and no colour. Tables write the type as plain text instead of a tag.
-- **Product frame:** white, 20px corners, `shadow-product`, window chrome with three slate-300 dots and a mono URL.
+- **Product frame:** white, with window chrome on the matches frame only (the hero upload has none), 20px corners, `shadow-product`, window chrome with three slate-300 dots and a mono URL.
 - **Brand panel:** ultramarine, 24px corners, `DotGrid` behind its content, class `on-brand` so focus rings switch to lime.
 - **Card:** white, 20px corners, a hairline ring, an icon tile, the title and one sentence at the top, a UI fragment pinned to the bottom.
 - **Sign in (`/login`):** two columns. The left holds the lockup, "Sign in to tadpole", Google (when configured), the email-link field, and one line saying the same link makes a new account. The right is an ultramarine panel with an example match. Phones show the left column only.
@@ -245,9 +245,8 @@ There are two registers:
 - **Icons:** one set, `Icon` in `components/ui/icon.tsx`: 16px line icons drawn in Lucide's style, `currentColor`, stroke matched to the text weight. No sticker or illustration packs. Each icon names what it sits beside: `cap` for eligibility, `clock` for deadlines, `lock` for privacy, `arrow-right` for applying, `doc` for the CV, `bookmark` for keeping matches, `sparkle` for the first match.
 - **Brand band:** `BrandBand` heads a card with an ultramarine strip, the dot grid and one icon in a lime tile. It replaces pictures on `/start`, the first match, the sidebar's "Keep your matches" card, and the mascot's pond tile.
 - **Hand note:** `HandNote` pairs a Caveat note with an authored SVG arrow that points at what it names. The words fade in, then the arrow draws from its tail and its head follows. Hidden from screen readers, since the upload labels itself.
-- **Peek match:** a white example match tilted 3 degrees over the upload panel's bottom-left corner, with `shadow-float`, so the hero reads as one picture: drop your CV, get this. Its role is not repeated in the matches frame below.
+- **Peek match:** a short white example match (role, fit, the CV line, "Example") tilted 3 degrees over the upload panel's bottom-left corner, with `shadow-float`, so the hero reads as one picture: drop your CV, get this. Its role is not repeated in the matches frame below.
 - **Upload (`StartForm`):** a dashed drop box with a 64px pale-blue icon tile. While a file is dragged over it, the box turns lime and says "Drop it". The 18+ tick is one plain line under the box, with no card and no repeated description.
-- **Live proof (hero):** "Open now at" the three employers with most open roles, "and N more", from `getOpenBoard()`.
 - **Updated line:** a still live-green dot and "76 roles, updated 12 min ago" from the last finished crawl, under the hero intro. Past 24 hours it reads "Checked several times a day" with no dot. Nothing pulses.
 - **Native controls:** radios, checkboxes and range inputs take the selected colour through `accent-color`.
 - **App shell, match board, form controls:** see `apps/web/src/components/app` and `/preview/components`.

@@ -105,7 +105,7 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
                 ? "Tick the box below and we'll start."
                 : dragging
                   ? "We'll start reading as soon as you let go."
-                  : "or click to choose a PDF, up to 5 MB"}
+                  : "or click to choose one. PDF, up to 5 MB."}
           </Text>
         </div>
         {busy && (

@@ -115,19 +115,11 @@ function WindowChrome({ title, note }: { title: string; note?: string }) {
   );
 }
 
-/** Live proof beside the action: who is hiring now and how fresh the list is, all from getOpenBoard(). */
+/** How fresh the list is, beside the action, from getOpenBoard(). */
 function Updated({ board, now }: { board: Board | null; now: number }) {
   const ago = board ? updatedAgo(board.updatedAt, now) : null;
-  const named = board ? board.topEmployers.slice(0, 3).map((e) => e.name) : [];
-  const more = board ? board.employers - named.length : 0;
   return (
     <div className="mt-6 flex flex-col gap-1.5 text-label text-fg-subtle">
-      {named.length === 3 && (
-        <p>
-          Open now at <span className="text-fg">{named.join(", ")}</span>
-          {more > 0 ? ` and ${more} more.` : "."}
-        </p>
-      )}
       <p className="flex items-center gap-2 tabular-nums">
         {ago && <span aria-hidden className="size-2 rounded-full bg-live" />}
         {board && ago ? `${board.total} roles, updated ${ago}` : "Checked several times a day"}
@@ -163,16 +155,12 @@ function PeekMatch() {
           </Meta>
         </p>
       </div>
-      <Meta tone="subtle" weight="regular">
-        {m.where}
-      </Meta>
       <p className="mt-3 text-label text-fg-subtle">
         From your CV: <span className="rounded-tag bg-highlight px-1 py-0.5 text-fg">{m.cv}</span>
       </p>
-      <p className="mt-4 flex justify-between border-t border-line pt-3 font-mono text-caption text-fg-faint tabular-nums">
-        <span>Example</span>
-        <span>{m.when}</span>
-      </p>
+      <Meta tone="faint" weight="regular" className="mt-3">
+        Example
+      </Meta>
     </figure>
   );
 }
@@ -187,8 +175,8 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
         <Effects holdDelay={100} delay={100} {...line} className="lg:col-span-5">
           <div>
             <Text size="lead" tone="subtle" className="max-w-md">
-              Internships, placements, spring weeks and graduate schemes in the UK, ranked against your CV.
-              Free, and no account needed.
+              Internships, placements, spring weeks and graduate schemes, ranked against your CV. Free, with
+              no account needed.
             </Text>
             <Updated board={board} now={now} />
           </div>
@@ -202,9 +190,9 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
         >
           {/*
             Wide screens: the note sits above the panel and its arrow ends just right of the centred
-            "Drop your CV here", whose midline is 219px below the panel top at every lg width.
+            "Drop your CV here", whose midline is 187px below the panel top at every lg width.
           */}
-          <HandNote direction="into" className="absolute -top-20 right-1/2 z-10 -mr-52 hidden lg:flex">
+          <HandNote direction="into" className="absolute -top-18 right-1/2 z-10 -mr-52 hidden lg:flex">
             drop your CV here
           </HandNote>
           <HandNote direction="down" className="mb-1 ml-6 lg:hidden">
@@ -218,7 +206,6 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
               aria-label="Upload your CV"
               className="scroll-mt-24 overflow-hidden rounded-card bg-surface-chrome shadow-product"
             >
-              <WindowChrome title="tadpole.work/start" />
               <div className="p-4 sm:p-6">
                 <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
               </div>

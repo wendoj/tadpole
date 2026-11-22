@@ -16,10 +16,10 @@ const arrows = {
   },
   // Bows out to the right and comes back in, so its tip lands just after the upload's heading.
   into: {
-    viewBox: "0 0 80 272",
-    shaft: "M30 4 C 78 70, 78 200, 8 267",
-    head: "M23.8 264.6 L8 267 L11.1 251.4",
-    size: "h-68 w-20",
+    viewBox: "0 0 80 232",
+    shaft: "M30 4 C 78 60, 78 170, 8 227",
+    head: "M23.8 224.6 L8 227 L11.1 211.4",
+    size: "h-58 w-20",
   },
 } as const;
 
