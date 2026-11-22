@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { buttonClasses, cx, Heading, Icon, InlineAlert, Text } from "@/components/ui";
+import { Checkbox, cx, Heading, Icon, InlineAlert, Text } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 import { turnstileToken } from "./turnstile";
 
@@ -12,25 +12,31 @@ const ERRORS: Record<string, string> = {
   too_large: "That PDF is over 5 MB. Export a smaller copy and try again.",
   rate_limited: "You've uploaded 3 CVs today. Try again tomorrow.",
   turnstile_failed: "We couldn't check you're a person. Reload the page and try again.",
-  age_not_confirmed: "Tick the box to confirm you're 18 or over.",
+  age_not_confirmed: "Tick the box to confirm you're 18 or over, and we'll start straight away.",
 };
 
 /** M2 spec §2.1: 18+, then the CV. Signing up waits until the student wants to save or get alerts. */
 export function StartForm({ siteKey }: { siteKey?: string }) {
   const router = useRouter();
-  const ids = { age: useId(), file: useId(), error: useId() };
+  const ids = { file: useId(), error: useId() };
   const turnstileBox = useRef<HTMLDivElement>(null);
   const [adult, setAdult] = useState(false);
+  const [held, setHeld] = useState<File>();
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
-  async function upload(file: File | undefined) {
+  async function upload(file: File | undefined, isAdult = adult) {
     setError(undefined);
     if (!file || busy) return;
-    if (!adult) return setError(ERRORS.age_not_confirmed);
     if (file.type && file.type !== "application/pdf") return setError(ERRORS.not_a_pdf);
     if (file.size > MAX_BYTES) return setError(ERRORS.too_large);
+    // Keep the file and start once the box is ticked, so nobody has to choose it twice.
+    if (!isAdult) {
+      setHeld(file);
+      return setError(ERRORS.age_not_confirmed);
+    }
+    setHeld(undefined);
     setBusy(true);
     try {
       const token = await turnstileToken(siteKey, turnstileBox.current as HTMLElement);
@@ -55,24 +61,13 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <label htmlFor={ids.age} className="flex cursor-pointer items-center gap-3">
-        <input
-          id={ids.age}
-          type="checkbox"
-          checked={adult}
-          onChange={(e) => setAdult(e.target.checked)}
-          className="size-5 shrink-0 accent-(--color-action-primary)"
-        />
-        <span className="text-body font-medium">I'm 18 or over</span>
-      </label>
-
+    <div className="flex flex-col gap-3">
       <label
         htmlFor={ids.file}
-        aria-disabled={!adult || busy}
+        aria-busy={busy || undefined}
         onDragOver={(e) => {
           e.preventDefault();
-          if (adult) setDragging(true);
+          setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => {
@@ -81,42 +76,63 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
           void upload(e.dataTransfer.files[0]);
         }}
         className={cx(
-          "group flex flex-col gap-4 rounded-shell border border-line bg-surface-raised p-6 sm:flex-row sm:items-center sm:justify-between",
-          "transition-[border-color,opacity] duration-(--duration-micro)",
-          adult ? "cursor-pointer hover:border-fg-faint" : "cursor-not-allowed opacity-60",
-          dragging && "border-action-go",
+          "relative flex min-h-56 flex-col items-center justify-center gap-4 overflow-hidden rounded-shell border-2 border-dashed bg-surface-raised p-8 text-center",
+          "transition-colors duration-(--duration-micro)",
+          "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
+          busy
+            ? "cursor-progress border-line"
+            : dragging
+              ? "cursor-copy border-focus"
+              : "cursor-pointer border-line hover:border-fg-faint",
         )}
       >
-        <div>
-          <Heading as="p" size="statement">
-            {busy ? "Reading your file" : "Drop your CV here"}
+        <span
+          className={cx(
+            "flex size-12 items-center justify-center rounded-panel transition-colors duration-(--duration-micro)",
+            dragging || busy ? "bg-focus text-fg-on-brand" : "bg-surface-sunken text-fg",
+          )}
+        >
+          <Icon name={held ? "doc" : "upload"} />
+        </span>
+        <div className="min-w-0 max-w-full">
+          <Heading as="p" size="statement" className="truncate">
+            {busy ? "Reading your file" : held ? held.name : "Drop your CV here"}
           </Heading>
           <Text tone="subtle" className="mt-1">
-            PDF, up to 5 MB.
+            {busy
+              ? "This takes a few seconds."
+              : held
+                ? "Tick the box below and we'll start."
+                : "or click to choose a PDF, up to 5 MB"}
           </Text>
         </div>
-        <span
-          aria-busy={busy || undefined}
-          className={buttonClasses({
-            variant: "go",
-            size: "lg",
-            icon: true,
-            className: "self-start group-hover:bg-action-go-hover sm:self-auto",
-          })}
-        >
-          <Icon name="upload" stroke={2} />
-          Find my matches
-        </span>
+        {busy && (
+          <span className="absolute inset-x-0 bottom-0 h-1 overflow-hidden bg-surface-sunken" aria-hidden>
+            <span className="block h-full w-1/3 bg-focus motion-safe:animate-loader" />
+          </span>
+        )}
         <input
           id={ids.file}
           type="file"
           accept="application/pdf"
-          disabled={!adult || busy}
+          disabled={busy}
           className="sr-only"
           aria-describedby={error ? ids.error : undefined}
           onChange={(e) => void upload(e.target.files?.[0])}
         />
       </label>
+      <Checkbox
+        look="card"
+        checked={adult}
+        invalid={Boolean(held) && !adult}
+        onChange={(next) => {
+          setAdult(next);
+          if (next && held) void upload(held, true);
+        }}
+        description="tadpole is for students aged 18 and over."
+      >
+        I'm 18 or over
+      </Checkbox>
       <div ref={turnstileBox} />
       {error && <InlineAlert id={ids.error}>{error}</InlineAlert>}
     </div>

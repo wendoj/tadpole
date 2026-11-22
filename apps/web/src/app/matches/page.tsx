@@ -1,16 +1,15 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AppHeader } from "@/components/app/app-header";
+import { AppShell } from "@/components/app/app-shell";
 import {
   AlertsToggle,
   AppliedPrompt,
   RefreshWhilePending,
   ResumeAfterSignup,
-  SaveButton,
   SignupHost,
 } from "@/components/app/match-actions";
-import { MatchItem } from "@/components/app/match-card";
+import { MatchBoard } from "@/components/app/match-board";
 import { PondTile } from "@/components/app/pond-tile";
 import { buttonClasses, Heading, Panel, Text } from "@/components/ui";
 import { currentUser, getAuth } from "@/lib/auth";
@@ -36,55 +35,52 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   const { then } = await searchParams;
 
   return (
-    <>
-      <AppHeader column="wide" deadline={deadline} account={user} />
-      <main className="mx-auto max-w-3xl px-4 py-12 md:py-16">
+    <AppShell current="matches" account={user} deadline={deadline} matchCount={matches.length}>
+      <main className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
         <ResumeAfterSignup then={user.isAnonymous ? undefined : then} />
         <RefreshWhilePending pending={pending} />
         <SignupHost google={Boolean(process.env.GOOGLE_CLIENT_ID)} />
         {prompt && <AppliedPrompt {...prompt} />}
 
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Heading as="h1" size="title">
               Your matches
             </Heading>
-            <Text tone="subtle" numeric className="mt-1">
+            <Text tone="subtle" numeric className="mt-1.5">
               {matches.length === 0
                 ? "No open roles fit yet."
-                : `${matches.length} open ${matches.length === 1 ? "role fits" : "roles fit"} your CV.`}
+                : `${matches.length} open ${matches.length === 1 ? "role fits" : "roles fit"} your CV, best first.`}
               {pending > 0 && " Reasons are still arriving."}
             </Text>
           </div>
-          <AlertsToggle on={state.alerts} />
+          <Link href="/start/confirm" className={buttonClasses()}>
+            Edit what I'm looking for
+          </Link>
         </div>
 
-        {matches.length === 0 ? (
-          <div className="mt-8">
-            <PondTile />
-            <Heading as="h2" size="heading" className="mt-6">
-              Nothing fits yet
-            </Heading>
-            <Text tone="subtle" className="mt-2" measure>
-              We cover tech, quant and some finance employers today, and we're adding banks and the Big 4.
-              Turn on alerts and we'll email you when a role fits.
-            </Text>
-            <Link href="/start/confirm" className={buttonClasses({ className: "mt-5" })}>
-              Change what I'm looking for
-            </Link>
-          </div>
-        ) : (
-          <Panel className="mt-6">
-            <ul>
-              {matches.map((m, i) => (
-                <MatchItem key={m.jobId} match={m} awaitingReason={i < 20 && pending > 0}>
-                  <SaveButton jobId={m.jobId} saved={m.saved} />
-                </MatchItem>
-              ))}
-            </ul>
-          </Panel>
-        )}
+        <div className="mt-8">
+          {matches.length === 0 ? (
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div>
+                <PondTile />
+                <Heading as="h2" size="heading" className="mt-6">
+                  Nothing fits yet
+                </Heading>
+                <Text tone="subtle" className="mt-2" measure>
+                  We cover tech, quant and some finance employers today, and we're adding banks and the Big 4.
+                  Turn on alerts and we'll email you when a role fits.
+                </Text>
+              </div>
+              <Panel inset="md" className="self-start">
+                <AlertsToggle on={state.alerts} />
+              </Panel>
+            </div>
+          ) : (
+            <MatchBoard matches={matches} pending={pending} now={Date.now()} alerts={state.alerts} />
+          )}
+        </div>
       </main>
-    </>
+    </AppShell>
   );
 }

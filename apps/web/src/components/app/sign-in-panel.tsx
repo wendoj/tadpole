@@ -1,6 +1,6 @@
 "use client";
 import { useId, useState } from "react";
-import { Button, Heading, InlineAlert, Text, TextButton } from "@/components/ui";
+import { Button, Heading, InlineAlert, Input, Text, TextButton } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 
 type Props = { reason: string; callbackURL: string; google: boolean; onClose?: () => void };
@@ -47,7 +47,7 @@ export function SignInPanel({ reason, callbackURL, google, onClose }: Props) {
             <label htmlFor={emailId} className="sr-only">
               Email
             </label>
-            <input
+            <Input
               id={emailId}
               type="email"
               required
@@ -55,9 +55,9 @@ export function SignInPanel({ reason, callbackURL, google, onClose }: Props) {
               placeholder="you@university.ac.uk"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-9 min-w-0 flex-1 rounded-tag border border-line bg-surface-page px-4 text-body"
+              className="flex-1"
             />
-            <Button type="submit" pending={state === "sending"}>
+            <Button type="submit" variant={google ? "secondary" : "primary"} pending={state === "sending"}>
               Email me a link
             </Button>
           </form>

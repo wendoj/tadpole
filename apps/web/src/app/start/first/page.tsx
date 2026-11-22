@@ -15,7 +15,8 @@ export default async function FirstMatchPage() {
   const state = await getProfile(user.id);
   if (!state?.confirmed) redirect("/start/confirm");
 
-  const [best] = await getMatches(user.id);
+  const matches = await getMatches(user.id);
+  const best = matches[0];
   return (
     <>
       <AppHeader account={user} />
@@ -23,7 +24,7 @@ export default async function FirstMatchPage() {
         {best ? (
           <>
             <RefreshWhilePending pending={best.reasons ? 0 : 1} />
-            <FirstMatchCard match={best} />
+            <FirstMatchCard match={best} total={matches.length} />
           </>
         ) : (
           <>

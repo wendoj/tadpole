@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { answerApplied, setAlerts, toggleSave } from "@/app/actions";
-import { Button, Text } from "@/components/ui";
+import { Button, Switch, Text } from "@/components/ui";
 import { SignInPanel } from "./sign-in-panel";
 
 type Signup = { reason: string; next: string } | null;
@@ -55,19 +55,21 @@ export function SaveButton({ jobId, saved }: { jobId: string; saved: boolean }) 
 export function AlertsToggle({ on }: { on: boolean }) {
   const [pending, start] = useTransition();
   return (
-    <Button
-      variant={on ? "secondary" : "primary"}
+    <Switch
+      checked={on}
       pending={pending}
-      onClick={() =>
+      label="Email me new matches"
+      description="We'll email you when a new role fits your CV."
+      onChange={(next) =>
         start(async () => {
-          const r = await setAlerts(!on);
-          if (r.needsAccount)
+          const r = await setAlerts(next);
+          if (r.needsAccount) {
             openSignup({ reason: "Get an email when a new role fits you", next: "/matches?then=alerts" });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
         })
       }
-    >
-      {on ? "Alerts on" : "Turn on alerts"}
-    </Button>
+    />
   );
 }
 
@@ -121,9 +123,7 @@ export function AppliedPrompt({ jobId, title, company }: { jobId: string; title:
           Yes, I applied
         </Button>
         <Button onClick={() => answer("not_yet")}>Not yet</Button>
-        <Button onClick={() => answer("dismissed")} label="Dismiss">
-          ×
-        </Button>
+        <Button icon="close" onClick={() => answer("dismissed")} label="Dismiss" />
       </div>
     </div>
   );

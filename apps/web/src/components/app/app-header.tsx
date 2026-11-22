@@ -4,7 +4,7 @@ import { cx, Icon } from "@/components/ui";
 import { deadlineText } from "@/lib/kinds";
 
 /** The page column the header aligns to, so the logo sits over the content's left edge. */
-export const COLUMN = { narrow: "max-w-2xl", wide: "max-w-3xl" } as const;
+export const COLUMN = { narrow: "max-w-2xl", wide: "max-w-3xl", page: "max-w-5xl" } as const;
 export type Column = keyof typeof COLUMN;
 
 type Props = {

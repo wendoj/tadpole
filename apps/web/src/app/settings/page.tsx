@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { AppHeader } from "@/components/app/app-header";
+import { AppShell } from "@/components/app/app-shell";
 import { AlertsToggle } from "@/components/app/match-actions";
 import { BillingButton, DeleteAccount } from "@/components/app/settings-actions";
 import { Heading, Meta, Panel, Text } from "@/components/ui";
@@ -33,9 +33,8 @@ export default async function SettingsPage() {
   const section = "flex flex-col gap-3 border-b border-line p-5 last:border-b-0";
 
   return (
-    <>
-      <AppHeader account={user} />
-      <main className="mx-auto max-w-2xl px-4 py-12 md:py-16">
+    <AppShell current="settings" account={user}>
+      <main className="mx-auto max-w-2xl px-4 py-8 md:px-8 md:py-12">
         <Heading as="h1" size="title">
           Settings
         </Heading>
@@ -107,6 +106,6 @@ export default async function SettingsPage() {
           </section>
         </Panel>
       </main>
-    </>
+    </AppShell>
   );
 }
