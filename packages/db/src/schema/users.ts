@@ -80,6 +80,7 @@ export const profiles = pgTable(
     embeddingModel: text("embedding_model"),
     mode: text("mode", { enum: MODES }).notNull().default("scan"),
     dailyApplyCap: smallint("daily_apply_cap").notNull().default(5),
+    alertsEnabled: boolean("alerts_enabled").notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
