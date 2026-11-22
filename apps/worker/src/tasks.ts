@@ -1,12 +1,14 @@
-import type { JobsLlm } from "@tadpole/llm";
+import type { CvLlm, JobsLlm } from "@tadpole/llm";
 import type { TaskName } from "@tadpole/schema";
+import type { BlobStore } from "@tadpole/storage";
 import type { Task, TaskList } from "graphile-worker";
 import { defineTask, notYet } from "./defineTask.ts";
 import type { Embedder } from "./embed.ts";
 import { jobEmbed } from "./tasks/jobEmbed.ts";
 import { jobEnrich } from "./tasks/jobEnrich.ts";
+import { profileBuild } from "./tasks/profileBuild.ts";
 
-export type Deps = { jobsLlm?: JobsLlm; embedder: Embedder };
+export type Deps = { jobsLlm?: JobsLlm; cvLlm?: CvLlm; embedder: Embedder; blobs?: BlobStore };
 
 /**
  * Tasks whose dependencies are missing are left out, so their jobs wait in the queue
@@ -18,7 +20,10 @@ export function createTaskList(deps: Deps): Partial<Record<TaskName, Task>> & Ta
     job_embed: defineTask("job_embed", jobEmbed(deps.embedder)),
     match_job: defineTask("match_job", notYet("match_job", "M2")),
     match_user: defineTask("match_user", notYet("match_user", "M2")),
-    profile_build: defineTask("profile_build", notYet("profile_build", "M2")),
+    profile_build:
+      deps.cvLlm && deps.blobs
+        ? defineTask("profile_build", profileBuild({ cvLlm: deps.cvLlm, blobs: deps.blobs }))
+        : undefined,
     apply_verify: defineTask("apply_verify", notYet("apply_verify", "M6")),
     apply_generate: defineTask("apply_generate", notYet("apply_generate", "M4")),
     apply_submit: defineTask("apply_submit", notYet("apply_submit", "M6")),

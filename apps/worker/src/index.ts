@@ -1,4 +1,5 @@
-import { createLlms, type JobsLlm, type LlmCall } from "@tadpole/llm";
+import { type CvLlm, createLlms, type JobsLlm, type LlmCall } from "@tadpole/llm";
+import { blobStoreFromEnv } from "@tadpole/storage";
 import { run } from "graphile-worker";
 import pg from "pg";
 import { ulid } from "ulid";
@@ -30,16 +31,19 @@ const recordCall = (c: LlmCall) => {
 };
 
 let jobsLlm: JobsLlm | undefined;
+let cvLlm: CvLlm | undefined;
 try {
-  jobsLlm = createLlms(process.env, recordCall).jobs;
+  ({ jobs: jobsLlm, cv: cvLlm } = createLlms(process.env, recordCall));
 } catch (err) {
-  console.warn(`LLM not configured, job_enrich will wait in the queue: ${(err as Error).message}`);
+  console.warn(
+    `LLM not configured, job_enrich and profile_build will wait in the queue: ${(err as Error).message}`,
+  );
 }
 
 const runner = await run({
   connectionString,
   concurrency: Number(process.env.WORKER_CONCURRENCY ?? 4),
-  taskList: createTaskList({ jobsLlm, embedder: localEmbedder() }),
+  taskList: createTaskList({ jobsLlm, cvLlm, embedder: localEmbedder(), blobs: blobStoreFromEnv() }),
   crontab,
   // graphile-worker handles SIGINT/SIGTERM and finishes in-flight jobs.
 });

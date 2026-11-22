@@ -34,11 +34,19 @@ afterAll(() => pool.end());
 
 describe("task registry", () => {
   it("registers every task in @tadpole/schema when the LLM is configured", () => {
-    const tasks = createTaskList({ jobsLlm: {} as never, embedder: fakeEmbedder });
+    const tasks = createTaskList({
+      jobsLlm: {} as never,
+      cvLlm: {} as never,
+      blobs: {} as never,
+      embedder: fakeEmbedder,
+    });
     expect(Object.keys(tasks).sort()).toEqual([...TASK_NAMES].sort());
   });
-  it("leaves job_enrich out without an LLM, so its jobs wait instead of failing", () => {
-    expect(Object.keys(createTaskList({ embedder: fakeEmbedder }))).not.toContain("job_enrich");
+  it("leaves llm tasks out without an LLM, so their jobs wait instead of failing", () => {
+    expect(Object.keys(createTaskList({ embedder: fakeEmbedder }))).not.toEqual(
+      expect.arrayContaining(["job_enrich"]),
+    );
+    expect(Object.keys(createTaskList({ embedder: fakeEmbedder }))).not.toContain("profile_build");
   });
   it("crontab parses the way the runner parses it, and only names registered tasks", () => {
     const items = parseCrontab(crontab);
