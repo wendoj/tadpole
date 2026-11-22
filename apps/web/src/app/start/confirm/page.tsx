@@ -36,7 +36,14 @@ export default async function ConfirmPage() {
           }}
           fromCv={
             degree
-              ? `${degree.qualification} ${degree.course}, ${degree.institution}${degree.startYear ? `, from ${degree.startYear}` : ""}${degree.hasPlacementYear ? ", with a placement year" : ""}`
+              ? [
+                  `${degree.qualification} ${degree.course}`.trim(),
+                  degree.institution,
+                  degree.startYear && `from ${degree.startYear}`,
+                  degree.hasPlacementYear && "with a placement year",
+                ]
+                  .filter(Boolean)
+                  .join(", ")
               : undefined
           }
         />
