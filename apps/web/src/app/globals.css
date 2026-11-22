@@ -305,6 +305,43 @@ a {
     opacity: 0;
   }
 }
+/*
+ * Feature cards answer a hover with a lifted shadow and a darker ring, and the icon tile turns brand.
+ * No translate: the cards aren't links, and a lift would read as clickable.
+ */
+.feature-card {
+  transition: box-shadow var(--duration-enter) var(--ease-enter);
+}
+/*
+ * FAQ rows open and close on animate-ui's transition.disclosure: height 0 to auto through
+ * interpolate-size, with content-visibility held so the answer stays drawn while it closes. Under
+ * reduced motion only the fade and blur remain. Browsers without ::details-content open at once.
+ */
+.faq {
+  interpolate-size: allow-keywords;
+  --disclosure: 350ms cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.faq::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    height var(--disclosure),
+    opacity var(--disclosure),
+    filter var(--disclosure),
+    content-visibility var(--disclosure) allow-discrete;
+}
+.faq[open]::details-content {
+  height: auto;
+  opacity: 1;
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq::details-content {
+    transition-property: opacity, filter, content-visibility;
+  }
+}
 /* The dot grid fades out toward the bottom of its panel. */
 .dot-grid {
   mask-image: linear-gradient(to bottom, black, transparent 85%);

@@ -1,15 +1,28 @@
 "use client";
+import {
+  blur,
+  ReducedMotionConfig,
+  scale,
+  spring,
+  transition,
+  useTempoTransition,
+} from "@animate-ui/react/utils/motion";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Lockup } from "@/components/brand/mark";
 import { buttonClasses, cx, Icon } from "@/components/ui";
 
+const MotionLink = motion.create(Link);
+
 /**
  * The landing nav, sticky and frosted (after Firecrawl). Its bottom line appears once the page has
- * scrolled, and "Drop your CV" appears only once the hero's upload is out of view, so the first screen
- * keeps one action.
+ * scrolled, and "Drop your CV" pops in only once the hero's upload is out of view, so the first screen
+ * keeps one action. Sign in slides over to make room, and slides back only once the button has gone.
  */
 export function SiteNav() {
+  const pop = useTempoTransition(spring.pop);
+  const out = useTempoTransition(transition.popOut);
   const [scrolled, setScrolled] = useState(false);
   const [uploadHidden, setUploadHidden] = useState(false);
 
@@ -36,17 +49,34 @@ export function SiteNav() {
         <Link href="/" className="flex items-center text-fg no-underline" aria-label="tadpole home">
           <Lockup className="text-heading" />
         </Link>
-        <div className="flex items-center gap-1">
-          <Link href="/login" className={buttonClasses({ variant: "ghost" })}>
-            Sign in
-          </Link>
-          {uploadHidden && (
-            <a href="#start" className={buttonClasses({ variant: "primary", icon: true })}>
-              <Icon name="upload" />
-              Drop your CV
-            </a>
-          )}
-        </div>
+        <ReducedMotionConfig>
+          <div className="flex items-center gap-1">
+            {/* layout="position" moves Sign in without stretching its text. */}
+            <MotionLink
+              layout="position"
+              transition={pop}
+              href="/login"
+              className={buttonClasses({ variant: "ghost" })}
+            >
+              Sign in
+            </MotionLink>
+            <AnimatePresence initial={false}>
+              {uploadHidden && (
+                <motion.a
+                  key="drop"
+                  href="#start"
+                  initial={{ opacity: 0, scale: scale.menu, filter: blur.icon }}
+                  animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: { ...pop, delay: 0.12 } }}
+                  exit={{ opacity: 0, scale: scale.menu, filter: blur.icon, transition: out }}
+                  className={buttonClasses({ variant: "primary", icon: true, className: "origin-right" })}
+                >
+                  <Icon name="upload" />
+                  Drop your CV
+                </motion.a>
+              )}
+            </AnimatePresence>
+          </div>
+        </ReducedMotionConfig>
       </nav>
     </div>
   );

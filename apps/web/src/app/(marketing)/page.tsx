@@ -331,10 +331,10 @@ function Card({
   children: ReactNode;
 }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-card bg-surface-raised ring-1 ring-line">
+    <li className="feature-card group flex flex-col overflow-hidden rounded-card bg-surface-raised ring-1 ring-line hover:shadow-float hover:ring-line-strong">
       <div className="p-6 pb-0 sm:p-8 sm:pb-0">
         <span
-          className="flex size-10 items-center justify-center rounded-shell bg-surface-tint text-fg-link"
+          className="flex size-10 items-center justify-center rounded-shell bg-surface-tint text-fg-link transition-colors duration-micro group-hover:bg-surface-brand group-hover:text-fg-on-brand"
           aria-hidden
         >
           <Icon name={icon} className="size-5" />
@@ -525,7 +525,7 @@ function Questions() {
         </Heading>
         <div className="border-b border-line lg:col-span-2">
           {FAQ.map((f) => (
-            <details key={f.q} className="group border-t border-line">
+            <details key={f.q} className="faq group border-t border-line">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-body font-medium text-fg [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <Icon

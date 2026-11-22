@@ -257,7 +257,10 @@ There are two registers:
 - The hero's heading is on screen at first paint. The lead and the upload panel enter once on load, 100ms apart, rising 16px out of a 2px or 4px blur.
 - The live sentence's numbers count up once when they scroll into view.
 - Nothing else fades in on scroll.
-- Under reduced motion everything is shown at rest, and counts show their final values.
+- **Nav button:** when the hero upload scrolls away, Sign in slides left on `spring.pop` (`layout="position"`, so its text never stretches). "Drop your CV" then pops in 120ms later from `scale.menu` out of a 2px blur, growing from its right edge. It leaves on `transition.popOut` in its own space, and Sign in slides back once it has gone.
+- **Feature cards:** on hover the shadow rises to `shadow-float` and the ring darkens over 300ms, and the icon tile turns ultramarine with a white icon over 150ms. They don't lift, because they aren't links.
+- **FAQ:** rows open and close on animate-ui's `transition.disclosure` (350ms, soft ease-out): height from 0 to auto through `interpolate-size`, with a fade and a 2px blur. The plus turns into a cross on the same press.
+- Under reduced motion everything is shown at rest, and counts show their final values. The nav button and FAQ answers only fade, and nothing moves.
 
 ## Implementation
 
