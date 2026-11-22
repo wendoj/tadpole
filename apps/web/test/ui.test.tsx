@@ -36,9 +36,12 @@ describe("Segmented", () => {
 
 describe("Status", () => {
   it("always renders a glyph with its word", () => {
-    const html = renderToStaticMarkup(<Status kind="waiting" />);
-    expect(html).toContain("<svg");
-    expect(html).toContain("Waiting on you");
+    const waiting = renderToStaticMarkup(<Status kind="waiting" />);
+    expect(waiting).toContain("aria-hidden");
+    expect(waiting).toContain("Ready for you");
+    const soon = renderToStaticMarkup(<Status kind="closes-soon" />);
+    expect(soon).toContain("<svg");
+    expect(soon).not.toContain("text-fg-warn");
   });
 });
 
