@@ -214,56 +214,24 @@ function Hero() {
             <NavLink href="#coverage" className="hidden sm:inline-flex">
               Where we look
             </NavLink>
-            {/* TODO(M2): Sign in, once Better Auth ships. */}
-            <a
-              href="#start"
-              className={buttonClasses({ variant: "secondary-on-brand", className: "text-body-sm" })}
-            >
-              Drop your CV
-            </a>
           </div>
         </nav>
 
-        <Heading as="h1" size="display" tone="on-brand" className="mt-10 lg:mt-16">
-          Roles that fit your CV,
-          <br />
-          the day they open.
-        </Heading>
-
-        <div className="mt-10 grid gap-10 lg:-mt-6 lg:grid-cols-[minmax(0,1fr)_760px] lg:items-end">
-          <Text size="lead" tone="on-brand-subtle" className="max-w-[42ch] lg:mb-6">
-            tadpole reads employers' own job boards several times a day. Every new internship, placement,
-            spring week and graduate scheme is matched against your CV, with the reasons it fits and the date
-            it closes.
+        {/* One action in the first viewport: the CV drop. The examples live in the next sections. */}
+        <div className="max-w-4xl pt-16 pb-24 lg:pt-24 lg:pb-32">
+          <Heading as="h1" size="display" tone="on-brand">
+            Roles that fit your CV,
+            <br />
+            the day they open.
+          </Heading>
+          <Text size="lead" tone="on-brand-subtle" className="mt-6 max-w-xl">
+            We check employers' own job boards several times a day and match every new internship, placement,
+            spring week and graduate scheme to your CV.
           </Text>
-
-          <div className="relative flex flex-col gap-4 lg:block lg:h-100">
-            <div className="hidden lg:absolute lg:top-12 lg:left-0 lg:block lg:w-80 lg:-rotate-6">
-              <ExampleCard example={harbour} tinted />
-            </div>
-            <div className="hidden lg:absolute lg:top-6 lg:right-0 lg:block lg:w-80 lg:rotate-[5deg]">
-              <ExampleCard example={northwind} align="right" tinted />
-            </div>
-            <div className="relative z-10 lg:absolute lg:top-0 lg:left-1/2 lg:w-85 lg:-translate-x-1/2">
-              <CvDrop />
-            </div>
-            <div className="lg:hidden">
-              <ExampleCard example={kestrel} />
-            </div>
-            <Meta
-              size="caption"
-              tone="on-brand-subtle"
-              className="lg:absolute lg:-bottom-8 lg:left-1/2 lg:-translate-x-1/2"
-            >
-              Example matches. Employers and dates are made up.
-            </Meta>
+          <div className="mt-10">
+            <CvDrop />
           </div>
         </div>
-
-        <div className="hidden md:block">
-          <TimeRuler />
-        </div>
-        <div className="h-12 md:hidden" />
       </div>
     </section>
   );
@@ -301,7 +269,7 @@ function Reasons() {
   return (
     <section id="how" className="bg-surface-page py-24 md:py-32">
       <div className="mx-auto max-w-page px-6 md:px-10">
-        <Heading size="headline" className="max-w-[18ch]">
+        <Heading size="headline" className="max-w-headline">
           Every reason points at a line on your CV.
         </Heading>
         <Text size="lead" tone="subtle" measure className="mt-5">
@@ -572,6 +540,33 @@ function AppPreview() {
   );
 }
 
+function Deadlines() {
+  return (
+    <section className="on-brand bg-surface-brand py-24 text-fg-on-brand md:py-32">
+      <div className="mx-auto max-w-page px-6 md:px-10">
+        <Heading size="headline" tone="on-brand" className="max-w-headline">
+          Every deadline on one line.
+        </Heading>
+        <Text size="lead" tone="on-brand-subtle" measure className="mt-5">
+          Each match shows the day it opened and the day it closes, so you can see which application to send
+          first. New roles stand out. Older ones fade.
+        </Text>
+        <div className="mt-14 grid gap-4 md:grid-cols-3">
+          <ExampleCard example={kestrel} />
+          <ExampleCard example={northwind} tinted />
+          <ExampleCard example={harbour} tinted />
+        </div>
+        <div className="hidden md:block">
+          <TimeRuler />
+        </div>
+        <Meta size="caption" tone="on-brand-subtle" className="mt-6 md:mt-0">
+          Example matches. Employers and dates are made up.
+        </Meta>
+      </div>
+    </section>
+  );
+}
+
 // Honest coverage (PRODUCT.md, "Who launch actually serves"): name the systems we read, never employers as partners.
 function Coverage() {
   return (
@@ -632,7 +627,7 @@ function Promises() {
   return (
     <section className="bg-surface-sunken py-24 md:py-28">
       <div className="mx-auto max-w-page px-6 md:px-10">
-        <Heading size="headline" className="max-w-[18ch]">
+        <Heading size="headline" className="max-w-headline">
           Built for the way you apply.
         </Heading>
         <ul className="mt-12 grid gap-x-10 gap-y-8 md:grid-cols-3">
@@ -683,6 +678,7 @@ export default function Home() {
     <main>
       <Hero />
       <Reasons />
+      <Deadlines />
       <Coverage />
       <AppPreview />
       <Promises />

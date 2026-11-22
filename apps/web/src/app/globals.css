@@ -136,6 +136,7 @@
 
   --container-page: 1440px;
   --container-measure: 56ch;
+  --container-headline: 18ch;
 
   --animate-loader: tp-loader var(--duration-loader) linear infinite;
 

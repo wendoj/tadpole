@@ -24,19 +24,19 @@ export function CvDrop() {
 
   if (state.kind === "held") {
     return (
-      <div className="flex min-h-70 flex-col justify-between rounded-card bg-surface-page p-6 text-fg">
-        <div>
+      <div className="flex flex-col gap-5 rounded-card bg-surface-page p-6 text-fg sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="min-w-0">
           <Meta>Your CV looks right</Meta>
-          <Heading as="p" size="card-title" className="mt-2 break-all">
+          <Heading as="p" size="card-title" className="mt-1 break-all">
             {state.name}
           </Heading>
-          <Text tone="subtle" className="mt-3">
+          <Text tone="subtle" className="mt-2">
             Matching opens soon. We haven't sent your file anywhere, so drop it here again when we launch.
           </Text>
         </div>
-        <div className="flex justify-end">
-          <Button onClick={() => setState({ kind: "idle" })}>Choose another file</Button>
-        </div>
+        <Button onClick={() => setState({ kind: "idle" })} className="self-start sm:self-auto">
+          Choose another file
+        </Button>
       </div>
     );
   }
@@ -57,18 +57,17 @@ export function CvDrop() {
         accept(e.dataTransfer.files[0]);
       }}
       className={cx(
-        "group flex min-h-70 cursor-pointer flex-col justify-between rounded-card p-6 text-fg",
+        "group flex cursor-pointer flex-col gap-5 rounded-card p-6 text-fg sm:flex-row sm:items-center sm:justify-between sm:p-8",
         "transition-[background-color,box-shadow] duration-(--duration-micro) ease-(--ease-press)",
         dragging ? "bg-surface-raised ring-4 ring-action-go" : "bg-surface-page",
       )}
     >
       <div>
-        <Meta>Start here</Meta>
-        <Heading as="p" size="statement" className="mt-2">
-          Drop your CV
+        <Heading as="p" size="statement">
+          Drop your CV here
         </Heading>
-        <Text tone="subtle" className="mt-2">
-          PDF, up to 5 MB. We read it and show you what fits.
+        <Text tone="subtle" className="mt-1">
+          PDF, up to 5 MB.
         </Text>
         {rejected && (
           <InlineAlert id={errorId} className="mt-3">
@@ -81,7 +80,7 @@ export function CvDrop() {
           variant: "go",
           size: "lg",
           icon: true,
-          className: "self-start group-hover:bg-action-go-hover",
+          className: "self-start group-hover:bg-action-go-hover sm:self-auto",
         })}
       >
         <Icon name="upload" stroke={2} />
