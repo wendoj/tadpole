@@ -59,7 +59,13 @@ export const APPLICATION_STATUSES = [
   "expired",
 ] as const;
 
-export const NOTIFICATION_KINDS = ["digest", "deadline_7d", "deadline_1d", "application_update"] as const;
+export const NOTIFICATION_KINDS = [
+  "digest",
+  "deadline_7d",
+  "deadline_1d",
+  "application_update",
+  "inactivity_warning",
+] as const;
 
 export const SECTORS = ["tech", "quant", "finance", "consulting", "other"] as const;
 

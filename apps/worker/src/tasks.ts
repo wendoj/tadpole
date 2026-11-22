@@ -3,14 +3,22 @@ import type { TaskName } from "@tadpole/schema";
 import type { BlobStore } from "@tadpole/storage";
 import type { Task, TaskList } from "graphile-worker";
 import { defineTask, notYet } from "./defineTask.ts";
+import { type SendEmail, sendEmail } from "./email.ts";
 import type { Embedder } from "./embed.ts";
 import { jobEmbed } from "./tasks/jobEmbed.ts";
 import { jobEnrich } from "./tasks/jobEnrich.ts";
 import { matchJob } from "./tasks/matchJob.ts";
 import { matchUser } from "./tasks/matchUser.ts";
 import { profileBuild } from "./tasks/profileBuild.ts";
+import { retentionSweep } from "./tasks/retentionSweep.ts";
 
-export type Deps = { jobsLlm?: JobsLlm; cvLlm?: CvLlm; embedder: Embedder; blobs?: BlobStore };
+export type Deps = {
+  jobsLlm?: JobsLlm;
+  cvLlm?: CvLlm;
+  embedder: Embedder;
+  blobs?: BlobStore;
+  sendEmail?: SendEmail;
+};
 
 /**
  * Tasks whose dependencies are missing are left out, so their jobs wait in the queue
@@ -31,7 +39,12 @@ export function createTaskList(deps: Deps): Partial<Record<TaskName, Task>> & Ta
     apply_submit: defineTask("apply_submit", notYet("apply_submit", "M6")),
     digest_daily: defineTask("digest_daily", notYet("digest_daily", "M3")),
     alerts_deadlines: defineTask("alerts_deadlines", notYet("alerts_deadlines", "M3")),
-    retention_sweep: defineTask("retention_sweep", notYet("retention_sweep", "M2")),
+    retention_sweep: deps.blobs
+      ? defineTask(
+          "retention_sweep",
+          retentionSweep({ blobs: deps.blobs, sendEmail: deps.sendEmail ?? sendEmail }),
+        )
+      : undefined,
   };
   return Object.fromEntries(Object.entries(all).filter(([, t]) => t)) as Partial<Record<TaskName, Task>>;
 }

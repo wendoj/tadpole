@@ -36,6 +36,20 @@
       "when": 1795359078610,
       "tag": "0004_cv_sectors",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795359513659,
+      "tag": "0005_profile_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795360668636,
+      "tag": "0006_inactivity_warning",
+      "breakpoints": true
     }
   ]
 }
