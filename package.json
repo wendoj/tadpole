@@ -23,7 +23,7 @@
     "codegen:check": "pnpm codegen && git diff --exit-code -- packages/db/migrations packages/schema/json services/crawler/internal/store/db",
     "seed": "node --env-file-if-exists=.env seeds/load.ts",
     "smoke": "scripts/smoke.sh",
-    "crawler:dev": "cd services/crawler && go run ./cmd/crawler",
+    "crawler:dev": "set -a && . ./.env && set +a && cd services/crawler && go run ./cmd/crawler",
     "crawler:test": "cd services/crawler && go test ./...",
     "crawler:lint": "cd services/crawler && go vet ./... && test -z \"$(gofmt -l .)\"",
     "crawler:sqlc": "cd services/crawler && go tool sqlc generate"
