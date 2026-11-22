@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /**
  * "jobs" handles public job postings only; "cv" is the only client allowed to see
- * user data. They are separate Google projects with separate keys and spend caps.
+ * user data. They use separate keys with separate spend caps.
  */
 export type Purpose = "jobs" | "cv";
 
@@ -45,7 +45,15 @@ function config(purpose: Purpose, env: Env) {
   const apiKey = env[`${p}API_KEY`];
   const model = env[`${p}MODEL`];
   if (!apiKey || !model) throw new Error(`${p}API_KEY and ${p}MODEL must be set`);
-  return { apiKey, model, baseURL: env[`${p}BASE_URL`] || GEMINI_OPENAI_BASE_URL };
+  const baseURL = env[`${p}BASE_URL`] || GEMINI_OPENAI_BASE_URL;
+  return { apiKey, model, baseURL, routing: requestRouting(purpose, baseURL) };
+}
+
+/** Spec §10: OpenRouter must only route CV requests to zero-retention endpoints that don't train. */
+export function requestRouting(purpose: Purpose, baseURL: string): Record<string, unknown> {
+  const host = new URL(baseURL).hostname;
+  const isOpenRouter = host === "openrouter.ai" || host.endsWith(".openrouter.ai");
+  return purpose === "cv" && isOpenRouter ? { provider: { zdr: true, data_collection: "deny" } } : {};
 }
 
 /** Builds both clients and refuses a configuration that would send CVs through the jobs project. */
@@ -56,7 +64,7 @@ export function createLlms(
   const jobs = config("jobs", env);
   const cv = config("cv", env);
   if (jobs.apiKey === cv.apiKey) {
-    throw new Error("LLM_JOBS_API_KEY and LLM_CV_API_KEY must be different keys from different projects");
+    throw new Error("LLM_JOBS_API_KEY and LLM_CV_API_KEY must be different keys");
   }
   return { jobs: openAiCompatible("jobs", jobs, onCall), cv: openAiCompatible("cv", cv, onCall) };
 }
@@ -65,7 +73,7 @@ export class LlmOutputError extends Error {}
 
 function openAiCompatible<P extends Purpose>(
   purpose: P,
-  cfg: { apiKey: string; model: string; baseURL: string },
+  cfg: { apiKey: string; model: string; baseURL: string; routing: Record<string, unknown> },
   onCall: (call: LlmCall) => void,
 ): Llm<P> {
   const client = new OpenAI({ apiKey: cfg.apiKey, baseURL: cfg.baseURL, maxRetries: 2, timeout: 60_000 });
@@ -80,6 +88,7 @@ function openAiCompatible<P extends Purpose>(
         const res = await client.chat.completions.create({
           model: cfg.model,
           temperature: 0,
+          ...cfg.routing,
           messages: [
             { role: "system", content: system },
             { role: "user", content: prompt },
@@ -125,7 +134,7 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** Gemini's schema support follows OpenAPI 3.0 (nullable rather than type unions) and rejects some keywords. */
+/** Schema support follows OpenAPI 3.0 (nullable rather than type unions) and rejects some keywords. */
 export function toProviderSchema(schema: z.ZodType): Record<string, unknown> {
   return strip(z.toJSONSchema(schema, { target: "openapi-3.0" })) as Record<string, unknown>;
 }

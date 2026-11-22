@@ -5,12 +5,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createLlms,
   enrichJob,
+  GEMINI_OPENAI_BASE_URL,
   type LlmCall,
   LlmOutputError,
   loadPrompt,
   modelVersion,
   PROMPTS,
   redactCv,
+  requestRouting,
   toProviderSchema,
 } from "../src/index.ts";
 
@@ -73,6 +75,19 @@ describe("createLlms", () => {
   });
   it("requires both configurations", () => {
     expect(() => createLlms({ ...env(), LLM_CV_MODEL: undefined })).toThrow(/LLM_CV_/);
+  });
+});
+
+describe("requestRouting", () => {
+  it("requires zero-retention routing for cv requests sent to OpenRouter, including the EU host", () => {
+    for (const url of ["https://openrouter.ai/api/v1", "https://eu.openrouter.ai/api/v1"]) {
+      expect(requestRouting("cv", url)).toEqual({ provider: { zdr: true, data_collection: "deny" } });
+    }
+  });
+  it("adds nothing for jobs requests or other providers", () => {
+    expect(requestRouting("jobs", "https://openrouter.ai/api/v1")).toEqual({});
+    expect(requestRouting("cv", GEMINI_OPENAI_BASE_URL)).toEqual({});
+    expect(requestRouting("cv", "https://notopenrouter.ai/v1")).toEqual({});
   });
 });
 
