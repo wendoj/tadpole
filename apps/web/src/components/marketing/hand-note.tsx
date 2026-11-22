@@ -14,6 +14,13 @@ const arrows = {
     head: "M27 73 L44 76 L42 59",
     size: "h-20 w-16",
   },
+  // Bows out to the right and comes back in, so its tip lands just after the upload's heading.
+  into: {
+    viewBox: "0 0 80 272",
+    shaft: "M30 4 C 78 70, 78 200, 8 267",
+    head: "M23.8 264.6 L8 267 L11.1 251.4",
+    size: "h-68 w-20",
+  },
 } as const;
 
 /**
@@ -35,7 +42,11 @@ export function HandNote({
       aria-hidden
       className={cx(
         "pointer-events-none flex text-fg-link",
-        direction === "right" ? "items-end gap-1" : "flex-col items-start",
+        direction === "right"
+          ? "items-end gap-1"
+          : direction === "into"
+            ? "flex-col items-end"
+            : "flex-col items-start",
         className,
       )}
     >

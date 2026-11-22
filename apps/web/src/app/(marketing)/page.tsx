@@ -187,7 +187,14 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
           fade
           className="relative lg:col-span-7"
         >
-          <HandNote direction="down" className="mb-1 ml-6 lg:absolute lg:right-16 lg:bottom-full lg:mb-0">
+          {/*
+            Wide screens: the note sits above the panel and its arrow ends just right of the centred
+            "Drop your CV here", whose midline is 219px below the panel top at every lg width.
+          */}
+          <HandNote direction="into" className="absolute -top-20 right-1/2 z-10 -mr-52 hidden lg:flex">
+            drop your CV here
+          </HandNote>
+          <HandNote direction="down" className="mb-1 ml-6 lg:hidden">
             drop your CV here
           </HandNote>
           <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand p-3 sm:p-6">

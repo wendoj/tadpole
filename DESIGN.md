@@ -197,7 +197,7 @@ There are two registers:
 - Spacing uses a 4px grid. Landing bands use 80px of vertical padding, 112px from md up.
 - **Canvas frame (landing):** the content column has 1px side rails from md up. Each band starts with a hairline top border, and `.rail-cut` draws a 7px square handle where that border meets each rail.
 - **Nav (landing):** sticky and frosted (`bg-surface-page/80` with a blur), inside the rails. Its bottom hairline appears once the page scrolls. "Drop your CV" joins "Sign in" only after the hero's upload has scrolled out of view.
-- **Hero:** inside the rails like every other band, on the paper ground. The heading spans the column on two lines. Under it, a 12-column grid puts the intro, the updated line and a tilted example match in 5 columns, and the upload window, on an ultramarine panel, in 7. A hand-written "drop your CV here" with a drawn arrow points down at the upload. On phones the example match hides and the note and window follow the intro.
+- **Hero:** inside the rails like every other band, on the paper ground. The heading spans the column on two lines. Under it, a 12-column grid puts the intro, the updated line and a tilted example match in 5 columns, and the upload window, on an ultramarine panel, in 7. A hand-written "drop your CV here" sits above the panel, and its drawn arrow ends just after the upload's own "Drop your CV here" heading. On phones the example match hides and the note and window follow the intro.
 - Operate screens cap text at 56ch and use 36px controls.
 - **Time ruler:** deadlines share one horizontal axis, and each is also written as text ("Closes 28 Nov, in 16 days").
 - Mobile web is a first-class target. Grids stack to one column at 390px.
