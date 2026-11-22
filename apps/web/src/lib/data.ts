@@ -116,20 +116,6 @@ export async function nextDeadline(userId: string) {
   return r ? { title: r.title as string, company: r.company as string, closesAt: r.closes_at as Date } : null;
 }
 
-/** Live employers per sector, so coverage copy never claims more than is crawled. */
-export async function coverage(): Promise<Record<string, number>> {
-  const { rows } = await pg().query(
-    `SELECT s AS sector, count(DISTINCT c.id)::int AS n FROM companies c, unnest(c.sectors) s
-     WHERE c.enabled AND c.last_status IN ('ok', 'not_modified') GROUP BY 1`,
-  );
-  const out: Record<string, number> = { tech: 0, quant: 0, finance: 0, consulting: 0, other: 0 };
-  for (const r of rows) {
-    const key = r.sector === "fintech" ? "finance" : r.sector === "ai" ? "tech" : r.sector;
-    out[key] = (out[key] ?? 0) + r.n;
-  }
-  return out;
-}
-
 /** M2 spec §2.6: ask once, on the next visit, about one role the student clicked through to. */
 export async function appliedPrompt(userId: string, sessionStartedAt: Date) {
   const { rows } = await pg().query(
