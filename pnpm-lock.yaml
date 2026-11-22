@@ -57,6 +57,9 @@ importers:
       '@tadpole/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@tadpole/matching':
+        specifier: workspace:*
+        version: link:../../packages/matching
       '@tadpole/schema':
         specifier: workspace:*
         version: link:../../packages/schema

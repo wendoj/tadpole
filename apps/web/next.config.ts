@@ -8,7 +8,7 @@ loadEnvConfig(resolve(import.meta.dirname, "../.."), process.env.NODE_ENV !== "p
 
 const config: NextConfig = {
   output: "standalone",
-  transpilePackages: ["@tadpole/db", "@tadpole/schema", "@tadpole/storage"],
+  transpilePackages: ["@tadpole/db", "@tadpole/schema", "@tadpole/storage", "@tadpole/matching"],
   serverExternalPackages: ["pg"],
   poweredByHeader: false,
   // Type checking runs in CI with `pnpm typecheck`, not during the build.

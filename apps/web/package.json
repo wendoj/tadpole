@@ -14,6 +14,7 @@
   "dependencies": {
     "@next/env": "16.4.6",
     "@tadpole/db": "workspace:*",
+    "@tadpole/matching": "workspace:*",
     "@tadpole/schema": "workspace:*",
     "@tadpole/storage": "workspace:*",
     "better-auth": "1.7.27",
