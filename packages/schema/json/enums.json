@@ -108,7 +108,8 @@
     "digest",
     "deadline_7d",
     "deadline_1d",
-    "application_update"
+    "application_update",
+    "inactivity_warning"
   ],
   "sectors": [
     "tech",

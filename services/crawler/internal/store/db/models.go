@@ -113,6 +113,7 @@ type CvFile struct {
 	TextBlobKey *string
 	Status      string
 	UploadedAt  time.Time
+	Sectors     []string
 }
 
 type EnrichmentCache struct {
@@ -244,6 +245,7 @@ type Profile struct {
 	DailyApplyCap      int16
 	CreatedAt          time.Time
 	UpdatedAt          time.Time
+	AlertsEnabled      bool
 }
 
 type RerankCache struct {
