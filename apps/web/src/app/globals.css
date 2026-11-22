@@ -88,6 +88,8 @@
   --color-fg-ok: var(--palette-green-700);
   /* The live dot only. Too light for text: green words stay fg-ok. */
   --color-live: var(--palette-green-400);
+  /* The lit dots of the dither field on ultramarine (components/marketing/dither-field.tsx). */
+  --color-dither: var(--palette-ultramarine-400);
   --color-fg-warn: var(--palette-amber-800);
   --color-fg-fail: var(--palette-red-700);
 
@@ -340,6 +342,47 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .faq::details-content {
     transition-property: opacity, filter, content-visibility;
+  }
+}
+/*
+ * The nav's Drop your CV: always mounted, opened by animating its grid track from 0fr to 1fr so Sign in
+ * slides over smoothly, with the button fading and growing in once there is room. CSS only, so it
+ * retargets mid-flight and can't flicker from remounts. Reduced motion keeps only the fade.
+ */
+.nav-cta {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 260ms var(--ease-swap);
+}
+.nav-cta[data-shown] {
+  grid-template-columns: 1fr;
+}
+.nav-cta-button {
+  opacity: 0;
+  scale: 0.9;
+  transform-origin: right center;
+  /* Closing: gone in 100ms, before the 260ms track has closed far enough to clip it. */
+  transition:
+    opacity 100ms var(--ease-enter),
+    scale 100ms var(--ease-enter);
+}
+.nav-cta:not([data-shown]) {
+  transition-delay: 60ms;
+}
+.nav-cta[data-shown] .nav-cta-button {
+  opacity: 1;
+  scale: 1;
+  transition-duration: var(--duration-enter);
+  transition-delay: 100ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-cta,
+  .nav-cta-button {
+    transition-property: opacity;
+  }
+  .nav-cta-button,
+  .nav-cta[data-shown] .nav-cta-button {
+    scale: 1;
   }
 }
 /* The dot grid fades out toward the bottom of its panel. */

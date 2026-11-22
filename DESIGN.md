@@ -196,7 +196,7 @@ There are two registers:
 
 - Spacing uses a 4px grid. Landing bands use 80px of vertical padding, 112px from md up.
 - **Canvas frame (landing):** the content column has 1px side rails from md up. Each band starts with a hairline top border, and `.rail-cut` draws a 7px square handle where that border meets each rail.
-- **Nav (landing):** sticky and frosted (`bg-surface-page/80` with a blur), inside the rails. Its bottom hairline appears once the page scrolls. "Drop your CV" joins "Sign in" once the hero's upload has gone under the nav, and leaves only once the upload is well back in view, so small scrolls near the line don't flicker it.
+- **Nav (landing):** sticky and frosted (`bg-surface-page/80` with a blur), inside the rails. Its bottom hairline appears once the page scrolls. "Drop your CV" is always in the DOM and revealed by CSS (`.nav-cta`), keyed to the static `#hero-end` marker after the hero, so nothing remounts while scrolling. "Drop your CV" joins "Sign in" once the hero's upload has gone under the nav, and leaves only once the upload is well back in view, so small scrolls near the line don't flicker it.
 - **Hero:** inside the rails like every other band, on the paper ground. The heading spans the column on two lines. Under it, a 12-column grid puts the intro, the updated line and a tilted example match in 5 columns, and the upload window, on an ultramarine panel, in 7. The example match sits at the foot of its column, level with the bottom of the panel. A hand-written "start here" sits above the panel, and its drawn arrow ends just after the upload's own "Drop your CV here" heading. On phones the example match hides and the note and window follow the intro.
 - Operate screens cap text at 56ch and use 36px controls.
 - **Time ruler:** deadlines share one horizontal axis, and each is also written as text ("Closes 28 Nov, in 16 days").
@@ -214,7 +214,8 @@ There are two registers:
 - Depth comes from colour panels and hairlines, not shadows.
 - `shadow-product` (three soft layers) is used only on product frames: the upload window and the matches frame.
 - No gradients. The one exception is the highlight sweep's flat fill.
-- `DotGrid` sits inside ultramarine panels as decoration, in `line-on-brand`, fading toward the bottom.
+- **Dither field:** the hero's upload panel and the closing band carry `DitherField`, a slow 4x4 ordered-dither warp in ultramarine and `--color-dither` (Paper Shaders' `Dithering`, Apache-2.0). It is the page's one effect. It holds still under reduced motion and falls back to `DotGrid` without WebGL.
+- `DotGrid` sits behind the brand bands in the app, in `line-on-brand`, fading toward the bottom.
 
 ## Shapes
 
@@ -235,7 +236,7 @@ There are two registers:
 - **Type tag (`TypeChip`):** slate-100 ground, slate-600 caption text, 4px corners. No dot and no colour. Tables write the type as plain text instead of a tag.
 - **Product frame:** white, with window chrome on the matches frame only (the hero upload has none), 20px corners, `shadow-product`, window chrome with three slate-300 dots and a mono URL.
 - **Brand panel:** ultramarine, 24px corners, `DotGrid` behind its content, class `on-brand` so focus rings switch to lime.
-- **Card:** white, 20px corners, a hairline ring, an icon tile, the title and one sentence at the top, a UI fragment pinned to the bottom.
+- **Card:** the first detail card sits 1 degree askew from md up, after Seline's bento. White, 20px corners, a hairline ring, an icon tile, the title and one sentence at the top, a UI fragment pinned to the bottom.
 - **Sign in (`/login`):** two columns. The left holds the lockup, "Sign in to tadpole", Google (when configured), the email-link field, and one line saying the same link makes a new account. The right is an ultramarine panel with an example match. Phones show the left column only.
 - **Live sentence:** a headline-size sentence of counts from `getOpenBoard()`. Each number is a `CountingNumber` with the `.live-figure` dotted ultramarine underline.
 - **Employer grid:** a bordered cell grid of the employers with the most open roles, each with its open count and its applicant tracking system in mono. It is labelled "Most open roles right now", never as partners or customers. Names only, no logos.
@@ -244,7 +245,7 @@ There are two registers:
 - **Inline pill (hero heading):** "CV" is set as a lime pill with the `doc` icon (`.inline-pill`), sized in em so it scales with the heading. It is the word itself, not an extra label.
 - **Icons:** one set, `Icon` in `components/ui/icon.tsx`: 16px line icons drawn in Lucide's style, `currentColor`, stroke matched to the text weight. No sticker or illustration packs. Each icon names what it sits beside: `cap` for eligibility, `clock` for deadlines, `lock` for privacy, `arrow-right` for applying, `doc` for the CV, `bookmark` for keeping matches, `sparkle` for the first match.
 - **Brand band:** `BrandBand` heads a card with an ultramarine strip, the dot grid and one icon in a lime tile. It replaces pictures on `/start`, the first match, the sidebar's "Keep your matches" card, and the mascot's pond tile.
-- **Hand note:** never repeats the label it points at; it says where to start. `HandNote` pairs a Caveat note with an authored SVG arrow that points at what it names. The words fade in, then the arrow draws from its tail and its head follows. Hidden from screen readers, since the upload labels itself.
+- **Hand note:** never repeats the label it points at. The hero's says "start here". Under the matches frame, "the line that earned it" points up at the last match's CV highlight, after Seline's "our killer feature". `HandNote` pairs a Caveat note with an authored SVG arrow that points at what it names. The words fade in, then the arrow draws from its tail and its head follows. Hidden from screen readers, since the upload labels itself.
 - **Peek match:** a short white example match (role, fit, the CV line, "Example") tilted 2 degrees at the foot of the intro column, with `shadow-float`, so the first screen shows the result beside the ask. Its role is not repeated in the matches frame below.
 - **Upload (`StartForm`):** a dashed drop box with a 64px pale-blue icon tile. While a file is dragged over it, the box turns lime and says "Drop it". The 18+ tick is one plain line under the box, with no card and no repeated description.
 - **Updated line:** a still live-green dot and "76 roles, updated 12 min ago" from the last finished crawl, under the hero intro. Past 24 hours it reads "Checked several times a day" with no dot. Nothing pulses.
@@ -257,7 +258,7 @@ There are two registers:
 - The hero's heading is on screen at first paint. The lead and the upload panel enter once on load, 100ms apart, rising 16px out of a 2px or 4px blur.
 - The live sentence's numbers count up once when they scroll into view.
 - Nothing else fades in on scroll.
-- **Nav button:** when the hero upload scrolls away, Sign in slides left on `spring.pop` (`layout="position"`, so its text never stretches). "Drop your CV" then pops in 120ms later from `scale.menu` out of a 2px blur, growing from its right edge. It leaves on `transition.popOut` in its own space, and Sign in slides back once it has gone.
+- **Nav button:** the grid track opens from 0fr to 1fr over 260ms so Sign in slides over, then the button fades and grows in from 0.9, 100ms later. It closes the same way in reverse. CSS transitions retarget mid-flight. Reduced motion keeps only the fade.
 - **Feature cards:** on hover the shadow rises to `shadow-float` and the ring darkens over 300ms, and the icon tile turns ultramarine with a white icon over 150ms. They don't lift, because they aren't links.
 - **FAQ:** rows open and close on animate-ui's `transition.disclosure` (350ms, soft ease-out): height from 0 to auto through `interpolate-size`, with a fade and a 2px blur. The plus turns into a cross on the same press.
 - Under reduced motion everything is shown at rest, and counts show their final values. The nav button and FAQ answers only fade, and nothing moves.

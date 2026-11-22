@@ -14,6 +14,13 @@ const arrows = {
     head: "M27 73 L44 76 L42 59",
     size: "h-20 w-16",
   },
+  // Rises from below and curls left, for a note under a frame that points back up into it.
+  up: {
+    viewBox: "0 0 64 72",
+    shaft: "M56 66 C 26 64, 10 44, 14 10",
+    head: "M5 21 L14 8 L24 19",
+    size: "h-16 w-14",
+  },
   // Bows out to the right and comes back in, so its tip lands just after the upload's heading.
   into: {
     viewBox: "0 0 80 232",
@@ -44,9 +51,11 @@ export function HandNote({
         "pointer-events-none flex text-fg-link",
         direction === "right"
           ? "items-end gap-1"
-          : direction === "into"
-            ? "flex-col items-end"
-            : "flex-col items-start",
+          : direction === "up"
+            ? "flex-row-reverse items-end justify-end gap-2"
+            : direction === "into"
+              ? "flex-col items-end"
+              : "flex-col items-start",
         className,
       )}
     >

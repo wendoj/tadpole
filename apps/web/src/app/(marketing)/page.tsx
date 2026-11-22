@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 import { placeNames } from "@/components/app/match-card";
 import { StartForm } from "@/components/app/start-form";
 import { Lockup } from "@/components/brand/mark";
-import { DotGrid } from "@/components/marketing/dot-grid";
+import { DitherField } from "@/components/marketing/dither-field";
 import { HandNote } from "@/components/marketing/hand-note";
 import { OpenBoard } from "@/components/marketing/open-board";
 import { SiteNav } from "@/components/marketing/site-nav";
-import { buttonClasses, Heading, Icon, type IconName, Meta, Text } from "@/components/ui";
+import { buttonClasses, cx, Heading, Icon, type IconName, Meta, Text } from "@/components/ui";
 import { type OpenBoard as Board, type BoardRow, getOpenBoard } from "@/lib/board";
 import { atsName, deadlineText, opened, updatedAgo } from "@/lib/kinds";
 
@@ -190,16 +190,16 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
         >
           {/*
             Wide screens: the note sits above the panel and its arrow ends just right of the centred
-            "Drop your CV here", whose midline is 187px below the panel top at every lg width.
+            "Drop your CV here", whose midline is 203px below the panel top at every lg width.
           */}
-          <HandNote direction="into" className="absolute -top-18 right-1/2 z-10 -mr-52 hidden lg:flex">
+          <HandNote direction="into" className="absolute -top-14 right-1/2 z-10 -mr-52 hidden lg:flex">
             start here
           </HandNote>
           <HandNote direction="down" className="mb-1 ml-6 lg:hidden">
             start here
           </HandNote>
-          <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand p-3 sm:p-6">
-            <DotGrid className="inset-0 -z-10 size-full" />
+          <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand p-3 sm:p-6 lg:p-10">
+            <DitherField />
             <section
               id="start"
               aria-label="Upload your CV"
@@ -315,6 +315,12 @@ function ProductFrame() {
           </ul>
         </div>
       </figure>
+      {/* After Seline's "our killer feature" note: points up at the last match's CV line. */}
+      <div className="relative z-10 -mt-7 hidden md:grid md:grid-cols-12">
+        <HandNote direction="up" className="md:col-start-4 md:pl-36">
+          the line that earned it
+        </HandNote>
+      </div>
     </section>
   );
 }
@@ -323,15 +329,23 @@ function Card({
   icon,
   title,
   body,
+  tilt = false,
   children,
 }: {
   icon: IconName;
+  /** One card in the grid sits slightly askew, after Seline's bento. */
+  tilt?: boolean;
   title: string;
   body: string;
   children: ReactNode;
 }) {
   return (
-    <li className="feature-card group flex flex-col overflow-hidden rounded-card bg-surface-raised ring-1 ring-line hover:shadow-float hover:ring-line-strong">
+    <li
+      className={cx(
+        "feature-card group flex flex-col overflow-hidden rounded-card bg-surface-raised ring-1 ring-line hover:shadow-float hover:ring-line-strong",
+        tilt && "md:-rotate-1",
+      )}
+    >
       <div className="p-6 pb-0 sm:p-8 sm:pb-0">
         <span
           className="flex size-10 items-center justify-center rounded-shell bg-surface-tint text-fg-link transition-colors duration-micro group-hover:bg-surface-brand group-hover:text-fg-on-brand"
@@ -389,6 +403,7 @@ function Details({ board, now }: { board: Board | null; now: number }) {
       </Heading>
       <ul className="mt-12 grid gap-3 md:grid-cols-2">
         <Card
+          tilt
           icon="cap"
           title="Only roles you can apply for"
           body="Tell us your year and graduation date, and we leave out everything you're not eligible for."
@@ -551,12 +566,12 @@ function Close() {
     <footer className="rail-cut">
       <div className={`${pad} py-6`}>
         <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand px-6 py-16 sm:px-12 md:py-24">
-          <DotGrid className="inset-0 -z-10 size-full" />
+          <DitherField />
           <Heading
             size="display"
             tone="on-brand"
-            continuation="Drop your CV and see what's open."
-            className="max-w-4xl"
+            continuation="See what's open for you."
+            className="max-w-5xl"
           >
             Hear about the next one first.
           </Heading>
@@ -586,6 +601,8 @@ export default async function Home() {
       <SiteNav />
       <div className="mx-auto max-w-6xl md:border-x md:border-line">
         <Hero board={board} now={now} />
+        {/* The sticky nav reveals its Drop your CV once this marker passes under it. */}
+        <div id="hero-end" aria-hidden />
         <main>
           {board && <LiveNow board={board} now={now} />}
           <ProductFrame />
