@@ -15,6 +15,12 @@ import { buttonClasses, cx, Icon } from "@/components/ui";
 
 const MotionLink = motion.create(Link);
 
+// The nav is 64px tall. The button appears once the upload has gone under it, and goes only once the
+// upload's last 96px are back in view. The gap between the two stops a trackpad's small back-and-forth
+// near one line from showing and hiding the button on every frame.
+const SHOW_BELOW = 64;
+const HIDE_ABOVE = 160;
+
 /**
  * The landing nav, sticky and frosted (after Firecrawl). Its bottom line appears once the page has
  * scrolled, and "Drop your CV" pops in only once the hero's upload is out of view, so the first screen
@@ -31,7 +37,9 @@ export function SiteNav() {
     const onScroll = () => {
       setScrolled(window.scrollY > 4);
       const upload = document.getElementById("start");
-      setUploadHidden(upload ? upload.getBoundingClientRect().bottom < 64 : false);
+      if (!upload) return setUploadHidden(false);
+      const bottom = upload.getBoundingClientRect().bottom;
+      setUploadHidden((hidden) => (hidden ? bottom < HIDE_ABOVE : bottom < SHOW_BELOW));
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });

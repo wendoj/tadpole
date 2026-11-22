@@ -193,10 +193,10 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
             "Drop your CV here", whose midline is 187px below the panel top at every lg width.
           */}
           <HandNote direction="into" className="absolute -top-18 right-1/2 z-10 -mr-52 hidden lg:flex">
-            drop your CV here
+            start here
           </HandNote>
           <HandNote direction="down" className="mb-1 ml-6 lg:hidden">
-            drop your CV here
+            start here
           </HandNote>
           <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand p-3 sm:p-6">
             <DotGrid className="inset-0 -z-10 size-full" />
