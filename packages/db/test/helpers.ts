@@ -2,6 +2,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { createDb, type Db } from "../src/client.ts";
+import { EMBEDDING_DIMENSIONS } from "../src/schema/jobs.ts";
 
 const migrationsFolder = join(dirname(fileURLToPath(import.meta.url)), "..", "migrations");
 
@@ -18,6 +19,6 @@ export async function freshDb(): Promise<Db> {
 
 export const hash = (s: string) => s.padEnd(64, "0").slice(0, 64);
 
-/** Deterministic 1536-dim vector literal. */
+/** Deterministic 384-dim vector literal. */
 export const vec = (seed: number) =>
-  `[${Array.from({ length: 1536 }, (_, i) => Math.sin(seed * (i + 1)).toFixed(6)).join(",")}]`;
+  `[${Array.from({ length: EMBEDDING_DIMENSIONS }, (_, i) => Math.sin(seed * (i + 1)).toFixed(6)).join(",")}]`;

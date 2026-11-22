@@ -30,7 +30,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { createdAt, emptyArray, inList, subsetOf, tstz, updatedAt } from "./helpers.ts";
 
-export const EMBEDDING_DIMENSIONS = 1536;
+// bge-small-en-v1.5, run locally by the worker (spec §0).
+export const EMBEDDING_DIMENSIONS = 384;
 
 export const companies = pgTable(
   "companies",

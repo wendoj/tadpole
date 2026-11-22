@@ -149,7 +149,7 @@ describe("matching funnel", () => {
     await q(`
       INSERT INTO job_embeddings (job_id, model, content_hash, embedding)
       SELECT id, 'm', content_hash,
-        (SELECT array_agg(sin(substr(j.id, 2)::float * i))::vector FROM generate_series(1, 1536) i)
+        (SELECT array_agg(sin(substr(j.id, 2)::float * i))::vector FROM generate_series(1, 384) i)
       FROM jobs j WHERE id LIKE 'f%'`);
     await q("ANALYZE");
 
