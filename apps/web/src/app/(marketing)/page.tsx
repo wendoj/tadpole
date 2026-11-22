@@ -4,7 +4,6 @@ import { StartForm } from "@/components/app/start-form";
 import { Lockup } from "@/components/brand/mark";
 import { LineGrid } from "@/components/marketing/line-grid";
 import { OpenBoard } from "@/components/marketing/open-board";
-import { PondWindow } from "@/components/marketing/pond-window";
 import {
   buttonClasses,
   Heading,
@@ -50,6 +49,34 @@ const KEEPS = [
   "Without an account, everything is deleted after 7 days.",
   "Download or delete your data whenever you like.",
   "We never apply for you, share your CV, or copy listings from LinkedIn or Indeed.",
+];
+
+// Answers restate PRODUCT.md and the claims made elsewhere on this page; nothing new is promised here.
+const FAQ = [
+  {
+    q: "Is it free?",
+    a: "Yes. Drop your CV and see your matches without making an account.",
+  },
+  {
+    q: "What happens to my CV?",
+    a: "Your name, email and phone number are removed before the AI reads it. Without an account, your CV and matches are deleted after 7 days. With one, you can download or delete everything from settings.",
+  },
+  {
+    q: "Where do the roles come from?",
+    a: "Employers' own job boards, which we check several times a day. Never LinkedIn or Indeed, and never a listing copied from another site.",
+  },
+  {
+    q: "Do you apply for me?",
+    a: "No. Every match links to the employer's own application form, and nothing is sent without you.",
+  },
+  {
+    q: "Why are there so few spring weeks?",
+    a: "Most spring weeks are run by banks, the Big 4 and asset managers, which we don't cover yet. They come next.",
+  },
+  {
+    q: "Who is it for?",
+    a: "UK university students and recent graduates aged 18 and over, looking for spring weeks, internships, placements and graduate schemes.",
+  },
 ];
 
 const container = "mx-auto max-w-6xl px-6 md:px-10";
@@ -118,18 +145,17 @@ function LivePeek({ board, now }: { board: Board; now: number }) {
 
 function Hero({ board, now }: { board: Board | null; now: number }) {
   return (
-    <header className="relative isolate overflow-hidden">
-      <LineGrid className="top-0 right-0 -z-10 h-160 w-3/5" />
+    <header>
       <Nav />
-      <div className={`${container} pt-16 md:pt-28`}>
-        <Heading as="h1" size="display" continuation="the day they open." className="max-w-3xl">
+      <div className={`${container} pt-14 md:pt-24`}>
+        <Heading as="h1" size="display" continuation="the day they open." className="rise max-w-3xl">
           Roles that fit your CV,
         </Heading>
-        <Text size="lead" tone="subtle" className="mt-6 max-w-xl">
+        <Text size="lead" tone="subtle" className="rise rise-2 mt-6 max-w-xl">
           Internships, placements, spring weeks and graduate schemes, ranked against your CV, with the reason
           each one fits and the date it closes. Free, and no account needed.
         </Text>
-        <div className="mt-8 flex flex-wrap items-center gap-2">
+        <div className="rise rise-3 mt-8 flex flex-wrap items-center gap-2">
           <a href="#start" className={buttonClasses({ variant: "primary", size: "lg", icon: true })}>
             <Icon name="upload" />
             Drop your CV
@@ -139,41 +165,67 @@ function Hero({ board, now }: { board: Board | null; now: number }) {
             <Icon name="arrow-right" />
           </a>
         </div>
-      </div>
-      <div className={`${container} mt-14 md:mt-20`}>
-        <div className="relative overflow-hidden rounded-frame">
-          <div className="absolute inset-0">
-            <PondWindow className="h-full" />
-          </div>
-          <div className="relative px-3 py-8 sm:px-10 sm:py-14 lg:px-16 lg:py-20">
-            <section
-              id="start"
-              aria-label="Upload your CV"
-              className="mx-auto max-w-4xl scroll-mt-8 overflow-hidden rounded-shell bg-surface-chrome shadow-product"
-            >
-              <WindowChrome title="tadpole.work/start" />
-              <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 md:grid-cols-5">
-                <div className="min-w-0 md:col-span-3">
-                  <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
-                </div>
-                <div className="min-w-0 md:col-span-2">
-                  {board ? (
-                    <LivePeek board={board} now={now} />
-                  ) : (
-                    <Text size="body-sm" tone="subtle">
-                      We check employers' own job boards several times a day.
-                    </Text>
-                  )}
-                </div>
-              </div>
-            </section>
-          </div>
-          <p className="absolute bottom-3 left-3 rounded-tag bg-surface-raised/90 px-2.5 py-1 text-caption text-fg-subtle backdrop-blur-sm">
-            John Constable, <span className="italic">Wivenhoe Park, Essex</span>, 1816
+        {board && (
+          <p className="rise rise-3 mt-6 flex items-center gap-2 text-label text-fg-subtle tabular-nums">
+            <span className="size-2 rounded-full bg-fg-ok" aria-hidden />
+            {board.total} open roles from {board.employers} employers, checked several times a day
           </p>
+        )}
+      </div>
+      <div className={`${container} rise rise-4 mt-12 md:mt-16`}>
+        <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand px-3 py-8 sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+          <LineGrid onBrand className="top-0 right-0 -z-10 h-full w-3/4" />
+          <section
+            id="start"
+            aria-label="Upload your CV"
+            className="mx-auto max-w-4xl scroll-mt-8 overflow-hidden rounded-shell bg-surface-chrome shadow-product"
+          >
+            <WindowChrome title="tadpole.work/start" />
+            <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 md:grid-cols-5">
+              <div className="min-w-0 md:col-span-3">
+                <StartForm siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+              </div>
+              <div className="min-w-0 md:col-span-2">
+                {board ? (
+                  <LivePeek board={board} now={now} />
+                ) : (
+                  <Text size="body-sm" tone="subtle">
+                    We check employers' own job boards several times a day.
+                  </Text>
+                )}
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </header>
+  );
+}
+
+function OpenNow({ board, now }: { board: Board; now: number }) {
+  return (
+    <section id="open" className={`${section} scroll-mt-4`}>
+      <Heading size="headline" continuation="Straight from employers' job boards." className="max-w-3xl">
+        Open right now.
+      </Heading>
+      <Text size="lead" tone="subtle" className="mt-5 max-w-xl">
+        We check them several times a day, so you hear about a role soon after it's posted. Never LinkedIn or
+        Indeed.
+      </Text>
+      <div className="mt-12">
+        <OpenBoard rows={board.latest} byType={board.byType} total={board.total} now={now} />
+      </div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <Meta tone="subtle" weight="regular" className="tabular-nums">
+          The newest {Math.min(8, board.latest.length)} of {board.total}. Banks, the Big 4 and asset managers
+          come next.
+        </Meta>
+        <a href="#start" className={buttonClasses({ variant: "primary", size: "lg", icon: true })}>
+          <Icon name="upload" />
+          Rank these for my CV
+        </a>
+      </div>
+    </section>
   );
 }
 
@@ -192,7 +244,7 @@ function Families({ board }: { board: Board | null }) {
           return (
             <li
               key={f.kind}
-              className="flex flex-col justify-between gap-6 sm:min-h-44 rounded-panel bg-surface-raised p-4 ring-1 ring-line sm:p-5"
+              className="flex flex-col justify-between gap-6 rounded-panel bg-surface-tint p-4 sm:min-h-44 sm:p-5"
             >
               <div>
                 <TypeChip kind={f.kind} label={f.who} />
@@ -221,33 +273,6 @@ function Families({ board }: { board: Board | null }) {
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-function OpenNow({ board, now }: { board: Board; now: number }) {
-  return (
-    <section id="open" className={`${section} scroll-mt-4`}>
-      <Heading size="headline" continuation="Straight from employers' job boards." className="max-w-3xl">
-        Open right now.
-      </Heading>
-      <Text size="lead" tone="subtle" className="mt-5 max-w-xl">
-        We check them several times a day, so you hear about a role soon after it's posted. Never LinkedIn or
-        Indeed.
-      </Text>
-      <div className="mt-12">
-        <OpenBoard rows={board.latest} byType={board.byType} total={board.total} now={now} />
-      </div>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <Meta tone="subtle" weight="regular" className="tabular-nums">
-          The newest {Math.min(8, board.latest.length)} of {board.total}. Banks, the Big 4 and asset managers
-          come next.
-        </Meta>
-        <a href="#start" className={buttonClasses({ variant: "primary", size: "lg", icon: true })}>
-          <Icon name="upload" />
-          Rank these for my CV
-        </a>
-      </div>
     </section>
   );
 }
@@ -317,7 +342,7 @@ function Privacy() {
         <ul className="flex flex-col">
           {KEEPS.map((t) => (
             <li key={t} className="flex gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
-              <Icon name="check" className="mt-1 shrink-0" />
+              <Icon name="check" className="mt-1 shrink-0 text-fg-link" />
               <Text tone="subtle">{t}</Text>
             </li>
           ))}
@@ -327,31 +352,66 @@ function Privacy() {
   );
 }
 
-function Close() {
+function Questions() {
   return (
-    <footer className="relative isolate overflow-hidden">
-      <LineGrid className="right-0 bottom-0 -z-10 h-full w-1/2 rotate-180" />
-      <div className={`${section} pb-24 md:pb-32`}>
-        <Heading size="display" continuation="Drop your CV and see what's open." className="max-w-4xl">
-          Hear about the next one first.
+    <section className={section}>
+      <div className="grid gap-10 lg:grid-cols-3">
+        <Heading size="headline" continuation="Asked before you upload." className="max-w-md">
+          Questions.
         </Heading>
-        <div className="mt-10 flex flex-wrap items-center gap-2">
-          <a href="#start" className={buttonClasses({ variant: "primary", size: "lg", icon: true })}>
-            <Icon name="upload" />
-            Find my matches
-          </a>
-          <Link href="/login" className={buttonClasses({ variant: "ghost", size: "lg" })}>
-            Sign in
-            <Icon name="arrow-right" />
-          </Link>
+        <div className="border-b border-line lg:col-span-2">
+          {FAQ.map((f) => (
+            <details key={f.q} className="group border-t border-line">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-body font-medium text-fg [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <Icon
+                  name="plus"
+                  className="shrink-0 text-fg-subtle transition-transform duration-micro ease-swap group-open:rotate-45"
+                />
+              </summary>
+              <div className="pb-5">
+                <Text tone="subtle" measure>
+                  {f.a}
+                </Text>
+              </div>
+            </details>
+          ))}
         </div>
       </div>
-      <div
-        className={`${container} flex flex-col gap-2 border-t border-line py-6 sm:flex-row sm:justify-between`}
-      >
+    </section>
+  );
+}
+
+function Close() {
+  return (
+    <footer>
+      <div className={`${container} pb-6`}>
+        <div className="on-brand relative isolate overflow-hidden rounded-frame bg-surface-brand px-6 py-16 sm:px-12 md:py-24">
+          <LineGrid onBrand className="right-0 bottom-0 -z-10 h-full w-2/3 rotate-180" />
+          <Heading
+            size="display"
+            tone="on-brand"
+            continuation="Drop your CV and see what's open."
+            className="max-w-4xl"
+          >
+            Hear about the next one first.
+          </Heading>
+          <div className="mt-10 flex flex-wrap items-center gap-2">
+            <a href="#start" className={buttonClasses({ variant: "light", size: "lg", icon: true })}>
+              <Icon name="upload" />
+              Find my matches
+            </a>
+            <Link href="/login" className={buttonClasses({ variant: "secondary-on-brand", size: "lg" })}>
+              Sign in
+              <Icon name="arrow-right" />
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div className={`${container} flex flex-col gap-2 py-6 sm:flex-row sm:items-center sm:justify-between`}>
         <Lockup className="text-body" />
         <Meta tone="subtle" weight="regular">
-          Jobs from employers' own job boards only. Painting: John Constable, public domain.
+          Jobs from employers' own job boards only.
         </Meta>
       </div>
     </footer>
@@ -362,13 +422,14 @@ export default async function Home() {
   const board = await getOpenBoard();
   const now = Date.now();
   return (
-    <div className="bg-surface-page text-fg">
+    <div className="world-brand bg-surface-page text-fg">
       <Hero board={board} now={now} />
       <main>
-        <Families board={board} />
         {board && <OpenNow board={board} now={now} />}
+        <Families board={board} />
         <WhyYou />
         <Privacy />
+        <Questions />
       </main>
       <Close />
     </div>

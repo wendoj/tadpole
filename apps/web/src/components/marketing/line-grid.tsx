@@ -4,9 +4,16 @@ import { cx } from "@/components/ui";
  * A faint isometric line grid clipped to a corner wedge (after paper.design). Decoration only:
  * hairline strokes in the line colour, never full-bleed.
  */
-export function LineGrid({ className }: { className?: string }) {
+export function LineGrid({ className, onBrand = false }: { className?: string; onBrand?: boolean }) {
   return (
-    <svg aria-hidden className={cx("line-grid pointer-events-none absolute text-line-strong", className)}>
+    <svg
+      aria-hidden
+      className={cx(
+        "line-grid pointer-events-none absolute",
+        onBrand ? "text-line-on-brand" : "text-line-strong",
+        className,
+      )}
+    >
       <defs>
         <pattern id="iso" width="28" height="48.5" patternUnits="userSpaceOnUse">
           <path

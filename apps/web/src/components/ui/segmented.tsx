@@ -47,7 +47,7 @@ export function Segmented<T extends string>({
                 : cx(
                     "h-8",
                     selected
-                      ? "bg-surface-inverse text-fg-inverse"
+                      ? "bg-selected text-fg-inverse"
                       : "border border-line bg-surface-raised text-fg hover:bg-surface-sunken",
                   ),
             )}

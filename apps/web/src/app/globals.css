@@ -19,6 +19,16 @@
   --palette-stone-300: #d7d7d6;
   --palette-smoke-400: #c1c1c0;
   --palette-white: #ffffff;
+  --palette-navy-950: #14152b;
+  --palette-slate-600: #575a73;
+  --palette-slate-500: #62657d;
+  --palette-slate-400: #83869d;
+  --palette-slate-300: #c9cbd8;
+  --palette-slate-200: #e2e3ea;
+  --palette-slate-100: #f0f1f5;
+  --palette-paper: #fafaf7;
+  --palette-periwinkle-200: #dadeff;
+  --palette-ultramarine-400: #5865ff;
   --palette-coral-400: #ff6b4a;
   --palette-coral-100: #ffe4dc;
   --palette-coral-800: #a8341a;
@@ -47,6 +57,7 @@
   --color-surface-brand-deep: var(--palette-ink-700);
   --color-surface-inverse: var(--palette-ink-950);
   --color-surface-chrome: var(--palette-white);
+  --color-surface-tint: var(--palette-bone-200);
   /* Large text only (>= 24px): the grey half of a two-tone headline. 3.3:1 on the page. */
   --color-fg-muted: var(--palette-ink-400);
   --color-line-strong: var(--palette-smoke-400);
@@ -179,6 +190,39 @@
   --duration-loader: 1400ms;
 }
 
+/*
+ * The logo's own kit (docs/brand/brand.json), scoped to the landing page until the app adopts it
+ * (.plans/landing-brand-kit-spec.md). Utilities read role variables, so overriding roles here restyles
+ * every component inside.
+ */
+.world-brand {
+  --color-surface-page: var(--palette-paper);
+  --color-surface-raised: var(--palette-white);
+  --color-surface-sunken: var(--palette-slate-100);
+  --color-surface-tint: var(--palette-periwinkle-200);
+  --color-surface-brand: var(--palette-ultramarine-500);
+  --color-surface-brand-deep: var(--palette-ultramarine-600);
+  --color-fg: var(--palette-navy-950);
+  --color-fg-subtle: var(--palette-slate-600);
+  --color-fg-faint: var(--palette-slate-500);
+  --color-fg-muted: var(--palette-slate-400);
+  --color-fg-on-brand-subtle: var(--palette-periwinkle-200);
+  --color-line: var(--palette-slate-200);
+  --color-line-strong: var(--palette-slate-300);
+  --color-line-on-brand: var(--palette-ultramarine-400);
+  --color-hover: color-mix(in oklab, var(--palette-ultramarine-500) 6%, transparent);
+  --color-selected: var(--palette-ultramarine-500);
+  --color-action-primary: var(--palette-ultramarine-500);
+  --color-action-light: var(--palette-white);
+  --color-action-light-hover: var(--palette-periwinkle-200);
+  --color-type-other-surface: var(--palette-slate-100);
+  --font-display: var(--font-gabarito), system-ui, sans-serif;
+  --text-display--font-weight: 500;
+  --text-headline--font-weight: 500;
+  --text-title--font-weight: 500;
+  --text-card-title--font-weight: 600;
+  --text-heading--font-weight: 600;
+}
 ::selection {
   background: var(--palette-lime-300);
   color: var(--color-fg);
@@ -195,6 +239,9 @@
   outline-offset: 2px;
 }
 
+.world-brand .on-brand {
+  --color-fg-muted: var(--palette-periwinkle-200);
+}
 .on-brand :focus-visible {
   outline-color: var(--color-focus-on-brand);
 }
@@ -228,6 +275,38 @@ a {
 }
 
 /* The line grid fades out of the top-right corner as a wedge. */
+/* Staged hero entrance, 100ms apart (better-ui). The hidden state lives only in the from keyframe. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise var(--duration-enter) var(--ease-enter) both;
+  }
+  .rise-2 {
+    animation-delay: 100ms;
+  }
+  .rise-3 {
+    animation-delay: 200ms;
+  }
+  .rise-4 {
+    animation-delay: 300ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: fade var(--duration-enter) var(--ease-enter) both;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    translate: 0 12px;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
 .line-grid {
   mask-image: linear-gradient(225deg, black 0%, transparent 45%);
   opacity: 0.7;
