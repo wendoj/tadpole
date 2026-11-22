@@ -1,15 +1,21 @@
 // The crawler enqueues with raw SQL (graphile_worker.add_job, see services/crawler
-// internal/store/queries.sql). This test uses that exact SQL shape, then checks the
+// internal/store/queries.sql). These tests use that exact SQL shape, then check the
 // worker picks the job up, validates the payload, and collapses duplicates by job_key.
 import { TASK_NAMES } from "@tadpole/schema";
-import { parseCrontab, runMigrations, runOnce, type Task } from "graphile-worker";
-import pg from "pg";
+import { parseCrontab, runOnce, type Task } from "graphile-worker";
+import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { crontab, taskList } from "../src/tasks.ts";
+import type { Embedder } from "../src/embed.ts";
+import { createTaskList, crontab } from "../src/tasks.ts";
+import { connectionString, freshDatabase } from "./db.ts";
 
-const connectionString =
-  process.env.TEST_DATABASE_URL ?? "postgres://tadpole:tadpole@localhost:5433/tadpole_test";
-const pool = new pg.Pool({ connectionString });
+const fakeEmbedder: Embedder = {
+  model: "fake",
+  embedPassages: async (texts) => texts.map(() => Array(384).fill(0.05)),
+  embedQuery: async () => Array(384).fill(0.05),
+};
+
+let pool: pg.Pool;
 const hash = "b".repeat(64);
 const enqueueEnrich = (jobId: string, contentHash: string) =>
   pool.query(
@@ -22,14 +28,17 @@ const pending = async () =>
   Number((await pool.query("SELECT count(*) FROM graphile_worker.jobs")).rows[0].count);
 
 beforeAll(async () => {
-  await pool.query("DROP SCHEMA IF EXISTS graphile_worker CASCADE");
-  await runMigrations({ connectionString });
+  pool = await freshDatabase();
 });
 afterAll(() => pool.end());
 
 describe("task registry", () => {
-  it("registers a handler for every task in @tadpole/schema", () => {
-    expect(Object.keys(taskList).sort()).toEqual([...TASK_NAMES].sort());
+  it("registers every task in @tadpole/schema when the LLM is configured", () => {
+    const tasks = createTaskList({ jobsLlm: {} as never, embedder: fakeEmbedder });
+    expect(Object.keys(tasks).sort()).toEqual([...TASK_NAMES].sort());
+  });
+  it("leaves job_enrich out without an LLM, so its jobs wait instead of failing", () => {
+    expect(Object.keys(createTaskList({ embedder: fakeEmbedder }))).not.toContain("job_enrich");
   });
   it("crontab parses the way the runner parses it, and only names registered tasks", () => {
     const items = parseCrontab(crontab);
@@ -50,14 +59,17 @@ describe("crawler → worker handoff", () => {
     const capture: Task = async (payload) => {
       seen.push(payload);
     };
-    await runOnce({ connectionString, taskList: { ...taskList, job_enrich: capture } });
+    await runOnce({ connectionString, taskList: { job_enrich: capture } });
     expect(seen).toEqual([{ jobId: "j1", contentHash: hash }]);
     expect(await pending()).toBe(0);
   });
 
   it("completes (does not retry) a job whose payload fails validation", async () => {
     await enqueueEnrich("j2", "not-a-hash");
-    await runOnce({ connectionString, taskList });
+    await runOnce({
+      connectionString,
+      taskList: createTaskList({ jobsLlm: {} as never, embedder: fakeEmbedder }),
+    });
     expect(await pending()).toBe(0);
   });
 });

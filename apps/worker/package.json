@@ -13,9 +13,12 @@
   "dependencies": {
     "@huggingface/transformers": "4.3.2",
     "@tadpole/db": "workspace:*",
+    "@tadpole/llm": "workspace:*",
     "@tadpole/schema": "workspace:*",
+    "drizzle-orm": "0.45.4",
     "graphile-worker": "0.18.0",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "ulid": "3.0.2"
   },
   "devDependencies": {
     "@tadpole/tsconfig": "workspace:*",
