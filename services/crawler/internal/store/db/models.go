@@ -7,6 +7,7 @@ package db
 import (
 	"time"
 
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/pgvector/pgvector-go"
 )
 
@@ -54,6 +55,13 @@ type ApplicationEvent struct {
 	ToStatus      *string
 	Data          []byte
 	CreatedAt     time.Time
+}
+
+type ApplyClick struct {
+	UserID      string
+	JobID       string
+	ClickedAt   time.Time
+	PromptState string
 }
 
 type Company struct {
@@ -265,18 +273,44 @@ type Session struct {
 	UpdatedAt      time.Time
 }
 
+type StripeEvent struct {
+	ID         string
+	Type       string
+	ReceivedAt time.Time
+}
+
+type Subscription struct {
+	UserID               string
+	StripeCustomerID     string
+	StripeSubscriptionID *string
+	Status               string
+	TrialEnd             *time.Time
+	CurrentPeriodEnd     *time.Time
+	CancelAtPeriodEnd    bool
+	UpdatedAt            time.Time
+}
+
+type UploadLimit struct {
+	Day    pgtype.Date
+	IpHash string
+	Count  int16
+}
+
 type User struct {
-	ID            string
-	Name          string
-	Email         string
-	EmailVerified bool
-	Image         *string
-	Role          string
-	Banned        bool
-	BanReason     *string
-	BanExpires    *time.Time
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
+	ID             string
+	Name           string
+	Email          string
+	EmailVerified  bool
+	Image          *string
+	Role           string
+	Banned         bool
+	BanReason      *string
+	BanExpires     *time.Time
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
+	IsAnonymous    bool
+	AgeConfirmedAt *time.Time
+	LastActiveAt   time.Time
 }
 
 type Verification struct {

@@ -1,21 +1,29 @@
 // Better Auth core tables plus the admin plugin's fields. Property names are the
 // Better Auth field names (the Drizzle adapter maps by key); columns are snake_case.
+import { sql } from "drizzle-orm";
 import { boolean, index, pgTable, text } from "drizzle-orm/pg-core";
 import { createdAt, tstz, updatedAt } from "./helpers.ts";
 
-export const user = pgTable("user", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").notNull().default(false),
-  image: text("image"),
-  role: text("role").notNull().default("user"),
-  banned: boolean("banned").notNull().default(false),
-  banReason: text("ban_reason"),
-  banExpires: tstz("ban_expires"),
-  createdAt: createdAt(),
-  updatedAt: updatedAt(),
-});
+export const user = pgTable(
+  "user",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: boolean("email_verified").notNull().default(false),
+    image: text("image"),
+    role: text("role").notNull().default("user"),
+    banned: boolean("banned").notNull().default(false),
+    banReason: text("ban_reason"),
+    banExpires: tstz("ban_expires"),
+    isAnonymous: boolean("is_anonymous").notNull().default(false),
+    ageConfirmedAt: tstz("age_confirmed_at"),
+    lastActiveAt: tstz("last_active_at").notNull().defaultNow(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("user_anon_created_idx").on(t.createdAt).where(sql`${t.isAnonymous}`)],
+);
 
 export const session = pgTable(
   "session",

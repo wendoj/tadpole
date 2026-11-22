@@ -109,5 +109,26 @@
     "deadline_7d",
     "deadline_1d",
     "application_update"
+  ],
+  "sectors": [
+    "tech",
+    "quant",
+    "finance",
+    "consulting",
+    "other"
+  ],
+  "subscriptionStatuses": [
+    "trialing",
+    "active",
+    "past_due",
+    "canceled",
+    "incomplete",
+    "unpaid"
+  ],
+  "applyPromptStates": [
+    "pending",
+    "yes",
+    "not_yet",
+    "dismissed"
   ]
 }

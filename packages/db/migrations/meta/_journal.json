@@ -22,6 +22,13 @@
       "when": 1795308380043,
       "tag": "0002_embeddings_384",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795358872121,
+      "tag": "0003_onboarding",
+      "breakpoints": true
     }
   ]
 }

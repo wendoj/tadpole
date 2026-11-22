@@ -61,6 +61,19 @@ export const APPLICATION_STATUSES = [
 
 export const NOTIFICATION_KINDS = ["digest", "deadline_7d", "deadline_1d", "application_update"] as const;
 
+export const SECTORS = ["tech", "quant", "finance", "consulting", "other"] as const;
+
+export const SUBSCRIPTION_STATUSES = [
+  "trialing",
+  "active",
+  "past_due",
+  "canceled",
+  "incomplete",
+  "unpaid",
+] as const;
+
+export const APPLY_PROMPT_STATES = ["pending", "yes", "not_yet", "dismissed"] as const;
+
 export const ENUMS = {
   atsTypes: ATS_TYPES,
   crawlStatuses: CRAWL_STATUSES,
@@ -79,4 +92,7 @@ export const ENUMS = {
   applicationModes: APPLICATION_MODES,
   applicationStatuses: APPLICATION_STATUSES,
   notificationKinds: NOTIFICATION_KINDS,
+  sectors: SECTORS,
+  subscriptionStatuses: SUBSCRIPTION_STATUSES,
+  applyPromptStates: APPLY_PROMPT_STATES,
 } as const;
