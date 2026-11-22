@@ -13,7 +13,7 @@ export function CvDrop() {
           Drop your CV here
         </Heading>
         <Text tone="subtle" className="mt-1">
-          PDF, up to 5 MB. No account needed.
+          PDF, up to 5 MB.
         </Text>
       </div>
       <span
