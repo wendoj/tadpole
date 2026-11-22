@@ -1,7 +1,6 @@
-import { createHash } from "node:crypto";
 import { type CvLlm, parseCv, redactCv } from "@tadpole/llm";
 import { defaultOpportunityTypes, deriveStudy } from "@tadpole/matching";
-import { Profile } from "@tadpole/schema";
+import { Profile, profileHash } from "@tadpole/schema";
 import type { BlobStore } from "@tadpole/storage";
 import { extractText, getDocumentProxy } from "unpdf";
 import type { Handler } from "../defineTask.ts";
@@ -15,20 +14,6 @@ export async function pdfText(bytes: Uint8Array): Promise<string> {
   const { text } = await extractText(pdf, { mergePages: true });
   return text;
 }
-
-/** Keys sorted at every level, so the same profile always hashes the same. */
-export function stableStringify(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(stableStringify).join(",")}]`;
-  if (v && typeof v === "object") {
-    return `{${Object.keys(v)
-      .sort()
-      .map((k) => `${JSON.stringify(k)}:${stableStringify((v as Record<string, unknown>)[k])}`)
-      .join(",")}}`;
-  }
-  return JSON.stringify(v);
-}
-
-export const profileHash = (p: Profile) => createHash("sha256").update(stableStringify(p)).digest("hex");
 
 /** M2 spec §2.2: PDF text → redacted → cv LLM → an unconfirmed profile for the confirm-four step. */
 export const profileBuild =
