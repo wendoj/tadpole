@@ -21,7 +21,7 @@ Target market: UK students at launch (internships, placements, spring weeks, gra
 | LLM                | `@tadpole/llm`, one client per purpose, each set by `LLM_{JOBS,CV}_PROVIDER`. Until the AWS credits expire (28 Apr 2027): Amazon Bedrock in eu-west-2, `jobs` (public postings only) on `amazon.nova-lite-v1:0`, `cv` (the only client that sees user data) on `eu.anthropic.claude-haiku-4-5-20251001-v1:0`, both through the Converse API with a forced tool for structured output. After that: OpenRouter (`provider=openai`) with two keys and spend caps; `cv` requests carry `provider.zdr` and `data_collection: "deny"`. | Credits pay for inference now; Bedrock keeps prompts in the EU, doesn't train on them, and is covered by AWS's data processing terms. The OpenRouter path stays tested so switching is a config change. Haiku 5.5 is not available on the current AWS account. |
 | Embeddings         | `bge-small-en-v1.5` (384 dims) run by the worker on CPU with transformers.js and ONNX; the model is baked into the worker image.                                                                                                                                                                                                                                                                                                                                                                                                 | Free, works on the ARM VPS (the text-embeddings-inference CPU image is amd64-only), and CV text never leaves the server for embedding.                                                                                                                         |
 | Files              | Cloudflare R2 through the S3 SDK (TS) and `aws-sdk-go-v2` (Go).                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | No egress fees, off-box storage, also the Postgres backup destination.                                                                                                                                                                                         |
-| Auth               | Better Auth (Drizzle adapter): Google + email magic link. Signup requires confirming the user is 18 or over.                                                                                                                                                                                                                                                                                                                                                                                                                     | Signup age gate carried over from the Gemini terms. Re-check Anthropic's and OpenRouter's terms before dropping it. School-leaver apprenticeships are stored but not offered in onboarding.                                                                    |
+| Auth               | Better Auth (Drizzle adapter): Google + email magic link. Users must be 18 or over under the terms; there is no separate age checkbox.                                                                                                                                                                                                                                                                                                                                                                                           | The 18+ rule lives in the terms, which every user accepts by using tadpole. Re-check Anthropic's and OpenRouter's terms if that changes. School-leaver apprenticeships are stored but not offered in onboarding.                                               |
 | Email              | Resend.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Digests, deadline alerts, magic links.                                                                                                                                                                                                                         |
 | Monorepo           | pnpm workspaces + Turborepo for TS. The Go module lives in `services/crawler` with its own `go.mod`.                                                                                                                                                                                                                                                                                                                                                                                                                             | Standard tools; one Go module needs no `go.work`.                                                                                                                                                                                                              |
 | Lint/format        | Biome (TS), `gofmt` + `golangci-lint` (Go).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                                |
@@ -47,7 +47,7 @@ tadpole/
 │   ├── storage/            BlobStore interface: R2 implementation + filesystem implementation for tests
 │   └── tsconfig/
 ├── seeds/
-│   ├── companies.csv       name,ats_type,board_slug,careers_url,sectors
+│   ├── companies.csv       name,ats_type,board_slug,careers_url,sectors,domain
 │   └── load.ts
 ├── infra/
 │   ├── docker-compose.dev.yml    Postgres (pgvector image) for local dev and tests
@@ -122,6 +122,7 @@ CREATE TABLE companies (
   board_slug text NOT NULL,
   careers_url text,
   sectors text[] NOT NULL DEFAULT '{}',
+  domain text,                        -- the employer's website, for its logo; set by seeds/load.ts
   enabled boolean NOT NULL DEFAULT true,
   etag text,
   last_crawled_at timestamptz,
@@ -198,6 +199,7 @@ CREATE TABLE jobs (
   right_to_work text NOT NULL DEFAULT 'unknown'
     CHECK (right_to_work IN ('required','sponsorship_available','student_visa_ok','unknown')),
   skills text[] NOT NULL DEFAULT '{}',
+  summary text,                       -- enrichment: requirements and eligibility, at most 120 words, for reranking
 
   -- the one value matching uses; rules win when confident, else the LLM, else rules
   opportunity_type text GENERATED ALWAYS AS (
@@ -596,15 +598,16 @@ Every evidence-bearing item has a stable `id`. Cover-letter grounding (§7.3) ch
 
 Task names use underscores (`job_enrich`), not dots: graphile-worker's crontab parser rejects dots in task identifiers.
 
-| Task                                                  | Payload                  | Added by                             | job_key                        |
-| ----------------------------------------------------- | ------------------------ | ------------------------------------ | ------------------------------ |
-| `job_enrich`                                          | `{ jobId, contentHash }` | crawler (Go)                         | `enrich:{jobId}`               |
-| `job_embed`                                           | `{ jobId, contentHash }` | worker                               | `embed:{jobId}`                |
-| `match_job`                                           | `{ jobId }`              | worker                               | `match-job:{jobId}`            |
-| `match_user`                                          | `{ userId }`             | web (profile confirmed/edited), cron | `match-user:{userId}`          |
-| `profile_build`                                       | `{ userId, cvId }`       | web (CV upload)                      | `profile:{cvId}`               |
-| `apply_verify` / `apply_generate` / `apply_submit`    | `{ applicationId }`      | web, worker                          | `apply:{applicationId}:{step}` |
-| `digest_daily`, `alerts_deadlines`, `retention_sweep` | `{}`                     | crontab                              |                                |
+| Task                                                  | Payload                  | Added by                               | job_key                        |
+| ----------------------------------------------------- | ------------------------ | -------------------------------------- | ------------------------------ |
+| `job_enrich`                                          | `{ jobId, contentHash }` | crawler (Go)                           | `enrich:{jobId}`               |
+| `job_embed`                                           | `{ jobId, contentHash }` | worker                                 | `embed:{jobId}`                |
+| `match_job`                                           | `{ jobId }`              | worker                                 | `match-job:{jobId}`            |
+| `match_user`                                          | `{ userId }`             | web (profile confirmed/edited), cron   | `match-user:{userId}`          |
+| `rerank_user`                                         | `{ userId }`             | worker (`match_job`), run at 05:00 UTC | `rerank:{userId}`              |
+| `profile_build`                                       | `{ userId, cvId }`       | web (CV upload)                        | `profile:{cvId}`               |
+| `apply_verify` / `apply_generate` / `apply_submit`    | `{ applicationId }`      | web, worker                            | `apply:{applicationId}:{step}` |
+| `digest_daily`, `alerts_deadlines`, `retention_sweep` | `{}`                     | crontab                                |                                |
 
 A `job_key` replaces a pending job with the same key, so a job edited three times before enrichment runs is enriched once.
 
@@ -722,7 +725,7 @@ apps/worker/
 │   └── tasks/
 │       ├── job_enrich.ts      cache lookup → LLM JobEnrichment → update jobs → add job_embed
 │       ├── job_embed.ts       batch-friendly embed → job_embeddings → add match_job
-│       ├── match_job.ts       users whose filters pass → score → rerank if it enters top 40
+│       ├── match_job.ts       users whose filters pass → score → queue rerank_user if it enters the top list
 │       ├── match_user.ts      full funnel for one user (§7.2)
 │       ├── profile_build.ts   PDF text (unpdf) → LLM Profile → profiles (unconfirmed)
 │       ├── apply_*.ts         §8
@@ -792,13 +795,13 @@ Then in TS:
 
 - **Hybrid score:** `0.6·vector + 0.3·skill_jaccard + 0.1·recency` (14-day half-life on `first_seen_at`). Weights in `packages/matching/weights.ts`.
 - **Deadline boost** for display ordering only: jobs closing within 7 days are flagged, not re-scored.
-- **Rerank top 40** with the LLM, cached in `rerank_cache` by `(user_id, profile_hash, content_hash, model_version)`. Output `{ score, matched[], gaps[], why }`.
+- **Rerank top 40** with the LLM, cached in `rerank_cache` by `(user_id, profile_hash, content_hash, model_version)`. Output `{ score, matched[], gaps[], why }`. Uncached postings go up to 5 per call (`RERANK_BATCH`), so the profile and instructions are sent once per batch. Each posting is sent as its enrichment `summary` (about 120 words, written once per job by the jobs model), falling back to the first 6,000 characters of the description for jobs enriched before summaries existed. A posting the model leaves out stays unscored and is retried on the next run. Each call's cost is written to `llm_calls.cost_micro_usd` from the price table in `packages/llm/src/pricing.ts`.
 
 Right-to-work rules are deliberately conservative: the filter only hides jobs that explicitly require an existing right to work from users who need sponsorship. Everything else shows, with the job's stated requirement visible. User-facing visa text links to the official source (GOV.UK, USCIS, IRCC) rather than giving advice.
 
 Eligibility differs by region and lives in `packages/matching/eligibility/{gb,us,ca}.ts`: UK postings use year of study and placement year, US postings mostly use graduation year, Canadian co-ops use term length and whether the student is enrolled in a co-op programme.
 
-Fan-out (`match_job`): select profiles whose denormalized columns pass the job's filters, compute the hybrid score for that one job, and rerank only if it beats the user's current 40th match.
+Fan-out (`match_job`): select profiles whose denormalized columns pass the job's filters, and compute the hybrid score for that one job. If it enters the user's top list, queue `rerank_user` for the next 05:00 UTC with `job_key_mode = preserve_run_at`, so a day's new jobs share one batched rerank before `digest_daily` instead of costing one call each.
 
 ### 7.3 Cover letters and grounding (`packages/llm`)
 
@@ -902,7 +905,7 @@ Required before any real user signs up (M2):
 - **LLM processors:** while on Bedrock, CV parsing, reranking and letters go to Amazon Web Services (Bedrock, eu-west-2; the `eu.` inference profile keeps requests in EU regions), which doesn't use prompts to train models and processes them under the AWS GDPR data processing addendum. After the switch to OpenRouter, requests go only to endpoints with zero data retention that don't train (`provider.zdr` and `data_collection: "deny"`). The privacy notice names whichever processors are live.
 - **Identifiers removed before any LLM call:** `redactCv` strips the account name, email, phone, links and postcode from CV text. Letters use a `{{name}}` placeholder filled in on the server. Redacted CVs are still personal data.
 - **Inactive accounts:** CVs, profiles and embeddings are deleted after 12 months without a sign-in, with an email warning 30 days before.
-- **18+ only:** signup asks users to confirm they are 18 or over.
+- **18+ only:** the terms require users to be 18 or over, and we delete a user's data if we learn they are under 18.
 - Hetzner EU location (Falkenstein, Nuremberg or Helsinki). R2 bucket with EU jurisdiction.
 - **Before M8 (US/CA):** Canadian users fall under PIPEDA (and Quebec's Law 25), and US users under state privacy laws such as California's CCPA/CPRA, which mostly apply above revenue or user-count thresholds. Review the privacy policy for both before opening signups there. The export and delete features above already cover the main user rights in both.
 

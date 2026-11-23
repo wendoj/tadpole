@@ -48,7 +48,7 @@ Jobs come only from employers' own job boards, never from LinkedIn, Indeed or ot
 ## Operating Context
 
 - **Onboarding:** CV upload (text-based PDF, up to 5 MB), profile review and edit, then preferences.
-- **Matches:** a ranked list. Each role has a score, a "why you" explanation pointing at CV lines, and its deadline. Deadlines are placed on a shared timeline from the opening date to the closing date, so roles can be compared at a glance, and are also shown as text.
+- **Matches:** a ranked list. Each role has a score, a "why you" explanation pointing at CV lines, and its deadline. Each role shows the date it opened and the date it closes in their own columns, and the list sorts by closing date, so roles can be compared at a glance. A role with no closing date shows none.
 - **Modes:**
   - **Scan:** matches, deadlines and reasons. The user applies on the employer's site and can mark a role as applied.
   - **Assist:** Scan plus a cover letter, a tailored CV and an answers sheet for the form's custom questions, generated on demand. Every claim in them is grounded in specific CV lines. Assist is the main mode and the product's centre.

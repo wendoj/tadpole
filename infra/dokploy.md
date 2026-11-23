@@ -31,7 +31,7 @@ Check: run a manual backup and see the file in the R2 bucket.
 
 ## 4. Applications
 
-Create each as an Application from GitHub `wendoj/tadpole`, branch `main`, build type Dockerfile, build path `/` (the repo root), auto-deploy on. Use the internal Postgres URL Dokploy shows for `DATABASE_URL`.
+Create each as an Application from GitHub `wendoj/tadpole`, branch `main`, build type Dockerfile, build path `/` (the repo root), auto-deploy on. The Docker context must be the repo root too: every Dockerfile prunes the monorepo with turbo, which fails with "Missing `packageManager` field" if it only sees one app's folder. Use the internal Postgres URL Dokploy shows for `DATABASE_URL`.
 
 | Service   | Dockerfile                    | Domain / port                                 |
 | --------- | ----------------------------- | --------------------------------------------- |
@@ -67,6 +67,7 @@ RESEND_API_KEY=
 EMAIL_FROM="tadpole <hello@tadpole.work>"
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET=
+TURNSTILE_HOSTNAMES=tadpole.work
 UPLOAD_IP_KEY=<openssl rand -base64 32>
 UPLOADS_PER_IP_PER_DAY=3
 CRAWLER_URL=http://<crawler service name>:8081
