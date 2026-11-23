@@ -935,7 +935,7 @@ Deploys: Dokploy auto-deploy from `main` on GitHub. A `staging` branch deploys t
 
 Shared: `DATABASE_URL`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
 web: `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `RESEND_API_KEY`, `TURNSTILE_SECRET`, `CRAWLER_URL`, `CRAWLER_ADMIN_TOKEN`.
-worker: `LLM_JOBS_PROVIDER`, `LLM_JOBS_MODEL`, `LLM_CV_PROVIDER`, `LLM_CV_MODEL`, `AWS_REGION` and AWS credentials (an IAM user limited to `bedrock:InvokeModel` on the two models) while on Bedrock; `LLM_{JOBS,CV}_BASE_URL` and `LLM_{JOBS,CV}_API_KEY` for OpenRouter. Also `APPLYBOT_URL`, `APPLYBOT_TOKEN`, `RESEND_API_KEY`, `EMAIL_FROM`, and `BETTER_AUTH_URL` for links in emails. The worker image sets `MODEL_CACHE_DIR` and `MODEL_OFFLINE=1` for the baked-in embedding model.
+worker: `LLM_JOBS_PROVIDER`, `LLM_JOBS_MODEL`, `LLM_CV_PROVIDER`, `LLM_CV_MODEL`, `AWS_REGION` and `AWS_BEARER_TOKEN_BEDROCK` (a Bedrock API key for an IAM user limited to invoking the two models) while on Bedrock; `LLM_{JOBS,CV}_BASE_URL` and `LLM_{JOBS,CV}_API_KEY` for OpenRouter. Also `APPLYBOT_URL`, `APPLYBOT_TOKEN`, `RESEND_API_KEY`, `EMAIL_FROM`, and `BETTER_AUTH_URL` for links in emails. The worker image sets `MODEL_CACHE_DIR` and `MODEL_OFFLINE=1` for the baked-in embedding model.
 crawler: `CRAWL_INTERVAL`, `CRAWL_CONCURRENCY`, `CRAWL_HOST_RPS`, `CRAWLER_ADMIN_TOKEN`.
 web + worker: `ENABLED_REGIONS` (comma-separated, default `GB`). Controls which countries appear in onboarding, matching and digests. The crawler ignores it and stores everything.
 applybot: `APPLYBOT_TOKEN`.
