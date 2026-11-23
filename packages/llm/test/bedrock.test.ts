@@ -21,6 +21,7 @@ const enrichment = {
   degreeReqs: [],
   rightToWork: "unknown",
   skills: ["python"],
+  summary: "Python.",
 };
 
 const fake = (toolInput: unknown, sent: ConverseCommandInput[]) => async (input: ConverseCommandInput) => {

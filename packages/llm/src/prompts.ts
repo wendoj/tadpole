@@ -18,7 +18,7 @@ export function loadPrompt(ref: PromptRef): string {
 export const modelVersion = (ref: PromptRef, model: string) => `${ref.name}@v${ref.version}:${model}`;
 
 export const PROMPTS = {
-  enrichJob: { name: "enrich-job", version: 1 },
+  enrichJob: { name: "enrich-job", version: 2 },
   parseCv: { name: "parse-cv", version: 2 },
-  rerankMatch: { name: "rerank-match", version: 1 },
+  rerankMatch: { name: "rerank-match", version: 2 },
 } as const satisfies Record<string, PromptRef>;

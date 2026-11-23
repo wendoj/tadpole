@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { JobEnrichment } from "@tadpole/schema";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  costMicroUsd,
   createLlms,
   enrichJob,
   GEMINI_OPENAI_BASE_URL,
@@ -27,6 +28,7 @@ const enrichment = {
   degreeReqs: [{ minClass: "2:1", subjects: ["Computer Science"] }],
   rightToWork: "unknown",
   skills: ["Python", " python", "SQL"],
+  summary: `  ${"Builds data pipelines. ".repeat(80)}`,
 };
 
 let server: Server;
@@ -103,6 +105,8 @@ describe("enrichJob", () => {
     });
     expect(out.opportunityType).toBe("summer_internship");
     expect(out.skills).toEqual(["python", "sql"]);
+    expect(out.summary.startsWith("Builds")).toBe(true);
+    expect(out.summary.length).toBeLessThanOrEqual(1_200);
 
     const req = requests.at(-1);
     expect(req?.auth).toBe("Bearer jobs-key");
@@ -162,12 +166,19 @@ describe("prompts", () => {
   it("loads every registered prompt", () => {
     expect(loadPrompt(PROMPTS.enrichJob)).toContain("{{posting}}");
     expect(loadPrompt(PROMPTS.parseCv)).toContain("{{cv}}");
-    expect(loadPrompt(PROMPTS.rerankMatch)).toMatch(/\{\{profile\}\}[\s\S]*\{\{posting\}\}/);
+    expect(loadPrompt(PROMPTS.rerankMatch)).toMatch(/\{\{profile\}\}[\s\S]*\{\{postings\}\}/);
   });
   it("rejects path-like names", () => {
     expect(() => loadPrompt({ name: "../secret", version: 1 })).toThrow(/invalid prompt ref/);
   });
   it("formats model_version", () => {
-    expect(modelVersion(PROMPTS.enrichJob, "m")).toBe("enrich-job@v1:m");
+    expect(modelVersion(PROMPTS.enrichJob, "m")).toBe("enrich-job@v2:m");
+  });
+});
+describe("costMicroUsd", () => {
+  it("prices known models per token and leaves unknown ones at zero", () => {
+    expect(costMicroUsd("eu.anthropic.claude-haiku-4-5-20251001-v1:0", 3_536, 238)).toBe(5_199);
+    expect(costMicroUsd("amazon.nova-lite-v1:0", 1_000_000, 0)).toBe(60_000);
+    expect(costMicroUsd("someone-else", 1_000, 1_000)).toBe(0);
   });
 });

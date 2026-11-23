@@ -10,6 +10,8 @@ export type PostingForEnrichment = {
 };
 
 const MAX_DESCRIPTION_CHARS = 12_000;
+// 120 words is about 800 characters; the cap stops a runaway answer reaching every rerank prompt.
+const MAX_SUMMARY_CHARS = 1_200;
 
 export const enrichJobModelVersion = (llm: JobsLlm) => modelVersion(PROMPTS.enrichJob, llm.model);
 
@@ -33,5 +35,6 @@ export async function enrichJob(llm: JobsLlm, posting: PostingForEnrichment): Pr
   return {
     ...enrichment,
     skills: [...new Set(enrichment.skills.map((s) => s.trim().toLowerCase()))].slice(0, 30),
+    summary: enrichment.summary.trim().slice(0, MAX_SUMMARY_CHARS),
   };
 }

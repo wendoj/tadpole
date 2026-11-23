@@ -46,6 +46,7 @@ function enrichment(prompt: string) {
     degreeReqs: [],
     rightToWork: "unknown",
     skills: SKILLS.filter((s) => prompt.toLowerCase().includes(s)),
+    summary: prompt.split("Posting:")[1]?.trim().slice(0, 600) ?? "",
   };
 }
 
@@ -85,8 +86,14 @@ function cv(prompt: string) {
 }
 
 function rerank(prompt: string) {
-  const posting = prompt.split("Posting:")[1] ?? "";
-  const profile = prompt.split("Posting:")[0] ?? "";
+  const [profile = "", ...postings] = prompt.split(/^Posting (j\d+):$/m);
+  const results = [];
+  for (let i = 0; i < postings.length; i += 2) {
+    results.push({ job: postings[i], ...rerankOne(profile, postings[i + 1] ?? "") });
+  }
+  return { results };
+}
+function rerankOne(profile: string, posting: string) {
   const shared = SKILLS.filter((s) => posting.toLowerCase().includes(s) && profile.toLowerCase().includes(s));
   return {
     score: Math.min(95, 45 + shared.length * 12),
