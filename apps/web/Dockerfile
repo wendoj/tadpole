@@ -12,7 +12,9 @@ FROM base AS build
 COPY --from=prune /repo/out/json/ .
 RUN pnpm install --frozen-lockfile
 COPY --from=prune /repo/out/full/ .
-ENV NEXT_TELEMETRY_DISABLED=1
+# The landing page is prerendered, so public keys it renders must exist at build time.
+ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
+ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY
 RUN pnpm --filter @tadpole/web build
 
 # Production install of @tadpole/db alone, for the migration step that runs before the
