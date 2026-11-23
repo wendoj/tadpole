@@ -112,14 +112,14 @@ Add a free uptime monitor (for example UptimeRobot) on `https://tadpole.work/api
 
 ## 6. Seed the employers
 
-1. On the Postgres service, set external port `5434` and redeploy it. The Hetzner firewall keeps it closed to the internet.
-2. From the repo on your laptop:
+The service images have no shell, so the seed goes in through `psql` in the Postgres container. Deploy `web` from the same commit first, so its migrations have created every column the seed writes. From the repo on your laptop:
 
-   ```
-   ssh -N -L 5434:localhost:5434 root@<server-ip> &
-   DATABASE_URL='postgres://tadpole:<password>@localhost:5434/tadpole' pnpm seed
-   ```
-3. Remove the external port and redeploy Postgres.
+```
+node seeds/load.ts --sql | ssh root@<server-ip> \
+  'docker exec -i $(docker ps -qf name=<postgres service name>) sh -c "psql -v ON_ERROR_STOP=1 -U \$POSTGRES_USER -d \$POSTGRES_DB"'
+```
+
+It runs in one transaction and is safe to repeat.
 
 Check: within one crawl interval, the crawler log shows a run over every company, and the worker log shows `job_enrich` and `job_embed` jobs.
 
