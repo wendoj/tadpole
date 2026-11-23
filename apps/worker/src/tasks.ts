@@ -12,6 +12,7 @@ import { jobEnrich } from "./tasks/jobEnrich.ts";
 import { matchJob } from "./tasks/matchJob.ts";
 import { matchUser } from "./tasks/matchUser.ts";
 import { profileBuild } from "./tasks/profileBuild.ts";
+import { rerankUser } from "./tasks/rerankUser.ts";
 import { retentionSweep } from "./tasks/retentionSweep.ts";
 
 export type Deps = {
@@ -30,8 +31,9 @@ export function createTaskList(deps: Deps): Partial<Record<TaskName, Task>> & Ta
   const all: Record<TaskName, Task | undefined> = {
     job_enrich: deps.jobsLlm ? defineTask("job_enrich", jobEnrich(deps.jobsLlm)) : undefined,
     job_embed: defineTask("job_embed", jobEmbed(deps.embedder)),
-    match_job: defineTask("match_job", matchJob({ cvLlm: deps.cvLlm })),
+    match_job: defineTask("match_job", matchJob()),
     match_user: defineTask("match_user", matchUser({ embedder: deps.embedder, cvLlm: deps.cvLlm })),
+    rerank_user: deps.cvLlm ? defineTask("rerank_user", rerankUser(deps.cvLlm)) : undefined,
     profile_build:
       deps.cvLlm && deps.blobs
         ? defineTask("profile_build", profileBuild({ cvLlm: deps.cvLlm, blobs: deps.blobs }))

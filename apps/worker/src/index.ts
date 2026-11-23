@@ -1,4 +1,4 @@
-import { type CvLlm, createLlms, type JobsLlm, type LlmCall } from "@tadpole/llm";
+import { type CvLlm, costMicroUsd, createLlms, isPriced, type JobsLlm, type LlmCall } from "@tadpole/llm";
 import { blobStoreFromEnv } from "@tadpole/storage";
 import { run } from "graphile-worker";
 import pg from "pg";
@@ -10,11 +10,16 @@ const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL is not set");
 
 const pool = new pg.Pool({ connectionString, max: 2 });
+const unpriced = new Set<string>();
 const recordCall = (c: LlmCall) => {
+  if (!isPriced(c.model) && !unpriced.has(c.model)) {
+    unpriced.add(c.model);
+    console.warn(`no price for ${c.model}; llm_calls will record its cost as 0`);
+  }
   pool
     .query(
-      `INSERT INTO llm_calls (id, user_id, feature, model, prompt_version, input_tokens, output_tokens, latency_ms, ok)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      `INSERT INTO llm_calls (id, user_id, feature, model, prompt_version, input_tokens, output_tokens, cost_micro_usd, latency_ms, ok)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       [
         ulid(),
         c.userId ?? null,
@@ -23,6 +28,7 @@ const recordCall = (c: LlmCall) => {
         c.promptVersion,
         c.inputTokens,
         c.outputTokens,
+        costMicroUsd(c.model, c.inputTokens, c.outputTokens),
         c.latencyMs,
         c.ok,
       ],

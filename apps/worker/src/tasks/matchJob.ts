@@ -1,11 +1,10 @@
-import type { CvLlm } from "@tadpole/llm";
 import { Profile } from "@tadpole/schema";
 import type { Handler } from "../defineTask.ts";
-import { FILTERS, MAX_MATCHES, RERANK_TOP, rerankTop, score, upsertMatches } from "../matching.ts";
+import { FILTERS, MAX_MATCHES, nextRerankAt, RERANK_TOP, score, upsertMatches } from "../matching.ts";
 
 /** A newly embedded job: add it for every confirmed profile it passes, without rescoring them (spec §7.2). */
 export const matchJob =
-  (deps: { cvLlm?: CvLlm }): Handler<"match_job"> =>
+  (): Handler<"match_job"> =>
   async ({ jobId }, helpers) => {
     const rerankFor = await helpers.withPgClient(async (pg) => {
       const { rows } = await pg.query(
@@ -38,10 +37,14 @@ export const matchJob =
       }
       return users;
     });
-    if (deps.cvLlm) {
-      for (const userId of rerankFor) {
-        await rerankTop(helpers.withPgClient, deps.cvLlm, userId, (m) => helpers.logger.warn(m));
-      }
+    // One job rarely enters a user's top list alone, so reasons wait for that user's next rerank_user,
+    // where the day's new jobs share batched calls. preserve_run_at keeps the first job's time.
+    for (const userId of rerankFor) {
+      await helpers.addJob(
+        "rerank_user",
+        { userId },
+        { jobKey: `rerank:${userId}`, jobKeyMode: "preserve_run_at", runAt: nextRerankAt(new Date()) },
+      );
     }
     helpers.logger.info(`match_job ${jobId}: added for ${rerankFor.length} users in their top ${RERANK_TOP}`);
   };

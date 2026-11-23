@@ -1,9 +1,10 @@
-import type { CvLlm, RerankResult } from "@tadpole/llm";
+import type { CvLlm } from "@tadpole/llm";
 import type { Profile } from "@tadpole/schema";
 import { runOnce } from "graphile-worker";
 import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Embedder, toPgVector } from "../src/embed.ts";
+import { nextRerankAt } from "../src/matching.ts";
 import { createTaskList } from "../src/tasks.ts";
 import { connectionString, freshDatabase } from "./db.ts";
 
@@ -17,14 +18,18 @@ let reranks = 0;
 const cvLlm = {
   purpose: "cv",
   model: "fake-cv",
-  generateObject: async (): Promise<RerankResult> => {
+  generateObject: async ({ prompt }: { prompt: string }) => {
     reranks++;
+    const jobs = [...prompt.matchAll(/^Posting (j\d+):$/gm)].map((m) => m[1]);
     return {
-      score: 81,
-      matched: ["Python"],
-      gaps: [],
-      why: "You've built Python services.",
-      evidence: ["x1", "nope"],
+      results: jobs.map((job) => ({
+        job,
+        score: 81,
+        matched: ["Python"],
+        gaps: [],
+        why: "You've built Python services.",
+        evidence: ["x1", "nope"],
+      })),
     };
   },
 } as unknown as CvLlm;
@@ -98,6 +103,7 @@ afterAll(() => pool.end());
 
 describe("match_user", () => {
   it("applies the hard filters, embeds the profile, and adds reasons for the top matches", async () => {
+    reranks = 0;
     await pool.query(`SELECT graphile_worker.add_job('match_user', json_build_object('userId', 'u1'))`);
     await work();
     expect(await matched()).toEqual(["far", "good"]);
@@ -115,6 +121,7 @@ describe("match_user", () => {
     });
     const { rows: p } = await pool.query(`SELECT embedding_model FROM profiles WHERE user_id = 'u1'`);
     expect(p[0].embedding_model).toBe("fake-embed");
+    expect(reranks).toBe(1);
   });
 
   it("reuses cached reasons instead of calling the model again", async () => {
@@ -136,7 +143,20 @@ describe("match_job", () => {
     await job("fresh-us", { country: "US" });
     await pool.query(`SELECT graphile_worker.add_job('match_job', json_build_object('jobId', 'fresh'))`);
     await pool.query(`SELECT graphile_worker.add_job('match_job', json_build_object('jobId', 'fresh-us'))`);
+    reranks = 0;
     await work();
     expect(await matched()).toEqual(["far", "fresh", "good"]);
+    expect(reranks).toBe(0);
+    const { rows } = await pool.query(
+      `SELECT key, run_at > now() AS later FROM graphile_worker.jobs WHERE task_identifier = 'rerank_user'`,
+    );
+    expect(rows).toEqual([{ key: "rerank:u1", later: true }]);
+  });
+});
+describe("nextRerankAt", () => {
+  it("picks the next 05:00 UTC, before the 07:00 digest", () => {
+    expect(nextRerankAt(new Date("2026-11-23T01:00:00Z")).toISOString()).toBe("2026-11-23T05:00:00.000Z");
+    expect(nextRerankAt(new Date("2026-11-23T05:00:00Z")).toISOString()).toBe("2026-11-24T05:00:00.000Z");
+    expect(nextRerankAt(new Date("2026-11-23T18:30:00Z")).toISOString()).toBe("2026-11-24T05:00:00.000Z");
   });
 });

@@ -18,6 +18,7 @@ const enrichment: JobEnrichment = {
   degreeReqs: [{ minClass: "2:1", subjects: [] }],
   rightToWork: "unknown",
   skills: ["python", "sql"],
+  summary: "A 12-month data placement using Python and SQL.",
 };
 
 let pool: pg.Pool;
@@ -92,7 +93,7 @@ describe("job_enrich → job_embed", () => {
     await enqueue("p1", h("1"));
     await work();
     const { rows } = await pool.query(
-      `SELECT opportunity_type, llm_type, enriched_hash, duration_months, grad_year_min, grad_year_max, skills
+      `SELECT opportunity_type, llm_type, enriched_hash, duration_months, grad_year_min, grad_year_max, skills, summary
        FROM jobs WHERE id = 'p1'`,
     );
     expect(rows[0]).toMatchObject({
@@ -103,6 +104,7 @@ describe("job_enrich → job_embed", () => {
       grad_year_min: 2028,
       grad_year_max: 2029,
       skills: ["python", "sql"],
+      summary: "A 12-month data placement using Python and SQL.",
     });
     const emb = await pool.query(`SELECT model, content_hash FROM job_embeddings WHERE job_id = 'p1'`);
     expect(emb.rows[0]).toEqual({ model: "fake-embed", content_hash: h("1") });

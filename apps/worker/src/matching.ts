@@ -1,10 +1,20 @@
-import { type CvLlm, RerankResult, rerankMatch, rerankModelVersion } from "@tadpole/llm";
+import { type CvLlm, RERANK_BATCH, RerankResult, rerankMatches, rerankModelVersion } from "@tadpole/llm";
 import { hybridScore, recencyScore, skillJaccard } from "@tadpole/matching";
 import { Profile } from "@tadpole/schema";
 import type { PoolClient } from "pg";
 
 export const MAX_MATCHES = 200;
 export const RERANK_TOP = 20;
+
+/**
+ * When reasons for the day's new jobs are written: the next 05:00 UTC. That is before digest_daily
+ * (07:00) whether the worker's clock is UTC or London time, so the digest sees them.
+ */
+export function nextRerankAt(now: Date): Date {
+  const at = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 5));
+  if (at <= now) at.setUTCDate(at.getUTCDate() + 1);
+  return at;
+}
 
 /**
  * Hard filters from spec §7.2 as one SQL predicate over a job `j` and a profile `p`, so
@@ -103,7 +113,7 @@ export async function rerankTop(
     const { rows } = await pg.query(
       `WITH top AS (
          SELECT job_id, llm_score FROM matches WHERE user_id = $1 ORDER BY hybrid_score DESC LIMIT $2)
-       SELECT t.job_id, j.title, j.description_md, j.locations_raw, j.opportunity_type, j.eligible_years, j.skills,
+       SELECT t.job_id, j.title, j.summary, j.description_md, j.locations_raw, j.opportunity_type, j.eligible_years, j.skills,
               j.content_hash, c.name AS company, p.profile, p.profile_hash, rc.result AS cached
        FROM top t JOIN jobs j ON j.id = t.job_id JOIN companies c ON c.id = j.company_id
        JOIN profiles p ON p.user_id = $1
@@ -115,34 +125,9 @@ export async function rerankTop(
     return rows;
   });
 
-  for (const row of todo) {
-    const cached = row.cached ? RerankResult.safeParse(row.cached) : undefined;
-    let result: RerankResult;
-    if (cached?.success) {
-      result = cached.data;
-    } else {
-      try {
-        result = await rerankMatch(
-          llm,
-          Profile.parse(row.profile),
-          {
-            company: row.company,
-            title: row.title,
-            opportunityType: row.opportunity_type,
-            locations: row.locations_raw,
-            eligibleYears: row.eligible_years,
-            skills: row.skills,
-            descriptionMd: row.description_md,
-          },
-          userId,
-        );
-      } catch (err) {
-        log(`rerank ${row.job_id} failed: ${(err as Error).message}`);
-        continue;
-      }
-    }
-    await withPg(async (pg) => {
-      if (!cached?.success) {
+  const save = (row: (typeof todo)[number], result: RerankResult, fresh: boolean) =>
+    withPg(async (pg) => {
+      if (fresh) {
         await pg.query(
           `INSERT INTO rerank_cache (user_id, profile_hash, content_hash, model_version, result)
            VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING`,
@@ -167,5 +152,41 @@ export async function rerankTop(
         ],
       );
     });
+
+  const fresh: typeof todo = [];
+  for (const row of todo) {
+    const cached = row.cached ? RerankResult.safeParse(row.cached) : undefined;
+    if (cached?.success) await save(row, cached.data, false);
+    else fresh.push(row);
+  }
+  for (let i = 0; i < fresh.length; i += RERANK_BATCH) {
+    const batch = fresh.slice(i, i + RERANK_BATCH);
+    let results: Map<string, RerankResult>;
+    try {
+      results = await rerankMatches(
+        llm,
+        Profile.parse(batch[0]?.profile),
+        batch.map((row) => ({
+          id: row.job_id,
+          company: row.company,
+          title: row.title,
+          opportunityType: row.opportunity_type,
+          locations: row.locations_raw,
+          eligibleYears: row.eligible_years,
+          skills: row.skills,
+          summary: row.summary,
+          descriptionMd: row.description_md,
+        })),
+        userId,
+      );
+    } catch (err) {
+      log(`rerank ${batch.map((r) => r.job_id).join(",")} failed: ${(err as Error).message}`);
+      continue;
+    }
+    for (const row of batch) {
+      const result = results.get(row.job_id);
+      if (result) await save(row, result, true);
+      else log(`rerank ${row.job_id}: model returned no result`);
+    }
   }
 }
