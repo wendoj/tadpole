@@ -20,6 +20,8 @@ type Workday struct {
 	// BaseURL replaces https://<tenant>.<dc>.myworkdayjobs.com for every tenant. Tests only.
 	BaseURL string
 	Wait    func(ctx context.Context, host string) error
+	// WantDetail picks the non-senior postings worth a detail request. Nil means all of them.
+	WantDetail func(title string) bool
 }
 
 const (
@@ -137,7 +139,7 @@ func (w Workday) Fetch(ctx context.Context, slug, _ string) (Result, error) {
 			Locations:  []string{p.LocationsText},
 			ApplyURL:   origin + "/" + b.site + p.ExternalPath,
 		}
-		if !workdaySenior.MatchString(p.Title) {
+		if !workdaySenior.MatchString(p.Title) && (w.WantDetail == nil || w.WantDetail(p.Title)) {
 			res, err := w.request(ctx, origin, func() (fetch.Response, error) { return w.Client.Get(ctx, api+p.ExternalPath, "") })
 			if err != nil {
 				return Result{Status: StatusError}, err

@@ -93,7 +93,7 @@ func TestSources(t *testing.T) {
 }
 
 func TestRegistry(t *testing.T) {
-	r := NewRegistry(fetch.New(), nil)
+	r := NewRegistry(fetch.New(), nil, nil)
 	for _, ats := range []string{"greenhouse", "lever", "ashby", "workday"} {
 		if _, err := r.Get(ats); err != nil {
 			t.Errorf("%s: %v", ats, err)

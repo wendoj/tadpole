@@ -16,6 +16,7 @@ import (
 	"github.com/wendoj/tadpole/services/crawler/internal/crawl"
 	"github.com/wendoj/tadpole/services/crawler/internal/fetch"
 	"github.com/wendoj/tadpole/services/crawler/internal/metrics"
+	"github.com/wendoj/tadpole/services/crawler/internal/normalize"
 	"github.com/wendoj/tadpole/services/crawler/internal/ratelimit"
 	"github.com/wendoj/tadpole/services/crawler/internal/server"
 	"github.com/wendoj/tadpole/services/crawler/internal/source"
@@ -63,7 +64,7 @@ func run(log *slog.Logger) error {
 	c := &crawl.Crawler{
 		Metrics:     m,
 		Store:       st,
-		Sources:     source.NewRegistry(fetch.New(), workdayWait),
+		Sources:     source.NewRegistry(fetch.New(), workdayWait, earlyCareersTitle),
 		Blobs:       blobs,
 		Policy:      store.EnrichPolicy{Countries: cfg.Regions},
 		Limiter:     limiter,
@@ -99,4 +100,10 @@ func run(log *slog.Logger) error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
+}
+
+// earlyCareersTitle keeps Workday crawls inside the shared budget: big boards list thousands of
+// postings, and only titles that already read as early careers get a detail request (spec §5.5).
+func earlyCareersTitle(title string) bool {
+	return normalize.Classify(title, "").Type != "not_early_careers"
 }

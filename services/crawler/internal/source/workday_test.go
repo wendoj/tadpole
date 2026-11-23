@@ -129,6 +129,19 @@ func TestWorkday(t *testing.T) {
 	}
 }
 
+func TestWorkdayWantDetail(t *testing.T) {
+	var details atomic.Int32
+	srv := workdayServer(t, &details)
+	wd := Workday{Client: fetch.New(), BaseURL: srv.URL, WantDetail: func(string) bool { return false }}
+	res, err := wd.Fetch(context.Background(), "blackrock/wd1/BlackRock_Professional", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Jobs) != 3 || details.Load() != 0 {
+		t.Errorf("jobs = %d, detail requests = %d; want every posting listed and no details", len(res.Jobs), details.Load())
+	}
+}
+
 func TestWorkdayUnknownSite(t *testing.T) {
 	var details atomic.Int32
 	srv := workdayServer(t, &details)
