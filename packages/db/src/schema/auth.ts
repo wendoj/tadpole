@@ -17,7 +17,6 @@ export const user = pgTable(
     banReason: text("ban_reason"),
     banExpires: tstz("ban_expires"),
     isAnonymous: boolean("is_anonymous").notNull().default(false),
-    ageConfirmedAt: tstz("age_confirmed_at"),
     lastActiveAt: tstz("last_active_at").notNull().defaultNow(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

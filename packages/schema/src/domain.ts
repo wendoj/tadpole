@@ -99,6 +99,8 @@ export const JobEnrichment = z.object({
   degreeReqs: z.array(z.object({ minClass: z.string().nullable(), subjects: z.array(z.string()) })),
   rightToWork: RightToWork,
   skills: z.array(z.string()),
+  /** Requirements and eligibility in at most 120 words, sent to reranking instead of the full posting. */
+  summary: z.string(),
 });
 export type JobEnrichment = z.infer<typeof JobEnrichment>;
 

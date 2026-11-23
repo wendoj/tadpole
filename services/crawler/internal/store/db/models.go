@@ -78,6 +78,7 @@ type Company struct {
 	ConsecutiveFailures int32
 	CrawlLeaseUntil     *time.Time
 	CreatedAt           time.Time
+	Domain              *string
 }
 
 type CrawlResult struct {
@@ -167,6 +168,7 @@ type Job struct {
 	EmbeddedHash       *string
 	RawBlobKey         string
 	UpdatedAt          time.Time
+	Summary            *string
 }
 
 type JobEmbedding struct {
@@ -299,20 +301,19 @@ type UploadLimit struct {
 }
 
 type User struct {
-	ID             string
-	Name           string
-	Email          string
-	EmailVerified  bool
-	Image          *string
-	Role           string
-	Banned         bool
-	BanReason      *string
-	BanExpires     *time.Time
-	CreatedAt      time.Time
-	UpdatedAt      time.Time
-	IsAnonymous    bool
-	AgeConfirmedAt *time.Time
-	LastActiveAt   time.Time
+	ID            string
+	Name          string
+	Email         string
+	EmailVerified bool
+	Image         *string
+	Role          string
+	Banned        bool
+	BanReason     *string
+	BanExpires    *time.Time
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+	IsAnonymous   bool
+	LastActiveAt  time.Time
 }
 
 type Verification struct {

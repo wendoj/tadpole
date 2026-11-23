@@ -18,7 +18,7 @@ const count = async (table: string, userId: string) =>
 
 async function seedAnon(id: string, sha = "s1") {
   await q(
-    `INSERT INTO "user" (id, name, email, is_anonymous, age_confirmed_at) VALUES ($1, 'Anonymous', $1 || '@anon.invalid', true, now())`,
+    `INSERT INTO "user" (id, name, email, is_anonymous) VALUES ($1, 'Anonymous', $1 || '@anon.invalid', true)`,
     [id],
   );
   await q(
@@ -63,10 +63,6 @@ describe("linkAnonymousData", () => {
       expect(await count(t, "real1"), t).toBe(1);
       expect(await count(t, "anon1"), t).toBe(0);
     }
-    const { rows } = await q(
-      `SELECT age_confirmed_at IS NOT NULL AS confirmed FROM "user" WHERE id = 'real1'`,
-    );
-    expect(rows[0].confirmed).toBe(true);
   });
 
   it("keeps the existing account's profile and adds the anonymous CV as a second file", async () => {

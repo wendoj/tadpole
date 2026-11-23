@@ -42,6 +42,8 @@ export const companies = pgTable(
     boardSlug: text("board_slug").notNull(),
     careersUrl: text("careers_url"),
     sectors: text("sectors").array().notNull().default(emptyArray),
+    /** The employer's own website, for its logo. Set by seeds/load.ts. */
+    domain: text("domain"),
     enabled: boolean("enabled").notNull().default(true),
     etag: text("etag"),
     lastCrawledAt: tstz("last_crawled_at"),
@@ -140,6 +142,7 @@ export const jobs = pgTable(
     degreeReqs: jsonb("degree_reqs").$type<JobEnrichment["degreeReqs"]>().notNull().default([]),
     rightToWork: text("right_to_work", { enum: RIGHT_TO_WORK }).notNull().default("unknown"),
     skills: text("skills").array().notNull().default(emptyArray),
+    summary: text("summary"),
 
     // rules win when confident, else the LLM, else rules (spec §3.3)
     opportunityType: text("opportunity_type", { enum: OPPORTUNITY_TYPES }).generatedAlwaysAs(

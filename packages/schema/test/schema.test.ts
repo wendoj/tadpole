@@ -17,7 +17,8 @@ describe("task payloads", () => {
 
   it("lists every task", () => {
     expect(TASK_NAMES).toContain("profile_build");
-    expect(TASK_NAMES).toHaveLength(11);
+    expect(TASK_NAMES).toContain("rerank_user");
+    expect(TASK_NAMES).toHaveLength(12);
   });
 });
 

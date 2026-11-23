@@ -39,11 +39,7 @@ export async function linkAnonymousData(c: PoolClient, anonId: string, userId: s
         [anonId, userId],
       );
     }
-    await c.query(
-      `UPDATE "user" u SET age_confirmed_at = COALESCE(u.age_confirmed_at, a.age_confirmed_at), last_active_at = now()
-       FROM "user" a WHERE u.id = $2 AND a.id = $1`,
-      [anonId, userId],
-    );
+    await c.query(`UPDATE "user" SET last_active_at = now() WHERE id = $1`, [userId]);
     await c.query("COMMIT");
     return { movedProfile: !hasProfile };
   } catch (err) {

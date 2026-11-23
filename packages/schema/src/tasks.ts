@@ -11,6 +11,7 @@ export const TaskPayloads = {
   job_embed: z.object({ jobId: Id, contentHash: Hash }),
   match_job: z.object({ jobId: Id }),
   match_user: z.object({ userId: Id }),
+  rerank_user: z.object({ userId: Id }),
   profile_build: z.object({ userId: Id, cvId: Id }),
   apply_verify: z.object({ applicationId: Id }),
   apply_generate: z.object({ applicationId: Id }),
@@ -36,6 +37,8 @@ export function jobKey<T extends TaskName>(task: T, payload: TaskPayload<T>): st
       return `match-job:${p.jobId}`;
     case "match_user":
       return `match-user:${p.userId}`;
+    case "rerank_user":
+      return `rerank:${p.userId}`;
     case "profile_build":
       return `profile:${p.cvId}`;
     case "apply_verify":
