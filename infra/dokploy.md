@@ -33,11 +33,11 @@ Check: run a manual backup and see the file in the R2 bucket.
 
 Create each as an Application from GitHub `wendoj/tadpole`, branch `main`, build type Dockerfile, build path `/` (the repo root), auto-deploy on. Use the internal Postgres URL Dokploy shows for `DATABASE_URL`.
 
-| Service   | Dockerfile                    | Domain / port                          |
-| --------- | ----------------------------- | -------------------------------------- |
+| Service   | Dockerfile                    | Domain / port                                 |
+| --------- | ----------------------------- | --------------------------------------------- |
 | `web`     | `apps/web/Dockerfile`         | `tadpole.work`, container port 3000, HTTPS on |
-| `worker`  | `apps/worker/Dockerfile`      | none                                   |
-| `crawler` | `services/crawler/Dockerfile` | none (internal port 8081)              |
+| `worker`  | `apps/worker/Dockerfile`      | none                                          |
+| `crawler` | `services/crawler/Dockerfile` | none (internal port 8081)                     |
 
 `applybot` waits for M6.
 
@@ -113,6 +113,7 @@ Add a free uptime monitor (for example UptimeRobot) on `https://tadpole.work/api
 
 1. On the Postgres service, set external port `5434` and redeploy it. The Hetzner firewall keeps it closed to the internet.
 2. From the repo on your laptop:
+
    ```
    ssh -N -L 5434:localhost:5434 root@<server-ip> &
    DATABASE_URL='postgres://tadpole:<password>@localhost:5434/tadpole' pnpm seed
