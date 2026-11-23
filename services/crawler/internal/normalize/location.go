@@ -109,7 +109,7 @@ var (
 	usStates = toSet("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC")
 	caProvs  = toSet("ON BC QC AB MB SK NS NB NL PE")
 
-	splitLocation = regexp.MustCompile(`(?i)\s*(?:[,;/|()·•]|\s[-–—]\s|\bor\b|\band\b)\s*`)
+	splitLocation = regexp.MustCompile(`(?i)\s*(?:[,;/|()·•]|\s[-–—]\s|\s{2,}|\bor\b|\band\b)\s*`)
 	remoteWord    = regexp.MustCompile(`(?i)\b(remote|distributed|anywhere|work from home|wfh)\b`)
 	hybridWord    = regexp.MustCompile(`(?i)\bhybrid\b`)
 )
