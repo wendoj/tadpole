@@ -585,9 +585,17 @@ function Close() {
       </div>
       <div className={`${pad} flex flex-col gap-2 py-6 sm:flex-row sm:items-center sm:justify-between`}>
         <Lockup className="text-body" />
-        <Meta tone="subtle" weight="regular">
-          Jobs from employers' own job boards only.
-        </Meta>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Meta tone="subtle" weight="regular">
+            Jobs from employers' own job boards only.
+          </Meta>
+          <Link href="/privacy" className="text-label text-fg-subtle hover:text-fg">
+            Privacy
+          </Link>
+          <Link href="/terms" className="text-label text-fg-subtle hover:text-fg">
+            Terms
+          </Link>
+        </div>
       </div>
     </footer>
   );

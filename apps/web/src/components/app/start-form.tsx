@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { Checkbox, cx, Heading, Icon, InlineAlert, Text } from "@/components/ui";
+import { Checkbox, cx, Heading, Icon, InlineAlert, Meta, Text } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 import { turnstileToken } from "./turnstile";
 
@@ -133,6 +134,17 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
       >
         I'm 18 or over
       </Checkbox>
+      <Meta tone="subtle" weight="regular">
+        By uploading you agree to our{" "}
+        <Link href="/terms" className="underline underline-offset-2 hover:text-fg">
+          terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="underline underline-offset-2 hover:text-fg">
+          privacy notice
+        </Link>
+        .
+      </Meta>
       <div ref={turnstileBox} />
       {error && <InlineAlert id={ids.error}>{error}</InlineAlert>}
     </div>
