@@ -10,6 +10,8 @@ type ButtonProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   icon?: IconName;
+  /** Fills the icon, for an on-state such as a saved bookmark. */
+  iconFilled?: boolean;
   type?: "button" | "submit";
   disabled?: boolean;
   /** Keeps the label and width, shows a spinner and blocks repeat presses while focus stays put. */
@@ -24,6 +26,7 @@ export function Button({
   variant = "secondary",
   size = "md",
   icon,
+  iconFilled = false,
   type = "button",
   disabled,
   pending = false,
@@ -47,8 +50,8 @@ export function Button({
       }}
       className={buttonClasses({ variant, size, icon: Boolean(icon), className })}
     >
-      {icon && <Icon name={icon} stroke={2} className={cx(pending && "invisible")} />}
-      <span className={cx(pending && "invisible")}>{children}</span>
+      {icon && <Icon name={icon} stroke={2} filled={iconFilled} className={cx(pending && "invisible")} />}
+      {children !== undefined && <span className={cx(pending && "invisible")}>{children}</span>}
       {pending && (
         <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
           <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" />

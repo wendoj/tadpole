@@ -1,12 +1,13 @@
 import { createHash, createHmac } from "node:crypto";
 import { SECTORS } from "@tadpole/schema";
 import { z } from "zod";
+import { TURNSTILE_ACTION } from "./turnstile-action";
 
 export const MAX_CV_BYTES = 5 * 1024 * 1024;
 
 export type UploadError =
   | "not_signed_in"
-  | "age_not_confirmed"
+  | "invalid_fields"
   | "turnstile_failed"
   | "rate_limited"
   | "not_a_pdf"
@@ -14,7 +15,7 @@ export type UploadError =
 
 export const UPLOAD_ERROR_STATUS: Record<UploadError, number> = {
   not_signed_in: 401,
-  age_not_confirmed: 403,
+  invalid_fields: 400,
   turnstile_failed: 403,
   rate_limited: 429,
   not_a_pdf: 415,
@@ -22,7 +23,6 @@ export const UPLOAD_ERROR_STATUS: Record<UploadError, number> = {
 };
 
 export const UploadFields = z.object({
-  ageConfirmed: z.literal("yes"),
   sectors: z
     .string()
     .transform((s) => s.split(",").filter(Boolean))
@@ -49,20 +49,38 @@ export function clientIp(h: Headers): string {
   );
 }
 
+type Siteverify = { success?: boolean; action?: string; hostname?: string };
+/**
+ * Cloudflare siteverify for the CV upload. A token passes only if it is valid, was issued for
+ * TURNSTILE_ACTION, and came from a page on an allowed hostname. Production fails closed when
+ * the secret or the hostname list is missing. Development without a secret skips the check,
+ * and without TURNSTILE_HOSTNAMES skips the action and hostname checks, because Cloudflare's
+ * test keys don't report them.
+ */
 export async function verifyTurnstile(
   token: string,
   ip: string,
-  secret: string | undefined,
+  env: { secret?: string; hostnames?: string; production: boolean },
+  send: typeof fetch = fetch,
 ): Promise<boolean> {
-  if (!secret) return process.env.NODE_ENV !== "production";
-  if (!token) return false;
-  const body = new URLSearchParams({ secret, response: token, remoteip: ip });
-  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+  const allowed = new Set(
+    (env.hostnames ?? "")
+      .split(",")
+      .map((h) => h.trim())
+      .filter(Boolean),
+  );
+  if (!env.secret) return !env.production;
+  if (env.production && allowed.size === 0) return false;
+  if (!token || token.length > 2048) return false;
+  const res = await send("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
-    body,
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ secret: env.secret, response: token, remoteip: ip }),
     signal: AbortSignal.timeout(10_000),
   }).catch(() => null);
   if (!res?.ok) return false;
-  const data = (await res.json().catch(() => ({}))) as { success?: boolean };
-  return data.success === true;
+  const data = (await res.json().catch(() => ({}))) as Siteverify;
+  if (data.success !== true) return false;
+  if (allowed.size === 0) return true;
+  return data.action === TURNSTILE_ACTION && data.hostname !== undefined && allowed.has(data.hostname);
 }

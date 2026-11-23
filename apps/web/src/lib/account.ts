@@ -9,7 +9,7 @@ export async function exportData(userId: string) {
   const one = async (sql: string) => (await pg().query(sql, [userId])).rows;
   const [user, profile, cvFiles, matches, saved, feedback, applications, notifications, subscription] =
     await Promise.all([
-      one(`SELECT id, email, name, created_at, age_confirmed_at, last_active_at FROM "user" WHERE id = $1`),
+      one(`SELECT id, email, name, created_at, last_active_at FROM "user" WHERE id = $1`),
       one(`SELECT profile, confirmed_at, year_of_study, grad_year, target_countries, wanted_types, place_ids,
              remote_ok, sectors, alerts_enabled, updated_at FROM profiles WHERE user_id = $1`),
       one(`SELECT id, size_bytes, status, sectors, uploaded_at FROM cv_files WHERE user_id = $1`),

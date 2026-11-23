@@ -24,9 +24,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               callbackURL={callbackURL}
               google={Boolean(process.env.GOOGLE_CLIENT_ID)}
             />
-            <Meta tone="subtle" weight="regular" className="mt-6">
-              New here? The same link makes your free account.
-            </Meta>
           </div>
         </main>
       </div>

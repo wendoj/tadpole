@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deadlineText, kindOf } from "../src/lib/kinds.ts";
+import { deadlineText, kindOf, shortDate } from "../src/lib/kinds.ts";
 
 describe("deadlineText", () => {
   const now = new Date("2026-11-20T12:00:00Z");
@@ -13,6 +13,13 @@ describe("deadlineText", () => {
   });
 });
 
+describe("shortDate", () => {
+  const now = new Date("2026-11-20T12:00:00Z");
+  it("gives the day and month, and the year only for another year", () => {
+    expect(shortDate(new Date("2026-11-03T09:00:00Z"), now)).toBe("3 Nov");
+    expect(shortDate(new Date("2025-09-30T09:00:00Z"), now)).toBe("30 Sept 2025");
+  });
+});
 describe("kindOf", () => {
   it("maps opportunity types onto DESIGN.md's families", () => {
     expect(kindOf("off_cycle_internship")).toBe("internship");

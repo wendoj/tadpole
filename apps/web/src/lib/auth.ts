@@ -23,7 +23,6 @@ function createAuth() {
     user: {
       additionalFields: {
         isAnonymous: { type: "boolean", input: false, defaultValue: false },
-        ageConfirmedAt: { type: "date", input: false, required: false },
       },
     },
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
@@ -67,14 +66,15 @@ export type SessionUser = {
   id: string;
   email: string;
   name: string;
+  /** The provider's picture, e.g. from Google. Null for email sign-in. */
+  image: string | null;
   isAnonymous: boolean;
-  ageConfirmedAt: Date | null;
 };
 
 export async function currentUser(): Promise<SessionUser | null> {
   const s = await getAuth().api.getSession({ headers: await headers() });
   if (!s) return null;
-  const u = s.user as typeof s.user & { isAnonymous?: boolean | null; ageConfirmedAt?: Date | null };
+  const u = s.user as typeof s.user & { isAnonymous?: boolean | null };
   // Feeds the 12-month inactivity deletion (M2 spec §3.3); written at most once a day per user.
   void getDb()
     .$client.query(
@@ -86,7 +86,7 @@ export async function currentUser(): Promise<SessionUser | null> {
     id: u.id,
     email: u.email,
     name: u.name,
+    image: u.image ?? null,
     isAnonymous: Boolean(u.isAnonymous),
-    ageConfirmedAt: u.ageConfirmedAt ?? null,
   };
 }

@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { Lockup } from "@/components/brand/mark";
 import { Heading, Meta, Text } from "@/components/ui";
 
-export const OPERATOR = "Wendy Ji";
+export const OPERATOR = "SNOWPANDA LIMITED";
+export const ADDRESS =
+  "2nd Floor College House, 17 King Edwards Road, Ruislip, London, United Kingdom, HA4 7AE";
 export const CONTACT = "hello@tadpole.work";
 
 export function LegalPage({
@@ -66,5 +68,29 @@ export function List({ items }: { items: ReactNode[] }) {
         <li key={i}>{item}</li>
       ))}
     </ul>
+  );
+}
+export function Term({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <>
+      <span className="font-medium">{label}:</span> {children}
+    </>
+  );
+}
+export function ContactDetails() {
+  return (
+    <List
+      items={[
+        <Term key="company" label="Company">
+          {OPERATOR}
+        </Term>,
+        <Term key="address" label="Address">
+          {ADDRESS}
+        </Term>,
+        <Term key="email" label="Email">
+          <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+        </Term>,
+      ]}
+    />
   );
 }

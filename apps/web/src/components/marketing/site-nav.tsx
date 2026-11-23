@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Lockup } from "@/components/brand/mark";
 import { buttonClasses, cx, Icon } from "@/components/ui";
+import { authClient } from "@/lib/auth-client";
 
 // The nav is 64px tall. The button shows once the hero has gone under it and hides only once the
 // hero's last 96px are back, so a scroll resting near one line can't toggle it.
@@ -17,6 +18,10 @@ const HIDE_ABOVE = 160;
 export function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
   const [past, setPast] = useState(false);
+  // The page is cached for everyone, so the session is read here. Until it arrives the link is
+  // held invisible at its width, so neither label flashes and the bar doesn't shift.
+  const session = authClient.useSession();
+  const member = Boolean(session.data && !(session.data.user as { isAnonymous?: boolean }).isAnonymous);
 
   useEffect(() => {
     let frame = 0;
@@ -51,8 +56,11 @@ export function SiteNav() {
           <Lockup className="text-heading" />
         </Link>
         <div className="flex items-center">
-          <Link href="/login" className={buttonClasses({ variant: "ghost" })}>
-            Sign in
+          <Link
+            href={member ? "/matches" : "/login"}
+            className={buttonClasses({ variant: "ghost", className: cx(session.isPending && "invisible") })}
+          >
+            {member ? "Your matches" : "Sign in"}
           </Link>
           {/* inert while closed: out of the tab order and the accessibility tree. */}
           <div className="nav-cta" data-shown={past || undefined} inert={!past}>

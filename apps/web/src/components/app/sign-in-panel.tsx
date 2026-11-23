@@ -1,4 +1,6 @@
 "use client";
+import Image from "next/image";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { Button, Heading, InlineAlert, Input, Text, TextButton } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
@@ -43,28 +45,35 @@ export function SignInPanel({ reason, callbackURL, google, onClose, look = "card
       ) : (
         <div className="mt-4 flex flex-col gap-3">
           {google && (
-            <Button
-              variant="primary"
-              onClick={() => void authClient.signIn.social({ provider: "google", callbackURL })}
-            >
-              Continue with Google
-            </Button>
+            <>
+              <Button onClick={() => void authClient.signIn.social({ provider: "google", callbackURL })}>
+                <span className="flex items-center gap-2">
+                  <Image src="/google.svg" alt="" width={16} height={16} unoptimized />
+                  Continue with Google
+                </span>
+              </Button>
+              <p className="flex items-center gap-3 text-caption text-fg-faint" aria-hidden>
+                <span className="h-px flex-1 bg-line" />
+                or
+                <span className="h-px flex-1 bg-line" />
+              </p>
+            </>
           )}
-          <form onSubmit={sendLink} className="flex flex-col gap-2 sm:flex-row">
+          <form onSubmit={sendLink} className="flex flex-col gap-2">
             <label htmlFor={emailId} className="sr-only">
               Email
             </label>
             <Input
               id={emailId}
               type="email"
+              shape="pill"
               required
               autoComplete="email"
               placeholder="you@university.ac.uk"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="sm:flex-1"
             />
-            <Button type="submit" variant={google ? "secondary" : "primary"} pending={state === "sending"}>
+            <Button type="submit" variant="primary" pending={state === "sending"}>
               Email me a link
             </Button>
           </form>
@@ -73,6 +82,17 @@ export function SignInPanel({ reason, callbackURL, google, onClose, look = "card
           )}
         </div>
       )}
+      <Text size="body-sm" tone="faint" className="mt-4">
+        By signing in, you agree to our{" "}
+        <Link href="/terms" className="underline hover:text-fg">
+          Terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="underline hover:text-fg">
+          Privacy Policy
+        </Link>
+        .
+      </Text>
       {onClose && (
         <TextButton tone="subtle" onClick={onClose} className="mt-3">
           Not now

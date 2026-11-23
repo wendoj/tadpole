@@ -94,6 +94,20 @@
       "note": "Native checkbox with a drawn box; plain or card look (from BoardUI)."
     },
     {
+      "id": "menu",
+      "name": "Menu",
+      "source": "src/components/ui/menu.tsx",
+      "status": "stable",
+      "note": "Popover of actions under a trigger: the account menu."
+    },
+    {
+      "id": "select",
+      "name": "Select",
+      "source": "src/components/ui/select.tsx",
+      "status": "stable",
+      "note": "Native select in the pill shape, with an optional leading glyph: status, type and sort."
+    },
+    {
       "id": "switch",
       "name": "Switch",
       "source": "src/components/ui/switch.tsx",

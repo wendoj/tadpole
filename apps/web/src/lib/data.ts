@@ -1,5 +1,6 @@
 import "server-only";
 import { MatchReasons, Profile } from "@tadpole/schema";
+import type { TrackStatus } from "./kinds";
 import { getDb } from "./server";
 
 const pg = () => getDb().$client;
@@ -7,48 +8,74 @@ const pg = () => getDb().$client;
 export type MatchRow = {
   jobId: string;
   title: string;
+  companyId: string;
   company: string;
+  hasLogo: boolean;
   opportunityType: string;
   locations: string[];
   closesAt: Date | null;
   rolling: boolean;
+  postedAt: Date | null;
   firstSeenAt: Date;
   llmScore: number | null;
   reasons: MatchReasons | null;
   saved: boolean;
+  status: TrackStatus;
 };
 
+/**
+ * Every role on the student's board: current matches, plus roles they applied to or turned down,
+ * which matching stops returning (spec §7.2 filters) but the student still wants to see.
+ */
 export async function getMatches(userId: string): Promise<MatchRow[]> {
   const { rows } = await pg().query(
-    `SELECT m.job_id, j.title, c.name AS company, j.opportunity_type, j.locations_raw, j.closes_at, j.rolling,
-            j.first_seen_at, m.llm_score, m.reasons, (s.job_id IS NOT NULL) AS saved
-     FROM matches m JOIN jobs j ON j.id = m.job_id JOIN companies c ON c.id = j.company_id
-     LEFT JOIN saved_jobs s ON s.user_id = m.user_id AND s.job_id = m.job_id
-     WHERE m.user_id = $1 AND j.status = 'open'
-     ORDER BY m.llm_score DESC NULLS LAST, m.hybrid_score DESC
-     LIMIT 200`,
+    `WITH mine AS (
+       SELECT job_id FROM matches WHERE user_id = $1
+       UNION SELECT job_id FROM applications WHERE user_id = $1
+       UNION SELECT job_id FROM match_feedback WHERE user_id = $1 AND signal = -1)
+     SELECT j.id AS job_id, j.title, c.id AS company_id, c.name AS company, c.domain IS NOT NULL AS has_logo,
+            j.opportunity_type, j.locations_raw, j.closes_at, j.rolling, j.posted_at, j.first_seen_at,
+            m.llm_score, m.reasons, (s.job_id IS NOT NULL) AS saved,
+            CASE WHEN a.job_id IS NOT NULL THEN 'applied' WHEN f.job_id IS NOT NULL THEN 'not_for_me'
+                 ELSE 'not_applied' END AS status
+     FROM mine JOIN jobs j ON j.id = mine.job_id JOIN companies c ON c.id = j.company_id
+     LEFT JOIN matches m ON m.user_id = $1 AND m.job_id = j.id
+     LEFT JOIN saved_jobs s ON s.user_id = $1 AND s.job_id = j.id
+     LEFT JOIN applications a ON a.user_id = $1 AND a.job_id = j.id
+     LEFT JOIN match_feedback f ON f.user_id = $1 AND f.job_id = j.id AND f.signal = -1
+     WHERE j.status = 'open' OR a.job_id IS NOT NULL
+     ORDER BY m.llm_score DESC NULLS LAST, m.hybrid_score DESC NULLS LAST, j.first_seen_at DESC
+     LIMIT 300`,
     [userId],
   );
   return rows.map((r) => ({
     jobId: r.job_id,
     title: r.title,
+    companyId: r.company_id,
     company: r.company,
+    hasLogo: r.has_logo,
     opportunityType: r.opportunity_type,
     locations: r.locations_raw,
     closesAt: r.closes_at,
     rolling: r.rolling,
+    postedAt: r.posted_at,
     firstSeenAt: r.first_seen_at,
     llmScore: r.llm_score,
     reasons: r.reasons ? MatchReasons.parse(r.reasons) : null,
     saved: r.saved,
+    status: r.status,
   }));
 }
 
-/** Reasons still to come for the top 20, so the page knows whether to keep refreshing. */
+/**
+ * Reasons still to come for the top 20 just after the profile changed, so the page knows whether to
+ * keep refreshing. Reasons for jobs found later wait for the daily rerank_user, so they don't count.
+ */
 export async function pendingReasons(userId: string): Promise<number> {
   const { rows } = await pg().query(
     `SELECT count(*) FILTER (WHERE llm_score IS NULL)::int AS n FROM (
-       SELECT llm_score FROM matches WHERE user_id = $1 ORDER BY hybrid_score DESC LIMIT 20) t`,
+       SELECT llm_score FROM matches WHERE user_id = $1 ORDER BY hybrid_score DESC LIMIT 20) t
+     WHERE EXISTS (SELECT 1 FROM profiles WHERE user_id = $1 AND updated_at > now() - interval '10 minutes')`,
     [userId],
   );
   return rows[0]?.n ?? 0;
@@ -100,20 +127,6 @@ export async function getCvStatus(userId: string, cvId: string) {
     profileReady: Boolean(r.has_profile),
     confirmed: Boolean(r.confirmed),
   };
-}
-
-/** Header clock chip: the student's own next deadline, saved roles first. */
-export async function nextDeadline(userId: string) {
-  const { rows } = await pg().query(
-    `SELECT j.title, c.name AS company, j.closes_at
-     FROM matches m JOIN jobs j ON j.id = m.job_id JOIN companies c ON c.id = j.company_id
-     LEFT JOIN saved_jobs s ON s.user_id = m.user_id AND s.job_id = m.job_id
-     WHERE m.user_id = $1 AND j.status = 'open' AND j.closes_at > now()
-     ORDER BY (s.job_id IS NULL), j.closes_at LIMIT 1`,
-    [userId],
-  );
-  const r = rows[0];
-  return r ? { title: r.title as string, company: r.company as string, closesAt: r.closes_at as Date } : null;
 }
 
 /** M2 spec §2.6: ask once, on the next visit, about one role the student clicked through to. */

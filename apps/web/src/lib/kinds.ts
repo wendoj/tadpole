@@ -42,6 +42,18 @@ export function deadlineText(closesAt: Date | null, rolling: boolean, now = new 
   return `Closes ${dateFmt.format(closesAt)}, ${when}`;
 }
 
+const yearFmt = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Europe/London",
+});
+/** "3 Nov", with the year only when it isn't this year's. Tabular numerals are applied by the caller. */
+export function shortDate(at: Date, now: number | Date = new Date()): string {
+  const fmt = at.getUTCFullYear() === new Date(now).getUTCFullYear() ? dateFmt : yearFmt;
+  return fmt.format(at);
+}
+
 const HOUR = 3_600_000;
 
 export function opened(firstSeenAt: Date, now: number) {
@@ -73,3 +85,12 @@ export function updatedAgo(at: Date | null, now: number) {
   const hours = Math.round(minutes / 60);
   return hours === 1 ? "1 hour ago" : `${hours} hours ago`;
 }
+
+/** The student's own state for a role. Applied and not-for-me roles stay on the board as a record. */
+export const TRACK_STATUSES = ["not_applied", "applied", "not_for_me"] as const;
+export type TrackStatus = (typeof TRACK_STATUSES)[number];
+export const trackLabel: Record<TrackStatus, string> = {
+  not_applied: "Not applied",
+  applied: "Applied",
+  not_for_me: "Not for me",
+};

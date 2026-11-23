@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { currentUser } from "@/lib/auth";
+import { TRACK_STATUSES, type TrackStatus } from "@/lib/kinds";
 import { GB_WORK_STATUSES, UK_PLACES } from "@/lib/places";
 import { getDb } from "@/lib/server";
 
@@ -94,6 +95,50 @@ export async function toggleSave(jobId: string, save: boolean): Promise<AccountA
   return { ok: true };
 }
 
+/**
+ * The student's own status for a role. Applied is a manual application record; not for me is a
+ * thumbs-down, which also keeps the role out of future matching (spec §7.2).
+ */
+export async function setStatus(jobId: string, status: TrackStatus): Promise<AccountAction> {
+  const user = await currentUser();
+  if (!user || user.isAnonymous) return { needsAccount: true };
+  if (!TRACK_STATUSES.includes(status)) throw new Error(`unknown status ${status}`);
+  const client = await pg().connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(`DELETE FROM match_feedback WHERE user_id = $1 AND job_id = $2 AND signal = -1`, [
+      user.id,
+      jobId,
+    ]);
+    if (status !== "applied") {
+      await client.query(
+        `DELETE FROM applications WHERE user_id = $1 AND job_id = $2 AND mode = 'manual' AND status = 'submitted'`,
+        [user.id, jobId],
+      );
+    }
+    if (status === "applied") {
+      await client.query(
+        `INSERT INTO applications (id, user_id, job_id, mode, status, submitted_at)
+         VALUES (gen_random_uuid()::text, $1, $2, 'manual', 'submitted', now()) ON CONFLICT DO NOTHING`,
+        [user.id, jobId],
+      );
+    } else if (status === "not_for_me") {
+      await client.query(
+        `INSERT INTO match_feedback (user_id, job_id, signal) VALUES ($1, $2, -1)
+         ON CONFLICT (user_id, job_id) DO UPDATE SET signal = -1`,
+        [user.id, jobId],
+      );
+    }
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+  revalidatePath("/matches");
+  return { ok: true };
+}
 export async function setAlerts(on: boolean): Promise<AccountAction> {
   const user = await currentUser();
   if (!user || user.isAnonymous) return { needsAccount: true };

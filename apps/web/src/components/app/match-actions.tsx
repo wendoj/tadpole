@@ -1,8 +1,9 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { answerApplied, setAlerts, toggleSave } from "@/app/actions";
-import { Button, Switch, Text } from "@/components/ui";
+import { answerApplied, setAlerts, setStatus, toggleSave } from "@/app/actions";
+import { Button, Select, Switch, Text } from "@/components/ui";
+import { TRACK_STATUSES, type TrackStatus, trackLabel } from "@/lib/kinds";
 import { SignInPanel } from "./sign-in-panel";
 
 type Signup = { reason: string; next: string } | null;
@@ -38,17 +39,43 @@ export function SaveButton({ jobId, saved }: { jobId: string; saved: boolean }) 
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     });
-  if (saved) {
-    return (
-      <Button icon="check" pending={pending} onClick={toggle} label="Saved. Remove from saved roles">
-        Saved
-      </Button>
-    );
-  }
   return (
-    <Button pending={pending} onClick={toggle}>
-      Save
-    </Button>
+    <Button
+      size="icon"
+      icon="bookmark"
+      iconFilled={saved}
+      pending={pending}
+      onClick={toggle}
+      label={saved ? "Saved. Remove from saved roles" : "Save this role"}
+    />
+  );
+}
+const statusOptions = TRACK_STATUSES.map((value) => ({ value, label: trackLabel[value] }));
+/** The student's own status for a role, after Trackr's "My status" column. */
+export function StatusSelect({ jobId, status }: { jobId: string; status: TrackStatus }) {
+  const [pending, start] = useTransition();
+  return (
+    <Select
+      label="Your status for this role"
+      value={status}
+      options={statusOptions}
+      icon={status === "applied" ? "check" : status === "not_for_me" ? "close" : undefined}
+      tone={status === "applied" ? "ok" : status === "not_for_me" ? "subtle" : "default"}
+      pending={pending}
+      className="w-36"
+      onChange={(next) =>
+        start(async () => {
+          const r = await setStatus(jobId, next);
+          if (r.needsAccount) {
+            openSignup({
+              reason: "Track your applications in your account",
+              next: `/matches?then=status:${encodeURIComponent(jobId)}:${next}`,
+            });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        })
+      }
+    />
   );
 }
 
@@ -78,9 +105,11 @@ export function ResumeAfterSignup({ then }: { then?: string }) {
   const router = useRouter();
   useEffect(() => {
     if (!then) return;
-    const [kind, id] = then.split(":");
+    const [kind, id, value] = then.split(":");
     const done = () => router.replace("/matches");
     if (kind === "save" && id) void toggleSave(id, true).then(done);
+    else if (kind === "status" && id && TRACK_STATUSES.includes(value as TrackStatus))
+      void setStatus(id, value as TrackStatus).then(done);
     else if (kind === "alerts") void setAlerts(true).then(done);
   }, [then, router]);
   return null;

@@ -1,206 +1,148 @@
 "use client";
 import { useMemo, useState } from "react";
-import { cx, Heading, Meta, Panel, Segmented, StatTabs, Text, TypeSwatch } from "@/components/ui";
+import { cx, Heading, Input, Panel, Segmented, Select, Text } from "@/components/ui";
 import type { MatchRow } from "@/lib/data";
 import { kindOf } from "@/lib/kinds";
-import { AlertsToggle, SaveButton } from "./match-actions";
-import { MatchItem, placeNames } from "./match-card";
+import { BoardRow, COLUMNS } from "./board-row";
 
 const DAY = 86_400_000;
-
 const VIEWS = [
-  { id: "all", label: "All matches", test: () => true },
-  {
-    id: "new",
-    label: "New today",
-    test: (m: MatchRow, now: number) => now - new Date(m.firstSeenAt).getTime() < DAY,
-  },
-  {
-    id: "closing",
-    label: "Closing in 7 days",
-    test: (m: MatchRow, now: number) => m.closesAt !== null && new Date(m.closesAt).getTime() - now < 7 * DAY,
-  },
-  { id: "saved", label: "Saved", test: (m: MatchRow) => m.saved },
+  { id: "review", label: "To review", test: (m: MatchRow) => m.status === "not_applied" },
+  { id: "saved", label: "Saved", test: (m: MatchRow) => m.saved && m.status !== "not_for_me" },
+  { id: "applied", label: "Applied", test: (m: MatchRow) => m.status === "applied" },
+  { id: "hidden", label: "Not for me", test: (m: MatchRow) => m.status === "not_for_me" },
 ] as const;
 type ViewId = (typeof VIEWS)[number]["id"];
-
+const EMPTY: Record<ViewId, { title: string; body: string }> = {
+  review: {
+    title: "Nothing new to review",
+    body: "New roles that fit your CV appear here as soon as we find them.",
+  },
+  saved: { title: "Nothing saved yet", body: "Save a role and it stays here until it closes." },
+  applied: { title: "No applications yet", body: "Set a role to Applied and it's tracked here." },
+  hidden: { title: "Nothing hidden", body: "Roles you mark Not for me move here and stop being matched." },
+};
 const KINDS = [
-  { label: "All types", kind: null },
-  { label: "Internships", kind: "internship" },
-  { label: "Placements", kind: "placement" },
-  { label: "Spring weeks", kind: "spring-week" },
-  { label: "Grad schemes", kind: "graduate" },
+  { value: "all", label: "All types" },
+  { value: "internship", label: "Internships" },
+  { value: "placement", label: "Placements" },
+  { value: "spring-week", label: "Spring weeks" },
+  { value: "graduate", label: "Grad schemes" },
 ] as const;
-type KindLabel = (typeof KINDS)[number]["label"];
-
-const dayFmt = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  timeZone: "Europe/London",
-});
-
-/** Every deadline on one axis, from today to the last close date (DESIGN.md, time ruler). */
-function DeadlineRuler({ matches, now }: { matches: MatchRow[]; now: number }) {
-  const closing = matches
-    .filter((m) => m.closesAt && new Date(m.closesAt).getTime() > now)
-    .sort((a, b) => new Date(a.closesAt as Date).getTime() - new Date(b.closesAt as Date).getTime())
-    .slice(0, 6);
-  if (closing.length === 0) return null;
-  const end = new Date(closing[closing.length - 1]?.closesAt as Date).getTime();
-  const span = Math.max(end - now, DAY);
-  return (
-    <Panel as="section" inset="md">
-      <div className="flex items-baseline justify-between gap-3">
-        <Heading as="h2" size="heading">
-          Closing soonest
-        </Heading>
-        <Meta tone="faint" weight="regular" className="font-mono tabular-nums">
-          Today → {dayFmt.format(end)}
-        </Meta>
-      </div>
-      <ul className="mt-4 flex flex-col gap-3.5">
-        {closing.map((m) => {
-          const at = new Date(m.closesAt as Date).getTime();
-          const days = Math.ceil((at - now) / DAY);
-          return (
-            <li key={m.jobId}>
-              <div className="flex items-baseline justify-between gap-3">
-                <Text size="body-sm" weight="medium" className="min-w-0 truncate">
-                  {m.company}
-                  <span className="font-normal text-fg-subtle"> · {m.title}</span>
-                </Text>
-                <span
-                  className={cx(
-                    "shrink-0 font-mono text-caption tabular-nums",
-                    days <= 3 ? "text-fg-warn" : "text-fg-subtle",
-                  )}
-                >
-                  {dayFmt.format(at)}
-                </span>
-              </div>
-              <div className="mt-1.5 flex rounded-full bg-surface-sunken">
-                <div className="flex" style={{ width: `${Math.max(4, ((at - now) / span) * 100)}%` }}>
-                  <TypeSwatch kind={kindOf(m.opportunityType)} shape="bar" decorative className="w-full" />
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </Panel>
-  );
-}
-
+type Kind = (typeof KINDS)[number]["value"];
+const SORTS = [
+  { value: "fit", label: "Best fit" },
+  { value: "closing", label: "Closing soonest" },
+  { value: "newest", label: "Newest" },
+] as const;
+type Sort = (typeof SORTS)[number]["value"];
+const time = (d: Date | null) => (d ? new Date(d).getTime() : null);
+const opened = (m: MatchRow) => new Date(m.postedAt ?? m.firstSeenAt).getTime();
+const sorters: Record<Sort, ((a: MatchRow, b: MatchRow) => number) | null> = {
+  fit: null,
+  closing: (a, b) =>
+    (time(a.closesAt) ?? Number.POSITIVE_INFINITY) - (time(b.closesAt) ?? Number.POSITIVE_INFINITY),
+  newest: (a, b) => opened(b) - opened(a),
+};
 export function MatchBoard({
   matches,
   pending,
   now,
-  alerts,
 }: {
   matches: MatchRow[];
   pending: number;
-  /** Server time, so the counts match between the server render and hydration. */
+  /** Server time, so freshness matches between the server render and hydration. */
   now: number;
-  alerts: boolean;
 }) {
-  const [view, setView] = useState<ViewId>("all");
-  const [kindLabel, setKindLabel] = useState<KindLabel>("All types");
-
+  const [view, setView] = useState<ViewId>("review");
+  const [kind, setKind] = useState<Kind>("all");
+  const [sort, setSort] = useState<Sort>("fit");
+  const [query, setQuery] = useState("");
   const counts = useMemo(
     () =>
-      Object.fromEntries(VIEWS.map((v) => [v.id, matches.filter((m) => v.test(m, now)).length])) as Record<
-        ViewId,
-        number
-      >,
-    [matches, now],
+      Object.fromEntries(VIEWS.map((v) => [v.id, matches.filter(v.test).length])) as Record<ViewId, number>,
+    [matches],
   );
   const kinds = KINDS.filter(
-    (k) => k.kind === null || matches.some((m) => kindOf(m.opportunityType) === k.kind),
+    (k) => k.value === "all" || matches.some((m) => kindOf(m.opportunityType) === k.value),
   );
-  const kind = KINDS.find((k) => k.label === kindLabel)?.kind ?? null;
   const viewTest = VIEWS.find((v) => v.id === view)?.test ?? (() => true);
+  const q = query.trim().toLowerCase();
   const shown = matches.filter(
-    (m) => viewTest(m, now) && (kind === null || kindOf(m.opportunityType) === kind),
+    (m) =>
+      viewTest(m) &&
+      (kind === "all" || kindOf(m.opportunityType) === kind) &&
+      (!q || m.title.toLowerCase().includes(q) || m.company.toLowerCase().includes(q)),
   );
-
+  const sorter = sorters[sort];
+  if (sorter) shown.sort(sorter);
+  const fresh = matches.filter((m) => now - new Date(m.firstSeenAt).getTime() < DAY).length;
+  const viewLabels = VIEWS.map((v) => `${v.label} ${counts[v.id]}`);
+  const header = "text-caption font-medium text-fg-subtle";
   return (
-    <div className="flex flex-col gap-6">
-      <StatTabs
-        label="Show"
-        options={VIEWS.map((v) => ({ id: v.id, label: v.label, count: counts[v.id] }))}
-        value={view}
-        onChange={setView}
-      />
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="-mx-1 max-w-full overflow-x-auto px-1">
+          <Segmented
+            className="w-max"
+            label="Show"
+            options={viewLabels}
+            value={viewLabels[VIEWS.findIndex((v) => v.id === view)] ?? ""}
+            onChange={(label) => setView(VIEWS[viewLabels.indexOf(label)]?.id ?? "review")}
+          />
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <Input
+            type="search"
+            shape="pill"
+            icon="search"
+            aria-label="Search roles or employers"
+            placeholder="Search roles"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="min-w-0 flex-1 sm:w-64 sm:flex-none"
+          />
+          {kinds.length > 2 && <Select label="Type" value={kind} options={kinds} onChange={setKind} />}
+          <Select label="Sort by" value={sort} options={SORTS} onChange={setSort} icon="list" />
+        </div>
+      </div>
       <p className="sr-only" aria-live="polite">
         {shown.length} {shown.length === 1 ? "role" : "roles"} shown
       </p>
-      <div className="grid gap-6 xl:grid-cols-3 xl:items-start">
-        <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
-          {kinds.length > 2 && (
-            <Segmented
-              label="Filter by type"
-              look="chips"
-              options={kinds.map((k) => k.label)}
-              value={kindLabel}
-              onChange={setKindLabel}
-            />
-          )}
-          {shown.length === 0 ? (
-            <Panel inset="lg">
-              <Heading as="h2" size="heading">
-                {view === "saved" ? "Nothing saved yet" : "Nothing here right now"}
-              </Heading>
-              <Text tone="subtle" className="mt-1" measure>
-                {view === "saved"
-                  ? "Save a role and it stays here, with its deadline, until it closes."
-                  : "Try another view or type. New roles appear here as soon as we find them."}
-              </Text>
-            </Panel>
-          ) : (
-            <Panel>
-              <ul>
-                {shown.map((m, i) => (
-                  <MatchItem
-                    key={m.jobId}
-                    match={m}
-                    now={now}
-                    markNew={counts.new < matches.length}
-                    awaitingReason={i < 20 && pending > 0}
-                  >
-                    <SaveButton jobId={m.jobId} saved={m.saved} />
-                  </MatchItem>
-                ))}
-              </ul>
-            </Panel>
-          )}
-        </div>
-        <aside className="flex flex-col gap-4 xl:sticky xl:top-6">
-          <Panel inset="md">
-            <AlertsToggle on={alerts} />
-          </Panel>
-          <DeadlineRuler matches={matches} now={now} />
-          <Panel inset="md">
-            <Heading as="h2" size="heading">
-              Where these come from
-            </Heading>
-            <Text size="body-sm" tone="subtle" className="mt-1">
-              Employers' own job boards, checked several times a day. We cover tech, quant and some finance
-              today. Banks and the Big 4 come next.
-            </Text>
-            <Meta tone="faint" weight="regular" className="mt-3">
-              {employerLine(matches)}
-            </Meta>
-          </Panel>
-        </aside>
-      </div>
+      {shown.length === 0 ? (
+        <Panel inset="lg">
+          <Heading as="h2" size="heading">
+            {q || kind !== "all" ? "No roles match that" : EMPTY[view].title}
+          </Heading>
+          <Text tone="subtle" className="mt-1" measure>
+            {q || kind !== "all" ? "Try another search or type." : EMPTY[view].body}
+          </Text>
+        </Panel>
+      ) : (
+        <Panel>
+          <div
+            aria-hidden
+            className="hidden grid-cols-12 gap-x-4 border-b border-line bg-surface-sunken px-5 py-2.5 xl:grid"
+          >
+            <span className={cx(header, COLUMNS.company)}>Employer</span>
+            <span className={cx(header, COLUMNS.role)}>Role</span>
+            <span className={cx(header, COLUMNS.opened)}>Opened</span>
+            <span className={cx(header, COLUMNS.closes)}>Closes</span>
+            <span className={cx(header, COLUMNS.actions)}>Status</span>
+          </div>
+          <ul>
+            {shown.map((m) => (
+              <BoardRow
+                key={m.jobId}
+                match={m}
+                now={now}
+                markNew={fresh < matches.length}
+                awaitingReason={pending > 0 && m.status === "not_applied"}
+              />
+            ))}
+          </ul>
+        </Panel>
+      )}
     </div>
   );
-}
-
-function employerLine(matches: MatchRow[]) {
-  const employers = new Set(matches.map((m) => m.company)).size;
-  const tally = new Map<string, number>();
-  for (const m of matches) for (const c of placeNames(m.locations)) tally.set(c, (tally.get(c) ?? 0) + 1);
-  const city = [...tally.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-  return `${employers} ${employers === 1 ? "employer" : "employers"} in your matches${city ? `, most in ${city}` : ""}.`;
 }

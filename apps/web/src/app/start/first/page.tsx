@@ -16,15 +16,16 @@ export default async function FirstMatchPage() {
   if (!state?.confirmed) redirect("/start/confirm");
 
   const matches = await getMatches(user.id);
-  const best = matches[0];
+  const open = matches.filter((m) => m.status === "not_applied");
+  const best = open[0];
   return (
     <>
-      <AppHeader account={user} />
+      <AppHeader />
       <main className="mx-auto max-w-2xl px-4 py-12 md:py-16">
         {best ? (
           <>
             <RefreshWhilePending pending={best.reasons ? 0 : 1} />
-            <FirstMatchCard match={best} total={matches.length} />
+            <FirstMatchCard match={best} total={open.length} />
           </>
         ) : (
           <>

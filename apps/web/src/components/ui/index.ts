@@ -1,4 +1,4 @@
-export { Badge } from "./badge";
+export { Badge, BadgeToggle } from "./badge";
 export { Button, TextButton } from "./button";
 export { type ButtonSize, type ButtonVariant, buttonClasses } from "./button-classes";
 export { Checkbox } from "./checkbox";
@@ -6,7 +6,9 @@ export { cx } from "./cx";
 export { Icon, type IconName } from "./icon";
 export { InlineAlert } from "./inline-alert";
 export { Input } from "./input";
+export { Menu, type MenuItem } from "./menu";
 export { Segmented } from "./segmented";
+export { Select } from "./select";
 export { StatTabs } from "./stat-tabs";
 export { Status, type StatusKind } from "./status";
 export { Panel, StatementCard } from "./surface";

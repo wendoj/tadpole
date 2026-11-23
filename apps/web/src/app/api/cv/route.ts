@@ -23,17 +23,22 @@ export async function POST(req: Request) {
 
   const form = await req.formData().catch(() => null);
   const fields = UploadFields.safeParse({
-    ageConfirmed: form?.get("ageConfirmed"),
     sectors: form?.get("sectors") ?? "",
     turnstileToken: form?.get("turnstileToken") ?? "",
   });
-  if (!fields.success) return fail("age_not_confirmed");
+  if (!fields.success) return fail("invalid_fields");
   const file = form?.get("cv");
   if (!(file instanceof File)) return fail("not_a_pdf");
   if (file.size > MAX_CV_BYTES) return fail("too_large");
 
   const ip = clientIp(req.headers);
-  if (!(await verifyTurnstile(fields.data.turnstileToken, ip, process.env.TURNSTILE_SECRET))) {
+  if (
+    !(await verifyTurnstile(fields.data.turnstileToken, ip, {
+      secret: process.env.TURNSTILE_SECRET,
+      hostnames: process.env.TURNSTILE_HOSTNAMES,
+      production: process.env.NODE_ENV === "production",
+    }))
+  ) {
     return fail("turnstile_failed");
   }
 
@@ -73,10 +78,7 @@ export async function POST(req: Request) {
       fields.data.sectors,
     ]);
   }
-  await pg.query(
-    `UPDATE "user" SET age_confirmed_at = COALESCE(age_confirmed_at, now()), last_active_at = now() WHERE id = $1`,
-    [user.id],
-  );
+  await pg.query(`UPDATE "user" SET last_active_at = now() WHERE id = $1`, [user.id]);
   await pg.query(
     `SELECT graphile_worker.add_job('profile_build', json_build_object('userId', $1::text, 'cvId', $2::text),
        job_key => 'profile:' || $2::text)`,

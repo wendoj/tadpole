@@ -1,9 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { Checkbox, cx, Heading, Icon, InlineAlert, Meta, Text } from "@/components/ui";
+import { cx, Heading, Icon, InlineAlert, Text } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
+import { TURNSTILE_ACTION } from "@/lib/turnstile-action";
 import { turnstileToken } from "./turnstile";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -13,34 +13,25 @@ const ERRORS: Record<string, string> = {
   too_large: "That PDF is over 5 MB. Export a smaller copy and try again.",
   rate_limited: "You've uploaded 3 CVs today. Try again tomorrow.",
   turnstile_failed: "We couldn't check you're a person. Reload the page and try again.",
-  age_not_confirmed: "Tick the box to confirm you're 18 or over, and we'll start straight away.",
 };
 
-/** M2 spec §2.1: 18+, then the CV. Signing up waits until the student wants to save or get alerts. */
+/** M2 spec §2.1: the CV first. Signing up waits until the student wants to save or get alerts. */
 export function StartForm({ siteKey }: { siteKey?: string }) {
   const router = useRouter();
   const ids = { file: useId(), error: useId() };
   const turnstileBox = useRef<HTMLDivElement>(null);
-  const [adult, setAdult] = useState(false);
-  const [held, setHeld] = useState<File>();
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
-  async function upload(file: File | undefined, isAdult = adult) {
+  async function upload(file: File | undefined) {
     setError(undefined);
     if (!file || busy) return;
     if (file.type && file.type !== "application/pdf") return setError(ERRORS.not_a_pdf);
     if (file.size > MAX_BYTES) return setError(ERRORS.too_large);
-    // Keep the file and start once the box is ticked, so nobody has to choose it twice.
-    if (!isAdult) {
-      setHeld(file);
-      return setError(ERRORS.age_not_confirmed);
-    }
-    setHeld(undefined);
     setBusy(true);
     try {
-      const token = await turnstileToken(siteKey, turnstileBox.current as HTMLElement);
+      const token = await turnstileToken(siteKey, turnstileBox.current as HTMLElement, TURNSTILE_ACTION);
       const session = await authClient.getSession();
       if (!session.data) {
         const anon = await authClient.signIn.anonymous();
@@ -48,7 +39,6 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
       }
       const body = new FormData();
       body.set("cv", file);
-      body.set("ageConfirmed", "yes");
       body.set("sectors", "");
       body.set("turnstileToken", token);
       const res = await fetch("/api/cv", { method: "POST", body });
@@ -93,20 +83,18 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
             dragging || busy ? "bg-selected text-fg-inverse" : "bg-surface-tint text-fg-link",
           )}
         >
-          <Icon name={held ? "doc" : "upload"} className="size-7" />
+          <Icon name="upload" className="size-7" />
         </span>
         <div className="min-w-0 max-w-full">
-          <Heading as="p" size="statement" className={cx(held && "truncate")}>
-            {busy ? "Reading your file" : held ? held.name : dragging ? "Drop it" : "Drop your CV here"}
+          <Heading as="p" size="statement">
+            {busy ? "Reading your file" : dragging ? "Drop it" : "Drop your CV here"}
           </Heading>
           <Text tone="subtle" className="mt-1">
             {busy
               ? "This takes a few seconds."
-              : held
-                ? "Tick the box below and we'll start."
-                : dragging
-                  ? "We'll start reading as soon as you let go."
-                  : "or click to choose one. PDF, up to 5 MB."}
+              : dragging
+                ? "We'll start reading as soon as you let go."
+                : "or click to choose one. PDF, up to 5 MB."}
           </Text>
         </div>
         {busy && (
@@ -124,27 +112,6 @@ export function StartForm({ siteKey }: { siteKey?: string }) {
           onChange={(e) => void upload(e.target.files?.[0])}
         />
       </label>
-      <Checkbox
-        checked={adult}
-        invalid={Boolean(held) && !adult}
-        onChange={(next) => {
-          setAdult(next);
-          if (next && held) void upload(held, true);
-        }}
-      >
-        I'm 18 or over
-      </Checkbox>
-      <Meta tone="subtle" weight="regular">
-        By uploading you agree to our{" "}
-        <Link href="/terms" className="underline underline-offset-2 hover:text-fg">
-          terms
-        </Link>{" "}
-        and{" "}
-        <Link href="/privacy" className="underline underline-offset-2 hover:text-fg">
-          privacy notice
-        </Link>
-        .
-      </Meta>
       <div ref={turnstileBox} />
       {error && <InlineAlert id={ids.error}>{error}</InlineAlert>}
     </div>
