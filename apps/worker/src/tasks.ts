@@ -5,6 +5,8 @@ import type { Task, TaskList } from "graphile-worker";
 import { defineTask, notYet } from "./defineTask.ts";
 import { type SendEmail, sendEmail } from "./email.ts";
 import type { Embedder } from "./embed.ts";
+import { alertsDeadlines } from "./tasks/alertsDeadlines.ts";
+import { digestDaily } from "./tasks/digestDaily.ts";
 import { jobEmbed } from "./tasks/jobEmbed.ts";
 import { jobEnrich } from "./tasks/jobEnrich.ts";
 import { matchJob } from "./tasks/matchJob.ts";
@@ -37,8 +39,11 @@ export function createTaskList(deps: Deps): Partial<Record<TaskName, Task>> & Ta
     apply_verify: defineTask("apply_verify", notYet("apply_verify", "M6")),
     apply_generate: defineTask("apply_generate", notYet("apply_generate", "M4")),
     apply_submit: defineTask("apply_submit", notYet("apply_submit", "M6")),
-    digest_daily: defineTask("digest_daily", notYet("digest_daily", "M3")),
-    alerts_deadlines: defineTask("alerts_deadlines", notYet("alerts_deadlines", "M3")),
+    digest_daily: defineTask("digest_daily", digestDaily({ sendEmail: deps.sendEmail ?? sendEmail })),
+    alerts_deadlines: defineTask(
+      "alerts_deadlines",
+      alertsDeadlines({ sendEmail: deps.sendEmail ?? sendEmail }),
+    ),
     retention_sweep: deps.blobs
       ? defineTask(
           "retention_sweep",
