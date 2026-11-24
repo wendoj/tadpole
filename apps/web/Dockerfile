@@ -32,5 +32,7 @@ COPY --from=build --chown=node:node /repo/apps/web/.next/static ./apps/web/.next
 COPY --from=migrator --chown=node:node /repo /migrator
 USER node
 EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 # Web is the only service that runs the Drizzle migrations (spec §11.1).
 CMD ["sh", "-c", "node /migrator/packages/db/src/migrate.ts && node apps/web/server.js"]
