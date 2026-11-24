@@ -31,7 +31,7 @@ Check: run a manual backup and see the file in the R2 bucket.
 
 ## 4. Applications
 
-Create each as an Application from GitHub `wendoj/tadpole`, branch `main`, build type Dockerfile, build path `/` (the repo root), auto-deploy on. The Docker context must be the repo root too: every Dockerfile prunes the monorepo with turbo, which fails with "Missing `packageManager` field" if it only sees one app's folder. Use the internal Postgres URL Dokploy shows for `DATABASE_URL`.
+Create `worker` and `crawler` as Applications from GitHub `wendoj/tadpole`, branch `main`, build type Dockerfile, build path `/` (the repo root), auto-deploy on. The Docker context must be the repo root too: every Dockerfile prunes the monorepo with turbo, which fails with "Missing `packageManager` field" if it only sees one app's folder. Use the internal Postgres URL Dokploy shows for `DATABASE_URL`.
 
 | Service   | Dockerfile                    | Domain / port                                 |
 | --------- | ----------------------------- | --------------------------------------------- |
@@ -42,6 +42,29 @@ Create each as an Application from GitHub `wendoj/tadpole`, branch `main`, build
 `applybot` waits for M6.
 
 Deploy `web` first: it is the only service that runs the Drizzle migrations (spec §11.1).
+
+### Web from Docker Hub
+
+Building `web` on the box freezes it, so CI builds the arm64 image and Dokploy only pulls it. The `publish-web` job in `.github/workflows/ci.yml` runs on every push to `main` after the checks pass. It pushes `wendyj/prodpod:tadpole-web` and `wendyj/prodpod:tadpole-web-<commit sha>`.
+
+1. Docker Hub: create an access token with Read & Write on `wendyj/prodpod` for CI, and a Read-only one for Dokploy.
+2. GitHub → `wendoj/tadpole` → Settings → Secrets and variables → Actions:
+   - Variables: `DOCKERHUB_USERNAME=wendyj`, `TURNSTILE_SITE_KEY=<the Turnstile site key>`. CI bakes the site key into the build, because the landing page is prerendered. The job fails if it is missing.
+   - Secret: `DOCKERHUB_TOKEN=<the Read & Write token>`.
+3. Dokploy → Settings → Registry: add Docker Hub with user `wendyj` and the Read-only token.
+4. `web` → General → Provider: Docker, image `wendyj/prodpod:tadpole-web`, registry Docker Hub. Turn auto-deploy on.
+5. `web` → Deployments: copy the Webhook URL. In Docker Hub → `wendyj/prodpod` → Webhooks, add it. Dokploy deploys only when the pushed tag is `tadpole-web`, so the commit-sha tag doesn't trigger a second deploy.
+6. `web` → Advanced → Cluster Settings → Swarm Settings → Update Config:
+
+   ```json
+   { "Parallelism": 1, "Delay": 10000000000, "FailureAction": "rollback", "Order": "start-first" }
+   ```
+
+   Leave Health Check empty: the image's `HEALTHCHECK` already polls `/api/health` every 30 s, with a 60 s start period for the migrations. Swarm starts the new container, waits until it is healthy, then stops the old one. If the new one never becomes healthy, Swarm rolls back. Migrations still run while the old container serves, so they must stay backwards compatible.
+
+To roll back by hand, set the image to `wendyj/prodpod:tadpole-web-<older sha>` and deploy.
+
+Check: push to `main`, wait for `publish-web` to go green, and see a new deployment in Dokploy. `docker ps` on the box shows the web container as `(healthy)`.
 
 ### Environment
 
@@ -56,7 +79,7 @@ R2_SECRET_ACCESS_KEY=
 R2_BUCKET=tadpole-blobs
 ```
 
-`web`, plus build argument `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (the landing page is prerendered with it):
+`web` (the Turnstile site key comes from the GitHub variable above, not from here):
 
 ```
 BETTER_AUTH_URL=https://tadpole.work
@@ -65,7 +88,6 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 RESEND_API_KEY=
 EMAIL_FROM="tadpole <hello@tadpole.work>"
-NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET=
 TURNSTILE_HOSTNAMES=tadpole.work
 UPLOAD_IP_KEY=<openssl rand -base64 32>

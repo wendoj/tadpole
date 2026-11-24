@@ -925,7 +925,7 @@ Required before any real user signs up (M2):
 
 Builds use Turborepo `prune --docker` so each TS image only contains its own dependencies.
 
-Deploys: Dokploy auto-deploy from `main` on GitHub. A `staging` branch deploys to `staging.tadpole.work` with its own database and bucket prefix once there are real users (M3).
+Deploys: Dokploy auto-deploy from `main` on GitHub. `web` is the exception: building Next.js on the box freezes it, so CI builds the arm64 image after the checks pass and pushes it to Docker Hub (`wendyj/prodpod:tadpole-web`), whose webhook tells Dokploy to pull it. Its image health check on `/api/health` gates a start-first rolling update with automatic rollback. A `staging` branch deploys to `staging.tadpole.work` with its own database and bucket prefix once there are real users (M3).
 
 ### 11.2 Edge and box
 
