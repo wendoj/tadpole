@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { FsBlobStore, resolveFsRoot } from "../src/index.ts";
+import { FsBlobStore, r2Endpoint, resolveFsRoot } from "../src/index.ts";
 
 const dir = await mkdtemp(join(tmpdir(), "tadpole-blobs-"));
 const store = new FsBlobStore(dir);
@@ -28,5 +28,13 @@ describe("resolveFsRoot", () => {
     expect(fromWeb).toBe(fromWorker);
     expect(fromWeb).toBe(join(import.meta.dirname, "../../../.blobs"));
     expect(resolveFsRoot("/tmp/x")).toBe("/tmp/x");
+  });
+});
+
+describe("r2Endpoint", () => {
+  it("uses the jurisdiction's endpoint, because an EU bucket isn't found on the default one", () => {
+    expect(r2Endpoint("acct")).toBe("https://acct.r2.cloudflarestorage.com");
+    expect(r2Endpoint("acct", "eu")).toBe("https://acct.eu.r2.cloudflarestorage.com");
+    expect(() => r2Endpoint("acct", "EU ")).toThrow(/R2_JURISDICTION/);
   });
 });

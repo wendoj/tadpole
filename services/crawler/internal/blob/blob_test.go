@@ -57,3 +57,17 @@ func TestFromEnvSharesWorkspaceRoot(t *testing.T) {
 		t.Fatal("r2 without credentials must fail")
 	}
 }
+
+func TestEndpointUsesJurisdiction(t *testing.T) {
+	for j, want := range map[string]string{
+		"":   "https://acct.r2.cloudflarestorage.com",
+		"eu": "https://acct.eu.r2.cloudflarestorage.com",
+	} {
+		if got, err := Endpoint("acct", j); err != nil || got != want {
+			t.Errorf("Endpoint(%q) = %q, %v; want %q", j, got, err, want)
+		}
+	}
+	if _, err := Endpoint("acct", "EU "); err == nil {
+		t.Error("unknown jurisdiction: want error")
+	}
+}

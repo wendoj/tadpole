@@ -58,14 +58,28 @@ export class FsBlobStore implements BlobStore {
   }
 }
 
+/** A bucket created in a jurisdiction (EU, FedRAMP) answers only on that jurisdiction's endpoint. */
+export function r2Endpoint(accountId: string, jurisdiction = ""): string {
+  if (!["", "eu", "fedramp"].includes(jurisdiction)) {
+    throw new Error(`unknown R2_JURISDICTION: ${JSON.stringify(jurisdiction)}`);
+  }
+  return `https://${accountId}${jurisdiction && `.${jurisdiction}`}.r2.cloudflarestorage.com`;
+}
+
 export class R2BlobStore implements BlobStore {
   private readonly s3: S3Client;
   private readonly bucket: string;
-  constructor(opts: { accountId: string; accessKeyId: string; secretAccessKey: string; bucket: string }) {
+  constructor(opts: {
+    accountId: string;
+    jurisdiction?: string;
+    accessKeyId: string;
+    secretAccessKey: string;
+    bucket: string;
+  }) {
     this.bucket = opts.bucket;
     this.s3 = new S3Client({
       region: "auto",
-      endpoint: `https://${opts.accountId}.r2.cloudflarestorage.com`,
+      endpoint: r2Endpoint(opts.accountId, opts.jurisdiction),
       credentials: { accessKeyId: opts.accessKeyId, secretAccessKey: opts.secretAccessKey },
     });
   }
@@ -120,6 +134,7 @@ export function blobStoreFromEnv(env: NodeJS.ProcessEnv = process.env): BlobStor
     }
     return new R2BlobStore({
       accountId: R2_ACCOUNT_ID,
+      jurisdiction: env.R2_JURISDICTION,
       accessKeyId: R2_ACCESS_KEY_ID,
       secretAccessKey: R2_SECRET_ACCESS_KEY,
       bucket: R2_BUCKET,

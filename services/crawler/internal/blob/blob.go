@@ -61,10 +61,23 @@ type R2 struct {
 	bucket string
 }
 
-func NewR2(accountID, accessKeyID, secret, bucket string) *R2 {
+// Endpoint matches r2Endpoint in @tadpole/storage. A bucket created in a jurisdiction
+// (EU, FedRAMP) answers only on that jurisdiction's endpoint.
+func Endpoint(accountID, jurisdiction string) (string, error) {
+	switch jurisdiction {
+	case "":
+		return "https://" + accountID + ".r2.cloudflarestorage.com", nil
+	case "eu", "fedramp":
+		return "https://" + accountID + "." + jurisdiction + ".r2.cloudflarestorage.com", nil
+	default:
+		return "", fmt.Errorf("unknown R2_JURISDICTION %q", jurisdiction)
+	}
+}
+
+func NewR2(endpoint, accessKeyID, secret, bucket string) *R2 {
 	client := s3.New(s3.Options{
 		Region:       "auto",
-		BaseEndpoint: aws.String("https://" + accountID + ".r2.cloudflarestorage.com"),
+		BaseEndpoint: aws.String(endpoint),
 		Credentials:  credentials.NewStaticCredentialsProvider(accessKeyID, secret, ""),
 		// R2 rejects some of the SDK's default flexible checksums.
 		RequestChecksumCalculation: aws.RequestChecksumCalculationWhenRequired,
@@ -96,7 +109,11 @@ func FromEnv(getenv func(string) string) (Store, error) {
 		if acct == "" || key == "" || secret == "" || bucket == "" {
 			return nil, errors.New("BLOB_DRIVER=r2 needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET")
 		}
-		return NewR2(acct, key, secret, bucket), nil
+		endpoint, err := Endpoint(acct, getenv("R2_JURISDICTION"))
+		if err != nil {
+			return nil, err
+		}
+		return NewR2(endpoint, key, secret, bucket), nil
 	default:
 		return nil, fmt.Errorf("unknown BLOB_DRIVER %q", d)
 	}

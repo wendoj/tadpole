@@ -25,7 +25,7 @@ Dokploy → project `tadpole` → Create Service → Database → PostgreSQL.
 - Database `tadpole`, user `tadpole`, a generated password.
 - No external port, except during seeding (step 6).
 
-Backups: Settings → S3 Destinations → add R2 (endpoint `https://<account-id>.r2.cloudflarestorage.com`, region `auto`, bucket `tadpole-blobs`). Then on the database: Backups → daily, prefix `backups/postgres/`, keep 14.
+Backups: Settings → S3 Destinations → add R2 (endpoint `https://<account-id>.eu.r2.cloudflarestorage.com`, the EU jurisdiction's endpoint, region `auto`, bucket `tadpole-blobs`). Then on the database: Backups → daily, prefix `backups/postgres/`, keep 14.
 
 Check: run a manual backup and see the file in the R2 bucket.
 
@@ -77,6 +77,7 @@ R2_ACCOUNT_ID=
 R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
 R2_BUCKET=tadpole-blobs
+R2_JURISDICTION=eu
 ```
 
 `web` (the Turnstile site key comes from the GitHub variable above, not from here):
