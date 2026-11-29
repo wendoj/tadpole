@@ -142,3 +142,15 @@ th {
 .table-wrap {
   overflow-x: auto;
 }
+
+.box {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 24px 0 8px;
+}

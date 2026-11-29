@@ -8,6 +8,7 @@ import (
 	"time"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/wendoj/tadpole/internal/apply"
 	"github.com/wendoj/tadpole/internal/discover"
 	"github.com/wendoj/tadpole/internal/normalize"
 	"github.com/wendoj/tadpole/internal/profile"
@@ -24,12 +25,14 @@ const (
 )
 
 type Server struct {
-	Store      *store.Store
-	Home       string
-	Version    string
-	Discover   func(ctx context.Context, input string) (discover.Found, error)
-	StartCrawl func(runID string, companyIDs []string) error
-	NewRunID   func() string
+	Store         *store.Store
+	Home          string
+	Version       string
+	Discover      func(ctx context.Context, input string) (discover.Found, error)
+	StartCrawl    func(runID string, companyIDs []string) error
+	NewRunID      func() string
+	Apply         *apply.Service
+	AgentApproval bool
 }
 
 func (s *Server) MCP() *sdk.Server {
@@ -59,6 +62,9 @@ func (s *Server) MCP() *sdk.Server {
 	sdk.AddTool(srv, &sdk.Tool{Name: "set_profile", Annotations: &sdk.ToolAnnotations{IdempotentHint: true},
 		Description: "Replace the user's application profile. Build it from the user's CV and confirm the result " +
 			"with them. Invalid documents are rejected with the fields to fix."}, s.setProfile)
+	if s.Apply != nil {
+		s.addApplyTools(srv)
+	}
 	return srv
 }
 

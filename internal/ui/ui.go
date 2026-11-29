@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/wendoj/tadpole/internal/apply"
 	"github.com/wendoj/tadpole/internal/discover"
 	"github.com/wendoj/tadpole/internal/normalize"
 	"github.com/wendoj/tadpole/internal/store"
@@ -40,6 +41,10 @@ type Server struct {
 	StartCrawl func(runID string, companyIDs []string) error
 	NewRunID   func() string
 	Log        *slog.Logger
+	Home       string
+	Apply      *apply.Service
+	DailyCap   int
+	WorkerOn   bool
 
 	pages map[string]*template.Template
 }
@@ -63,10 +68,11 @@ var funcs = template.FuncMap{
 func (s *Server) Handler() (http.Handler, error) {
 	s.pages = map[string]*template.Template{}
 	for page, files := range map[string][]string{
-		"jobs":      {"layout.html", "jobs.html", "job.html"},
-		"companies": {"layout.html", "companies.html"},
-		"crawls":    {"layout.html", "crawls.html"},
-		"denied":    {"denied.html"},
+		"jobs":         {"layout.html", "jobs.html", "job.html"},
+		"companies":    {"layout.html", "companies.html"},
+		"crawls":       {"layout.html", "crawls.html"},
+		"applications": {"layout.html", "applications.html"},
+		"denied":       {"denied.html"},
 	} {
 		paths := make([]string, len(files))
 		for i, f := range files {
@@ -92,6 +98,11 @@ func (s *Server) Handler() (http.Handler, error) {
 	mux.HandleFunc("GET /crawls", s.crawlsPage)
 	mux.HandleFunc("POST /crawls", s.startCrawl)
 	mux.HandleFunc("GET /crawls/{id}", s.crawlRow)
+	mux.HandleFunc("GET /applications", s.applicationsPage)
+	mux.HandleFunc("POST /applications/{id}/approve", s.approveApplication)
+	mux.HandleFunc("POST /applications/{id}/discard", s.discardApplication)
+	mux.HandleFunc("POST /applications/{id}/resolve", s.resolveApplication)
+	mux.HandleFunc("GET /applications/{id}/{file}", s.applicationArtifact)
 	return s.guard(mux), nil
 }
 

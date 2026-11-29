@@ -9,6 +9,7 @@ import (
 	"time"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/wendoj/tadpole/internal/apply"
 	"github.com/wendoj/tadpole/internal/discover"
 	"github.com/wendoj/tadpole/internal/normalize"
 	"github.com/wendoj/tadpole/internal/store"
@@ -176,5 +177,44 @@ func TestAddCompany(t *testing.T) {
 	f.call(t, "add_company", map[string]any{"source": "newco"}, &out)
 	if !out.AlreadyKnew {
 		t.Fatalf("second add should report the employer is already tracked: %+v", out)
+	}
+}
+
+func toolNames(t *testing.T, s *Server) map[string]bool {
+	t.Helper()
+	ctx := context.Background()
+	serverTransport, clientTransport := sdk.NewInMemoryTransports()
+	if _, err := s.MCP().Connect(ctx, serverTransport, nil); err != nil {
+		t.Fatal(err)
+	}
+	session, err := sdk.NewClient(&sdk.Implementation{Name: "test"}, nil).Connect(ctx, clientTransport, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+	tools, err := session.ListTools(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := map[string]bool{}
+	for _, tool := range tools.Tools {
+		names[tool.Name] = true
+	}
+	return names
+}
+
+func TestAgentCannotApproveUnlessTheUserOptsIn(t *testing.T) {
+	st, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "tadpole.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	s := &Server{Store: st, Version: "test", Apply: &apply.Service{Store: st}}
+	if names := toolNames(t, s); !names["prepare_application"] || !names["queue_application"] || names["approve_application"] {
+		t.Fatalf("default tools: %v", names)
+	}
+	s.AgentApproval = true
+	if names := toolNames(t, s); !names["approve_application"] {
+		t.Fatalf("opted-in tools: %v", names)
 	}
 }
