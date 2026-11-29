@@ -29,6 +29,7 @@ var commands = []command{
 	{"ui", "open the local dashboard (jobs, companies, crawls)", runUI},
 	{"mcp", "run the MCP server for Claude and other agents (stdio, or --http)", runMCP},
 	{"doctor", "check the local setup", runDoctor},
+	{"bench", "measure crawler throughput against a fake ATS or the real seed list", runBench},
 	{"serve", "run the scheduled crawler with health, metrics and admin endpoints", runServe},
 	{"version", "print the version", runVersion},
 }

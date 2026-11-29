@@ -74,6 +74,23 @@ Every setting is optional. Environment variables override the defaults:
 
 Workday boards are large, so tadpole fetches full descriptions only for Workday postings whose title reads as early careers. Other Workday postings are stored with their title, location and dates.
 
+## Performance
+
+Measured on an Apple Silicon MacBook with `tadpole bench`, which you can rerun yourself.
+
+**Engine, offline.** 200 fake Greenhouse boards with 50 postings each, served locally with p50 120 ms / p99 900 ms latency, 2% 503s and 0.5% 429s:
+
+| Concurrency | First pass | Jobs/s | Second pass (ETag 304s) | Peak heap |
+| ----------- | ---------- | ------ | ----------------------- | --------- |
+| 1           | 34.3 s     | 283    | 34.9 s                  | 10 MB     |
+| 4           | 10.0 s     | 982    | 9.3 s                   | 11 MB     |
+| 16          | 2.6 s      | 3,594  | 2.6 s                   | 12 MB     |
+| 64          | 1.7 s      | 5,573  | 1.1 s                   | 16 MB     |
+
+**Real boards.** The 73 built-in employers: 21,876 jobs on the first crawl with no errors, in 17 minutes, almost all of it the 14 Workday tenants under their shared rate budget. Recrawling the 59 Greenhouse, Lever and Ashby boards took 23 s, and 58 of them answered 304 Not Modified.
+
+With the real per-host limit of 2 requests per second, the limiter rather than the engine sets the pace, which is the point.
+
 ## Develop
 
 ```sh
