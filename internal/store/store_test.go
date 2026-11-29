@@ -1,0 +1,186 @@
+package store
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/wendoj/tadpole/internal/normalize"
+)
+
+func openTemp(t *testing.T) (*Store, string) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "tadpole.db")
+	s, err := Open(context.Background(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Close() })
+	return s, path
+}
+
+func TestOpenMigratesOnceAndRejectsNewerSchema(t *testing.T) {
+	ctx := context.Background()
+	s, path := openTemp(t)
+	if v, err := s.SchemaVersion(ctx); err != nil || v != 1 {
+		t.Fatalf("version = %d, %v", v, err)
+	}
+	again, err := Open(ctx, path)
+	if err != nil {
+		t.Fatalf("reopen: %v", err)
+	}
+	if _, err := again.write.ExecContext(ctx, "PRAGMA user_version = 99"); err != nil {
+		t.Fatal(err)
+	}
+	again.Close()
+	if _, err := Open(ctx, path); !errors.Is(err, ErrSchemaTooNew) {
+		t.Fatalf("want ErrSchemaTooNew, got %v", err)
+	}
+}
+
+func TestIDsAreDeterministic(t *testing.T) {
+	a, b := CompanyID("greenhouse", "acme"), CompanyID("greenhouse", "acme")
+	if a != b || a == CompanyID("lever", "acme") || len(a) != 22 {
+		t.Fatalf("company ids: %q %q", a, b)
+	}
+	if JobID(a, "1") != JobID(a, "1") || JobID(a, "1") == JobID(a, "2") {
+		t.Fatal("job ids are not stable per external id")
+	}
+}
+
+func seedCompanies(t *testing.T, s *Store, n int) []string {
+	t.Helper()
+	var seeds []Seed
+	var ids []string
+	for i := range n {
+		slug := fmt.Sprintf("co%d", i)
+		seeds = append(seeds, Seed{Name: slug, ATS: "greenhouse", BoardSlug: slug, Sectors: []string{"tech"}})
+		ids = append(ids, CompanyID("greenhouse", slug))
+	}
+	added, err := s.AddCompanies(context.Background(), seeds)
+	if err != nil || added != n {
+		t.Fatalf("added %d, %v", added, err)
+	}
+	if again, err := s.AddCompanies(context.Background(), seeds); err != nil || again != 0 {
+		t.Fatalf("re-adding seeds added %d, %v", again, err)
+	}
+	return ids
+}
+
+func TestConcurrentClaimsNeverOverlap(t *testing.T) {
+	ctx := context.Background()
+	first, path := openTemp(t)
+	seedCompanies(t, first, 40)
+	second, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer second.Close()
+
+	claimed := map[string]int{}
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	for worker, s := range []*Store{first, second, first, second} {
+		wg.Go(func() {
+			for {
+				got, err := s.ClaimDue(ctx, ClaimParams{Owner: fmt.Sprint(worker), Lease: time.Minute, Limit: 3})
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				if len(got) == 0 {
+					return
+				}
+				mu.Lock()
+				for _, c := range got {
+					claimed[c.ID]++
+				}
+				mu.Unlock()
+			}
+		})
+	}
+	wg.Wait()
+	if len(claimed) != 40 {
+		t.Fatalf("claimed %d companies, want 40", len(claimed))
+	}
+	for id, n := range claimed {
+		if n != 1 {
+			t.Fatalf("%s claimed %d times", id, n)
+		}
+	}
+}
+
+func TestExpiredLeaseCanBeReclaimed(t *testing.T) {
+	ctx := context.Background()
+	s, _ := openTemp(t)
+	seedCompanies(t, s, 1)
+	start := time.Now()
+	s.now = func() time.Time { return start }
+	if got, _ := s.ClaimDue(ctx, ClaimParams{Owner: "a", Lease: time.Minute, Limit: 10}); len(got) != 1 {
+		t.Fatal("first claim failed")
+	}
+	if got, _ := s.ClaimDue(ctx, ClaimParams{Owner: "b", Lease: time.Minute, Limit: 10}); len(got) != 0 {
+		t.Fatal("a live lease was claimed twice")
+	}
+	s.now = func() time.Time { return start.Add(2 * time.Minute) }
+	if got, _ := s.ClaimDue(ctx, ClaimParams{Owner: "b", Lease: time.Minute, Limit: 10}); len(got) != 1 {
+		t.Fatal("an expired lease was not reclaimed")
+	}
+}
+
+func job(ext, title, place, country, description string) normalize.Job {
+	return normalize.Job{
+		ExternalID: ext, Title: title, DescriptionMD: description, ApplyURL: "https://jobs.example/" + ext,
+		PlaceIDs: []string{place}, LocationsRaw: []string{place}, CountryCodes: []string{country},
+		WorkMode: "onsite", RuleType: "not_early_careers", RuleTypeConfidence: 0.9,
+		Seniority: normalize.Seniority(title), DedupKey: ext, ContentHash: ext + description, SimHash: int64(len(ext)),
+	}
+}
+
+func TestSearchRanksAndFilters(t *testing.T) {
+	ctx := context.Background()
+	s, _ := openTemp(t)
+	ids := seedCompanies(t, s, 1)
+	if err := s.CreateRun(ctx, "run1", "manual"); err != nil {
+		t.Fatal(err)
+	}
+	rust := job("1", "Senior Rust Engineer", "gb:london", "GB", "Build trading systems in Rust.")
+	goJob := job("2", "Backend Engineer", "us:ny:new-york", "US", "Go services. Some Rust a plus.")
+	intern := job("3", "Software Engineering Intern", "gb:london", "GB", "Summer internship in Python.")
+	if _, err := s.RecordCrawl(ctx, CrawlOutcome{RunID: "run1", CompanyID: ids[0], Status: "ok",
+		ListedExternalIDs: []string{"1", "2", "3"}, Jobs: []normalize.Job{rust, goJob, intern}}); err != nil {
+		t.Fatal(err)
+	}
+
+	titles := func(p SearchParams) []string {
+		t.Helper()
+		got, err := s.SearchJobs(ctx, p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, j := range got {
+			out = append(out, j.Title)
+		}
+		return out
+	}
+	if got := titles(SearchParams{Query: "rust"}); len(got) != 2 || got[0] != "Senior Rust Engineer" {
+		t.Fatalf("rust: %v", got)
+	}
+	if got := titles(SearchParams{Query: "rust", Countries: []string{"US"}}); len(got) != 1 || got[0] != "Backend Engineer" {
+		t.Fatalf("rust in US: %v", got)
+	}
+	if got := titles(SearchParams{PlaceIDs: []string{"gb:london"}, Seniorities: []string{"intern"}}); len(got) != 1 {
+		t.Fatalf("london interns: %v", got)
+	}
+	if got := titles(SearchParams{Query: `engineer" OR (`}); len(got) != 3 {
+		t.Fatalf("punctuation in the query must not break FTS: %v", got)
+	}
+	if got := titles(SearchParams{}); len(got) != 3 {
+		t.Fatalf("empty query lists open jobs: %v", got)
+	}
+}

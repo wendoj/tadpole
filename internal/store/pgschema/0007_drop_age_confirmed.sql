@@ -1,1 +1,0 @@
-ALTER TABLE "user" DROP COLUMN "age_confirmed_at";

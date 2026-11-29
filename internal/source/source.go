@@ -36,6 +36,7 @@ type RawJob struct {
 type Result struct {
 	Status     Status
 	HTTPStatus int
+	RetryAfter time.Duration
 	ETag       string
 	Raw        []byte
 	Jobs       []RawJob
@@ -44,6 +45,17 @@ type Result struct {
 type Source interface {
 	Host() string
 	Fetch(ctx context.Context, slug, etag string) (Result, error)
+}
+
+type boardHoster interface {
+	BoardHost(slug string) string
+}
+
+func BoardHost(src Source, slug string) string {
+	if h, ok := src.(boardHoster); ok {
+		return h.BoardHost(slug)
+	}
+	return src.Host()
 }
 
 var ErrUnsupported = errors.New("ats not supported yet")
@@ -92,6 +104,7 @@ func get(ctx context.Context, c *fetch.Client, u, etag string, parse func([]byte
 		return out, nil
 	default:
 		out.Status = StatusError
+		out.RetryAfter = res.RetryAfter
 		return out, fmt.Errorf("unexpected HTTP %d", res.Status)
 	}
 	jobs, err := parse(res.Body)

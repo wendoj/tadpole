@@ -1,0 +1,195 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"strings"
+	"time"
+	"unicode"
+)
+
+type SearchParams struct {
+	Query          string
+	PlaceIDs       []string
+	Countries      []string
+	RemoteOnly     bool
+	Types          []string
+	Seniorities    []string
+	CompanyIDs     []string
+	SalaryMinMinor int64
+	Currency       string
+	PostedSince    *time.Time
+	ClosesBefore   *time.Time
+	Limit          int
+	Offset         int
+}
+
+type Salary struct {
+	MinMinor int64  `json:"minMinor"`
+	MaxMinor int64  `json:"maxMinor"`
+	Currency string `json:"currency"`
+	Period   string `json:"period"`
+}
+
+type JobSummary struct {
+	ID          string     `json:"id"`
+	Title       string     `json:"title"`
+	Company     string     `json:"company"`
+	CompanyID   string     `json:"companyId"`
+	Locations   []string   `json:"locations"`
+	WorkMode    string     `json:"workMode"`
+	Type        string     `json:"type"`
+	Seniority   string     `json:"seniority"`
+	Salary      *Salary    `json:"salary,omitempty"`
+	PostedAt    *time.Time `json:"postedAt,omitempty"`
+	ClosesAt    *time.Time `json:"closesAt,omitempty"`
+	FirstSeenAt time.Time  `json:"firstSeenAt"`
+	ApplyURL    string     `json:"applyUrl"`
+	Snippet     string     `json:"snippet"`
+}
+
+const (
+	defaultSearchLimit = 20
+	maxSearchLimit     = 50
+	snippetRunes       = 240
+)
+
+func (s *Store) SearchJobs(ctx context.Context, p SearchParams) ([]JobSummary, error) {
+	q, args := buildSearch(p)
+	rows, err := s.read.QueryContext(ctx, q, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []JobSummary
+	for rows.Next() {
+		var j JobSummary
+		var locations, description string
+		var posted, closes sql.NullInt64
+		var firstSeen int64
+		var salaryMin, salaryMax sql.NullInt64
+		var currency, period sql.NullString
+		if err := rows.Scan(&j.ID, &j.Title, &j.Company, &j.CompanyID, &locations, &j.WorkMode, &j.Type, &j.Seniority,
+			&salaryMin, &salaryMax, &currency, &period, &posted, &closes, &firstSeen, &j.ApplyURL, &description); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal([]byte(locations), &j.Locations); err != nil {
+			return nil, err
+		}
+		if salaryMin.Valid && currency.Valid {
+			j.Salary = &Salary{MinMinor: salaryMin.Int64, MaxMinor: salaryMax.Int64, Currency: currency.String, Period: period.String}
+		}
+		j.PostedAt = timeFromMilli(posted)
+		j.ClosesAt = timeFromMilli(closes)
+		j.FirstSeenAt = time.UnixMilli(firstSeen).UTC()
+		j.Snippet = snippet(description)
+		out = append(out, j)
+	}
+	return out, rows.Err()
+}
+
+func buildSearch(p SearchParams) (string, []any) {
+	var b strings.Builder
+	var args []any
+	match := ftsQuery(p.Query)
+	b.WriteString(`SELECT j.id, j.title, c.name, c.id, j.locations_raw, j.work_mode, j.opportunity_type, j.seniority,
+			j.salary_min_minor, j.salary_max_minor, j.salary_currency, j.salary_period, j.posted_at, j.closes_at,
+			j.first_seen_at, j.apply_url, substr(j.description_md, 1, 2000)
+		FROM jobs j JOIN companies c ON c.id = j.company_id`)
+	if match != "" {
+		b.WriteString(` JOIN jobs_fts ON jobs_fts.rowid = j.rowid AND jobs_fts MATCH ?`)
+		args = append(args, match)
+	}
+	b.WriteString(` WHERE j.status = 'open' AND j.duplicate_of IS NULL`)
+	anyOf := func(column string, values []string) {
+		if len(values) == 0 {
+			return
+		}
+		encoded, _ := json.Marshal(values)
+		b.WriteString(` AND ` + column + ` IN (SELECT value FROM json_each(?))`)
+		args = append(args, string(encoded))
+	}
+	overlaps := func(column string, values []string) {
+		if len(values) == 0 {
+			return
+		}
+		encoded, _ := json.Marshal(values)
+		b.WriteString(` AND EXISTS (SELECT 1 FROM json_each(` + column + `) WHERE value IN (SELECT value FROM json_each(?)))`)
+		args = append(args, string(encoded))
+	}
+	overlaps("j.place_ids", p.PlaceIDs)
+	overlaps("j.country_codes", p.Countries)
+	anyOf("j.opportunity_type", p.Types)
+	anyOf("j.seniority", p.Seniorities)
+	anyOf("j.company_id", p.CompanyIDs)
+	if p.RemoteOnly {
+		b.WriteString(` AND j.work_mode = 'remote'`)
+	}
+	if p.SalaryMinMinor > 0 {
+		b.WriteString(` AND j.salary_max_minor >= ?`)
+		args = append(args, p.SalaryMinMinor)
+		if p.Currency != "" {
+			b.WriteString(` AND j.salary_currency = ?`)
+			args = append(args, p.Currency)
+		}
+	}
+	if p.PostedSince != nil {
+		b.WriteString(` AND COALESCE(j.posted_at, j.first_seen_at) >= ?`)
+		args = append(args, p.PostedSince.UnixMilli())
+	}
+	if p.ClosesBefore != nil {
+		b.WriteString(` AND j.closes_at IS NOT NULL AND j.closes_at <= ?`)
+		args = append(args, p.ClosesBefore.UnixMilli())
+	}
+	if match != "" {
+		b.WriteString(` ORDER BY bm25(jobs_fts, 10.0, 4.0, 2.0, 1.0), j.first_seen_at DESC`)
+	} else {
+		b.WriteString(` ORDER BY COALESCE(j.posted_at, j.first_seen_at) DESC`)
+	}
+	b.WriteString(` LIMIT ? OFFSET ?`)
+	args = append(args, clampLimit(p.Limit), max(p.Offset, 0))
+	return b.String(), args
+}
+
+func clampLimit(n int) int {
+	switch {
+	case n <= 0:
+		return defaultSearchLimit
+	case n > maxSearchLimit:
+		return maxSearchLimit
+	default:
+		return n
+	}
+}
+
+func ftsQuery(query string) string {
+	var terms []string
+	for _, word := range strings.FieldsFunc(query, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '+' && r != '#'
+	}) {
+		if word == "OR" {
+			terms = append(terms, word)
+			continue
+		}
+		terms = append(terms, `"`+strings.ReplaceAll(word, `"`, `""`)+`"`)
+	}
+	for len(terms) > 0 && terms[0] == "OR" {
+		terms = terms[1:]
+	}
+	for len(terms) > 0 && terms[len(terms)-1] == "OR" {
+		terms = terms[:len(terms)-1]
+	}
+	return strings.Join(terms, " ")
+}
+
+func snippet(markdown string) string {
+	text := strings.Join(strings.FieldsFunc(markdown, func(r rune) bool {
+		return unicode.IsSpace(r) || strings.ContainsRune("#*_`>|", r)
+	}), " ")
+	runes := []rune(text)
+	if len(runes) <= snippetRunes {
+		return text
+	}
+	return string(runes[:snippetRunes]) + "…"
+}

@@ -3,18 +3,20 @@ package crawl
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
+	"net/http"
 	"sync/atomic"
 	"time"
 
 	"github.com/oklog/ulid/v2"
 	"github.com/wendoj/tadpole/internal/blob"
+	"github.com/wendoj/tadpole/internal/breaker"
 	"github.com/wendoj/tadpole/internal/metrics"
 	"github.com/wendoj/tadpole/internal/normalize"
 	"github.com/wendoj/tadpole/internal/ratelimit"
 	"github.com/wendoj/tadpole/internal/source"
 	"github.com/wendoj/tadpole/internal/store"
-	"github.com/wendoj/tadpole/internal/store/db"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -26,45 +28,49 @@ const (
 type Crawler struct {
 	Store       *store.Store
 	Sources     source.Registry
-	Blobs       blob.Store
-	Policy      store.EnrichPolicy
+	KeepRaw     blob.Store
 	Limiter     *ratelimit.HostLimiter
+	Breaker     *breaker.Breaker
 	Concurrency int
 	Interval    time.Duration
+	Owner       string
 	Log         *slog.Logger
 	Metrics     *metrics.Metrics
+	Progress    func(Progress)
+}
+
+type Progress struct {
+	Done    int
+	Total   int
+	Company string
+	Status  string
 }
 
 type Summary struct {
 	RunID       string `json:"runId"`
-	Companies   int32  `json:"companies"`
-	NotModified int32  `json:"notModified"`
-	Errors      int32  `json:"errors"`
-	JobsNew     int32  `json:"jobsNew"`
-	JobsUpdated int32  `json:"jobsUpdated"`
-	JobsClosed  int32  `json:"jobsClosed"`
-	Enqueued    int32  `json:"enqueued"`
+	Companies   int    `json:"companies"`
+	NotModified int    `json:"notModified"`
+	Errors      int    `json:"errors"`
+	JobsNew     int    `json:"jobsNew"`
+	JobsUpdated int    `json:"jobsUpdated"`
+	JobsClosed  int    `json:"jobsClosed"`
 }
 
-type counters struct{ notModified, failed, jobsNew, jobsUpdated, jobsClosed, enqueued atomic.Int32 }
+type counters struct {
+	done, notModified, failed, jobsNew, jobsUpdated, jobsClosed atomic.Int64
+}
 
 func (c *Crawler) Run(ctx context.Context, trigger string, onlyIDs []string) (Summary, error) {
 	runID := ulid.Make().String()
-	if err := c.Store.CreateCrawlRun(ctx, db.CreateCrawlRunParams{ID: runID, Trigger: trigger}); err != nil {
+	if err := c.Store.CreateRun(ctx, runID, trigger); err != nil {
 		return Summary{}, err
 	}
 	minAge := c.Interval
 	if len(onlyIDs) > 0 {
 		minAge = 0
 	}
-	if onlyIDs == nil {
-		onlyIDs = []string{}
-	}
-	due, err := c.Store.ClaimDueCompanies(ctx, db.ClaimDueCompaniesParams{
-		LeaseSeconds:  leaseDuration.Seconds(),
-		MinAgeSeconds: minAge.Seconds(),
-		OnlyIds:       onlyIDs,
-		MaxCompanies:  maxPerRun,
+	due, err := c.Store.ClaimDue(ctx, store.ClaimParams{
+		Owner: c.Owner, MinAge: minAge, Lease: leaseDuration, OnlyIDs: onlyIDs, Limit: maxPerRun,
 	})
 	if err != nil {
 		return Summary{}, err
@@ -72,65 +78,61 @@ func (c *Crawler) Run(ctx context.Context, trigger string, onlyIDs []string) (Su
 
 	var n counters
 	g, gctx := errgroup.WithContext(ctx)
-	g.SetLimit(c.Concurrency)
+	g.SetLimit(max(c.Concurrency, 1))
 	for _, co := range due {
 		g.Go(func() error {
-			c.crawlOne(gctx, runID, co, &n)
+			status := c.crawlOne(gctx, runID, co, &n)
+			if c.Progress != nil {
+				c.Progress(Progress{Done: int(n.done.Add(1)), Total: len(due), Company: co.BoardSlug, Status: status})
+			}
 			return nil
 		})
 	}
 	_ = g.Wait()
 
 	sum := Summary{
-		RunID: runID, Companies: int32(len(due)), NotModified: n.notModified.Load(), Errors: n.failed.Load(),
-		JobsNew: n.jobsNew.Load(), JobsUpdated: n.jobsUpdated.Load(), JobsClosed: n.jobsClosed.Load(),
-		Enqueued: n.enqueued.Load(),
+		RunID: runID, Companies: len(due), NotModified: int(n.notModified.Load()), Errors: int(n.failed.Load()),
+		JobsNew: int(n.jobsNew.Load()), JobsUpdated: int(n.jobsUpdated.Load()), JobsClosed: int(n.jobsClosed.Load()),
 	}
-	finishCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	finishCtx, cancel := leaseReleaseContext(ctx)
 	defer cancel()
-	err = c.Store.FinishCrawlRun(finishCtx, db.FinishCrawlRunParams{
+	err = c.Store.FinishRun(finishCtx, store.RunTotals{
 		ID: runID, Companies: sum.Companies, NotModified: sum.NotModified, Errors: sum.Errors,
 		JobsNew: sum.JobsNew, JobsUpdated: sum.JobsUpdated, JobsClosed: sum.JobsClosed,
 	})
 	c.Log.Info("crawl run finished", "run", runID, "trigger", trigger, "companies", sum.Companies,
 		"not_modified", sum.NotModified, "errors", sum.Errors, "jobs_new", sum.JobsNew,
-		"jobs_updated", sum.JobsUpdated, "jobs_closed", sum.JobsClosed, "enqueued", sum.Enqueued)
+		"jobs_updated", sum.JobsUpdated, "jobs_closed", sum.JobsClosed)
 	return sum, err
 }
 
-func (c *Crawler) crawlOne(ctx context.Context, runID string, co db.ClaimDueCompaniesRow, n *counters) {
+func (c *Crawler) crawlOne(ctx context.Context, runID string, co store.Claimed, n *counters) string {
 	start := time.Now()
 	res, err := c.fetch(ctx, co)
 	out := store.CrawlOutcome{RunID: runID, CompanyID: co.ID, Status: string(res.Status)}
 
 	if err == nil && res.Status == source.StatusOK {
-		key := "raw/" + co.AtsType + "/" + co.BoardSlug + "/" + start.UTC().Format("2006-01-02") + "/" + runID + ".json.gz"
-		err = c.storeRaw(ctx, key, res.Raw)
+		out.RawPath, err = c.keepRaw(ctx, co, runID, start, res.Raw)
 		if err == nil {
-			out.RawBlobKey = &key
-			out.Seen, out.Jobs = c.normalizeAll(co, res.Jobs, start)
+			out.ListedExternalIDs, out.Jobs = c.normalizeAll(co, res.Jobs, start)
 		}
 	}
 	if err != nil {
 		out.Status = string(source.StatusError)
-		msg := err.Error()
-		out.Error = &msg
-		if !errors.Is(err, source.ErrUnsupported) {
-			c.Log.Warn("crawl failed", "company", co.ID, "ats", co.AtsType, "err", err)
+		out.Error = err.Error()
+		if !errors.Is(err, source.ErrUnsupported) && !errors.Is(err, ErrHostPaused) {
+			c.Log.Warn("crawl failed", "company", co.ID, "ats", co.ATS, "err", err)
 		}
 	}
-	if res.HTTPStatus != 0 {
-		h := int16(res.HTTPStatus)
-		out.HTTPStatus = &h
+	out.HTTPStatus = res.HTTPStatus
+	if out.Status != string(source.StatusError) {
+		out.ETag = res.ETag
 	}
-	if res.ETag != "" && out.Status != string(source.StatusError) {
-		out.ETag = &res.ETag
-	}
-	out.DurationMs = int32(time.Since(start).Milliseconds())
+	out.DurationMs = time.Since(start).Milliseconds()
 
 	recordCtx, cancel := leaseReleaseContext(ctx)
 	defer cancel()
-	stats, err := c.Store.RecordCrawl(recordCtx, out, c.Policy)
+	stats, err := c.Store.RecordCrawl(recordCtx, out)
 	if err != nil {
 		c.Log.Error("record crawl result", "company", co.ID, "err", err)
 		out.Status = string(source.StatusError)
@@ -142,49 +144,72 @@ func (c *Crawler) crawlOne(ctx context.Context, runID string, co db.ClaimDueComp
 	case source.StatusError, source.StatusNotFound:
 		n.failed.Add(1)
 	}
-	n.jobsNew.Add(int32(stats.New))
-	n.jobsUpdated.Add(int32(stats.Updated))
-	n.jobsClosed.Add(int32(stats.Closed))
-	n.enqueued.Add(int32(stats.Enqueued))
-	c.Metrics.Requests.WithLabelValues(co.AtsType, out.Status).Inc()
-	c.Metrics.CrawlDuration.WithLabelValues(co.AtsType).Observe(time.Since(start).Seconds())
+	n.jobsNew.Add(int64(stats.New))
+	n.jobsUpdated.Add(int64(stats.Updated))
+	n.jobsClosed.Add(int64(stats.Closed))
+	c.Metrics.Requests.WithLabelValues(co.ATS, out.Status).Inc()
+	c.Metrics.CrawlDuration.WithLabelValues(co.ATS).Observe(time.Since(start).Seconds())
 	c.Metrics.JobsUpserted.WithLabelValues("new").Add(float64(stats.New))
 	c.Metrics.JobsUpserted.WithLabelValues("updated").Add(float64(stats.Updated))
+	return out.Status
 }
 
-func (c *Crawler) fetch(ctx context.Context, co db.ClaimDueCompaniesRow) (source.Result, error) {
-	src, err := c.Sources.Get(co.AtsType)
+func (c *Crawler) fetch(ctx context.Context, co store.Claimed) (source.Result, error) {
+	src, err := c.Sources.Get(co.ATS)
 	if err != nil {
 		return source.Result{Status: source.StatusError}, err
+	}
+	host := ratelimit.Cluster(source.BoardHost(src, co.BoardSlug))
+	if c.Breaker != nil {
+		if until, open := c.Breaker.OpenUntil(host); open {
+			return source.Result{Status: source.StatusError}, fmt.Errorf("%w: %s until %s", ErrHostPaused, host, until.Format(time.TimeOnly))
+		}
 	}
 	if err := c.Limiter.Wait(ctx, src.Host()); err != nil {
 		return source.Result{Status: source.StatusError}, err
 	}
-	etag := ""
-	if co.Etag != nil {
-		etag = *co.Etag
-	}
-	return src.Fetch(ctx, co.BoardSlug, etag)
+	res, err := src.Fetch(ctx, co.BoardSlug, co.ETag)
+	c.recordHostHealth(ctx, host, res, err)
+	return res, err
 }
 
-func (c *Crawler) storeRaw(ctx context.Context, key string, raw []byte) error {
+var ErrHostPaused = errors.New("host paused after repeated failures")
+
+func (c *Crawler) recordHostHealth(ctx context.Context, host string, res source.Result, err error) {
+	if c.Breaker == nil || ctx.Err() != nil {
+		return
+	}
+	hostUnhealthy := res.HTTPStatus == http.StatusTooManyRequests || res.HTTPStatus >= http.StatusInternalServerError ||
+		(err != nil && res.HTTPStatus == 0)
+	if hostUnhealthy {
+		c.Breaker.Failed(host, res.RetryAfter)
+		return
+	}
+	c.Breaker.Succeeded(host)
+}
+
+func (c *Crawler) keepRaw(ctx context.Context, co store.Claimed, runID string, start time.Time, raw []byte) (string, error) {
+	if c.KeepRaw == nil {
+		return "", nil
+	}
+	key := co.ATS + "/" + co.BoardSlug + "/" + start.UTC().Format("2006-01-02") + "/" + runID + ".json.gz"
 	gz, err := blob.Gzip(raw)
 	if err != nil {
-		return err
+		return "", err
 	}
-	return c.Blobs.Put(ctx, key, gz, "application/gzip")
+	return key, c.KeepRaw.Put(ctx, key, gz, "application/gzip")
 }
 
-func (c *Crawler) normalizeAll(co db.ClaimDueCompaniesRow, raws []source.RawJob, now time.Time) ([]string, []normalize.Job) {
-	seen := make([]string, 0, len(raws))
+func (c *Crawler) normalizeAll(co store.Claimed, raws []source.RawJob, now time.Time) ([]string, []normalize.Job) {
+	listed := make([]string, 0, len(raws))
 	jobs := make([]normalize.Job, 0, len(raws))
-	dupIDs := map[string]bool{}
+	seen := map[string]bool{}
 	for _, r := range raws {
-		if r.ExternalID == "" || dupIDs[r.ExternalID] {
+		if r.ExternalID == "" || seen[r.ExternalID] {
 			continue
 		}
-		dupIDs[r.ExternalID] = true
-		seen = append(seen, r.ExternalID)
+		seen[r.ExternalID] = true
+		listed = append(listed, r.ExternalID)
 		j, err := normalize.Normalize(co.ID, r, now)
 		if err != nil {
 			c.Log.Warn("skipping posting", "company", co.ID, "external_id", r.ExternalID, "err", err)
@@ -195,7 +220,7 @@ func (c *Crawler) normalizeAll(co db.ClaimDueCompaniesRow, raws []source.RawJob,
 		}
 		jobs = append(jobs, j)
 	}
-	return seen, jobs
+	return listed, jobs
 }
 
 func (c *Crawler) Loop(ctx context.Context) {
@@ -213,6 +238,13 @@ func (c *Crawler) Loop(ctx context.Context) {
 	}
 }
 
+const shutdownWriteGrace = 30 * time.Second
+
 func leaseReleaseContext(ctx context.Context) (context.Context, context.CancelFunc) {
-	return context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+	detached, cancel := context.WithCancel(context.WithoutCancel(ctx))
+	stop := context.AfterFunc(ctx, func() { time.AfterFunc(shutdownWriteGrace, cancel) })
+	return detached, func() {
+		stop()
+		cancel()
+	}
 }

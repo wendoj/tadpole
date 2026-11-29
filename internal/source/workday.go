@@ -71,6 +71,14 @@ func parseWorkdaySlug(slug string) (workdayBoard, error) {
 
 func (w Workday) Host() string { return "myworkdayjobs.com" }
 
+func (w Workday) BoardHost(slug string) string {
+	b, err := parseWorkdaySlug(slug)
+	if err != nil {
+		return w.Host()
+	}
+	return b.tenant + "." + b.dc + ".myworkdayjobs.com"
+}
+
 func (w Workday) origin(b workdayBoard) string {
 	if w.BaseURL != "" {
 		return w.BaseURL
@@ -104,7 +112,7 @@ func (w Workday) Fetch(ctx context.Context, slug, _ string) (Result, error) {
 			return Result{Status: StatusNotFound, HTTPStatus: res.Status}, nil
 		}
 		if res.Status != http.StatusOK {
-			return Result{Status: StatusError, HTTPStatus: res.Status}, fmt.Errorf("unexpected HTTP %d", res.Status)
+			return Result{Status: StatusError, HTTPStatus: res.Status, RetryAfter: res.RetryAfter}, fmt.Errorf("unexpected HTTP %d", res.Status)
 		}
 		p, err := decode[workdayPage](res.Body)
 		if err != nil {

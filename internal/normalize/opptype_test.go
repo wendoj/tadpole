@@ -32,7 +32,7 @@ func TestClassify(t *testing.T) {
 		if got.Type != c.want {
 			t.Errorf("%q: type = %s, want %s", c.title, got.Type, c.want)
 		}
-		if (got.Confidence < LLMThreshold) != c.wantLLM {
+		if (got.Confidence < ConfidentAtOrAbove) != c.wantLLM {
 			t.Errorf("%q: confidence %.1f, wantLLM=%v", c.title, got.Confidence, c.wantLLM)
 		}
 	}

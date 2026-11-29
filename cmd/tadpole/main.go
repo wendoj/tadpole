@@ -3,105 +3,95 @@ package main
 import (
 	"context"
 	"errors"
-	"log/slog"
-	"net/http"
+	"flag"
+	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
-
-	"github.com/wendoj/tadpole/internal/blob"
-	"github.com/wendoj/tadpole/internal/config"
-	"github.com/wendoj/tadpole/internal/crawl"
-	"github.com/wendoj/tadpole/internal/fetch"
-	"github.com/wendoj/tadpole/internal/metrics"
-	"github.com/wendoj/tadpole/internal/normalize"
-	"github.com/wendoj/tadpole/internal/ratelimit"
-	"github.com/wendoj/tadpole/internal/server"
-	"github.com/wendoj/tadpole/internal/source"
-	"github.com/wendoj/tadpole/internal/store"
 )
 
 var version = "dev"
 
+type command struct {
+	name    string
+	summary string
+	run     func(ctx context.Context, env *env, args []string) error
+}
+
+var commands = []command{
+	{"crawl", "crawl employer job boards into the local database", runCrawl},
+	{"search", "search crawled jobs", runSearch},
+	{"discover", "find the job board behind a careers URL or slug and add it", runDiscover},
+	{"companies", "list the employers being crawled", runCompanies},
+	{"doctor", "check the local setup", runDoctor},
+	{"serve", "run the scheduled crawler with health, metrics and admin endpoints", runServe},
+	{"version", "print the version", runVersion},
+}
+
 func main() {
-	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	if err := run(log); err != nil {
-		log.Error("crawler stopped", "err", err)
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	err := dispatch(ctx, newEnv(os.Stdout, os.Stderr, os.Getenv), os.Args[1:])
+	stop()
+	if errors.Is(err, flag.ErrHelp) {
+		os.Exit(0)
+	}
+	if errors.Is(err, errUsage) {
+		os.Exit(2)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "tadpole:", err)
 		os.Exit(1)
 	}
 }
 
-func run(log *slog.Logger) error {
-	cfg, err := config.Load()
-	if err != nil {
-		return err
-	}
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-	defer stop()
+var errUsage = errors.New("usage")
 
-	st, err := store.Open(ctx, cfg.DatabaseURL)
-	if err != nil {
-		return err
-	}
-	defer st.Close()
-
-	rawDir, err := config.RawDir(os.Getenv)
-	if err != nil {
-		return err
-	}
-	blobs := blob.FS{Root: rawDir}
-
-	m := metrics.New()
-	limiter := ratelimit.New(cfg.HostRPS, 4)
-	workdayBudget := ratelimit.New(cfg.WorkdayRPS, 1)
-	workdayWait := func(ctx context.Context, host string) error {
-		if err := workdayBudget.Wait(ctx, "myworkdayjobs.com"); err != nil {
-			return err
+func dispatch(ctx context.Context, e *env, args []string) error {
+	if len(args) == 0 || args[0] == "help" || args[0] == "-h" || args[0] == "--help" {
+		usage(e.stdout)
+		if len(args) == 0 {
+			return errUsage
 		}
-		return limiter.Wait(ctx, host)
+		return nil
 	}
-	c := &crawl.Crawler{
-		Metrics:     m,
-		Store:       st,
-		Sources:     source.NewRegistry(fetch.New(), workdayWait, earlyCareersTitle),
-		Blobs:       blobs,
-		Policy:      store.EnrichPolicy{Countries: cfg.Regions},
-		Limiter:     limiter,
-		Concurrency: cfg.Concurrency,
-		Interval:    cfg.Interval,
-		Log:         log,
-	}
-
-	srv := &http.Server{
-		Addr:              cfg.Addr,
-		Handler:           (&server.Server{DB: st, Crawler: c, AdminToken: cfg.AdminToken, Version: version, Log: log, BaseCtx: ctx, Metrics: m.Registry}).Handler(),
-		ReadHeaderTimeout: 5 * time.Second,
-	}
-	go func() {
-		log.Info("listening", "addr", cfg.Addr, "version", version)
-		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			log.Error("http server", "err", err)
-			stop()
+	for _, c := range commands {
+		if c.name == args[0] {
+			return c.run(ctx, e, args[1:])
 		}
-	}()
-
-	if cfg.Enabled {
-		if err := st.WaitForGraphile(ctx, 2*time.Second); err != nil {
-			return err
-		}
-		go c.Loop(ctx)
-	} else {
-		log.Info("scheduled crawling disabled (CRAWL_ENABLED=false); admin crawls still work")
 	}
-
-	<-ctx.Done()
-	log.Info("shutting down")
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	return srv.Shutdown(shutdownCtx)
+	fmt.Fprintf(e.stderr, "tadpole: unknown command %q\n\n", args[0])
+	usage(e.stderr)
+	return errUsage
 }
 
-func earlyCareersTitle(title string) bool {
-	return normalize.Classify(title, "").Type != "not_early_careers"
+func usage(w io.Writer) {
+	fmt.Fprintln(w, "tadpole: an open-source job crawler your AI agent can drive")
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Usage: tadpole <command> [flags]")
+	fmt.Fprintln(w)
+	for _, c := range commands {
+		fmt.Fprintf(w, "  %-10s %s\n", c.name, c.summary)
+	}
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Run tadpole <command> -h for a command's flags.")
+}
+
+func runVersion(_ context.Context, e *env, _ []string) error {
+	fmt.Fprintln(e.stdout, "tadpole", version)
+	return nil
+}
+
+func parseInterleaved(fs *flag.FlagSet, args []string) ([]string, error) {
+	var positional []string
+	for {
+		if err := fs.Parse(args); err != nil {
+			return nil, err
+		}
+		if fs.NArg() == 0 {
+			return positional, nil
+		}
+		positional = append(positional, fs.Arg(0))
+		args = fs.Args()[1:]
+	}
 }

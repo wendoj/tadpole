@@ -6,73 +6,76 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
-	"strings"
 	"time"
 )
 
-type Config struct {
-	DatabaseURL string
-	Addr        string
-	AdminToken  string
+type Getenv func(string) string
+
+type Crawl struct {
 	Interval    time.Duration
 	Concurrency int
 	HostRPS     float64
 	WorkdayRPS  float64
-	Enabled     bool
-	Regions     []string
 }
 
-func Load() (Config, error) {
-	c := Config{
-		DatabaseURL: os.Getenv("DATABASE_URL"),
-		Addr:        env("CRAWLER_ADDR", ":8081"),
-		AdminToken:  os.Getenv("CRAWLER_ADMIN_TOKEN"),
-	}
-	var errs []error
-	var err error
-	if c.Interval, err = time.ParseDuration(env("CRAWL_INTERVAL", "3h")); err != nil {
-		errs = append(errs, fmt.Errorf("CRAWL_INTERVAL: %w", err))
-	}
-	if c.Concurrency, err = strconv.Atoi(env("CRAWL_CONCURRENCY", "16")); err != nil || c.Concurrency < 1 {
-		errs = append(errs, errors.New("CRAWL_CONCURRENCY must be a positive integer"))
-	}
-	if c.HostRPS, err = strconv.ParseFloat(env("CRAWL_HOST_RPS", "2"), 64); err != nil || c.HostRPS <= 0 {
-		errs = append(errs, errors.New("CRAWL_HOST_RPS must be a positive number"))
-	}
-	if c.WorkdayRPS, err = strconv.ParseFloat(env("CRAWL_WORKDAY_RPS", "0.5"), 64); err != nil || c.WorkdayRPS <= 0 {
-		errs = append(errs, errors.New("CRAWL_WORKDAY_RPS must be a positive number"))
-	}
-	if c.Enabled, err = strconv.ParseBool(env("CRAWL_ENABLED", "false")); err != nil {
-		errs = append(errs, fmt.Errorf("CRAWL_ENABLED: %w", err))
-	}
-	for _, r := range strings.Split(env("ENABLED_REGIONS", "GB"), ",") {
-		if r = strings.ToUpper(strings.TrimSpace(r)); r != "" {
-			c.Regions = append(c.Regions, r)
-		}
-	}
-	if c.DatabaseURL == "" {
-		errs = append(errs, errors.New("DATABASE_URL is required"))
-	}
-	if len(c.AdminToken) < 16 {
-		errs = append(errs, errors.New("CRAWLER_ADMIN_TOKEN must be at least 16 characters"))
-	}
-	return c, errors.Join(errs...)
+type Serve struct {
+	Addr       string
+	AdminToken string
+	Scheduled  bool
 }
 
-func env(key, fallback string) string {
-	if v, ok := os.LookupEnv(key); ok && v != "" {
-		return v
-	}
-	return fallback
-}
+const minAdminTokenLength = 16
 
-func RawDir(getenv func(string) string) (string, error) {
-	if dir := getenv("TADPOLE_RAW_DIR"); dir != "" {
+func Home(getenv Getenv) (string, error) {
+	if dir := getenv("TADPOLE_HOME"); dir != "" {
 		return dir, nil
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".tadpole", "raw"), nil
+	return filepath.Join(home, ".tadpole"), nil
+}
+
+func DBPath(home string) string { return filepath.Join(home, "tadpole.db") }
+
+func RawDir(home string) string { return filepath.Join(home, "raw") }
+
+func LoadCrawl(getenv Getenv) (Crawl, error) {
+	var c Crawl
+	var errs []error
+	var err error
+	if c.Interval, err = time.ParseDuration(or(getenv("CRAWL_INTERVAL"), "3h")); err != nil {
+		errs = append(errs, fmt.Errorf("CRAWL_INTERVAL: %w", err))
+	}
+	if c.Concurrency, err = strconv.Atoi(or(getenv("CRAWL_CONCURRENCY"), "16")); err != nil || c.Concurrency < 1 {
+		errs = append(errs, errors.New("CRAWL_CONCURRENCY must be a positive integer"))
+	}
+	if c.HostRPS, err = strconv.ParseFloat(or(getenv("CRAWL_HOST_RPS"), "2"), 64); err != nil || c.HostRPS <= 0 {
+		errs = append(errs, errors.New("CRAWL_HOST_RPS must be a positive number"))
+	}
+	if c.WorkdayRPS, err = strconv.ParseFloat(or(getenv("CRAWL_WORKDAY_RPS"), "0.5"), 64); err != nil || c.WorkdayRPS <= 0 {
+		errs = append(errs, errors.New("CRAWL_WORKDAY_RPS must be a positive number"))
+	}
+	return c, errors.Join(errs...)
+}
+
+func LoadServe(getenv Getenv) (Serve, error) {
+	s := Serve{Addr: or(getenv("CRAWLER_ADDR"), ":8081"), AdminToken: getenv("CRAWLER_ADMIN_TOKEN")}
+	var errs []error
+	var err error
+	if s.Scheduled, err = strconv.ParseBool(or(getenv("CRAWL_ENABLED"), "true")); err != nil {
+		errs = append(errs, fmt.Errorf("CRAWL_ENABLED: %w", err))
+	}
+	if len(s.AdminToken) < minAdminTokenLength {
+		errs = append(errs, fmt.Errorf("CRAWLER_ADMIN_TOKEN must be at least %d characters", minAdminTokenLength))
+	}
+	return s, errors.Join(errs...)
+}
+
+func or(value, fallback string) string {
+	if value == "" {
+		return fallback
+	}
+	return value
 }
