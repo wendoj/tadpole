@@ -1,50 +1,41 @@
 # tadpole
 
-Internships, placements, spring weeks and graduate schemes matched to your CV. UK first.
+An open-source job crawler your AI agent can drive. It crawls employers' own job boards on your machine, lets Claude search them over MCP, and applies with your approval.
 
-The design is in [docs/SPEC.md](docs/SPEC.md). This repo is at milestone **M0** (scaffold): every service runs and talks to the others, and the domain logic arrives in M1 onwards.
+The design is in [docs/SPEC.md](docs/SPEC.md). The repo has finished phase **P0** (cleanup). The local SQLite store and the `tadpole` CLI arrive in P1, and MCP in P2.
 
 ## Layout
 
-| Path                                  | What                                                                              | Language   |
-| ------------------------------------- | --------------------------------------------------------------------------------- | ---------- |
-| `services/crawler`                    | Crawls ATS job boards, normalizes postings, writes jobs, enqueues follow-up tasks | Go         |
-| `apps/web`                            | Next.js UI and API                                                                | TypeScript |
-| `apps/worker`                         | graphile-worker tasks: enrichment, embeddings, matching, emails                   | TypeScript |
-| `apps/applybot`                       | Internal form-filling service (Playwright from M6)                                | TypeScript |
-| `packages/db`                         | Drizzle schema and migrations, the single source for the database                 | TypeScript |
-| `packages/schema`                     | Zod types, enums and task payloads shared by everything                           | TypeScript |
-| `packages/matching`, `llm`, `storage` | Scoring, prompts, blob storage                                                    | TypeScript |
+| Path                | What                                                                 |
+| ------------------- | -------------------------------------------------------------------- |
+| `cmd/tadpole`       | The binary                                                           |
+| `internal/`         | Crawler, sources, normalization, rate limiting, store                |
+| `tools/nocomments`  | The no-comments lint for Go and SQL                                  |
+| `web/`              | tadpole.work: Next.js static export, grayscale wireframes            |
+| `seeds/`            | Employer seed lists                                                  |
 
-Go and TypeScript share one Postgres database. The crawler reads the Drizzle migrations through sqlc and enqueues worker tasks with `graphile_worker.add_job` in the same transaction that writes the jobs.
+## Run it
 
-## Run it locally
-
-Needs Node 24+, pnpm 10, Go 1.27 and Docker.
+Needs Go 1.27. Until P1 lands, the crawler still writes to Postgres (`DATABASE_URL`, schema in `internal/store/pgschema`).
 
 ```sh
 cp .env.example .env
-pnpm install
-pnpm db:up          # Postgres 17 + pgvector on localhost:5433
-pnpm db:migrate     # Drizzle migrations + graphile_worker schema
-pnpm seed           # a few companies
-pnpm dev            # web :3000, worker, applybot :8082
-pnpm crawler:dev    # crawler :8081 (separate terminal)
+go run ./cmd/tadpole
 ```
 
-Check it: `curl localhost:3000/api/health` and `curl localhost:8081/healthz`.
+The site needs Node 24 and pnpm 10:
+
+```sh
+cd web && pnpm install && pnpm dev
+```
 
 ## Checks
 
 ```sh
-pnpm lint && pnpm typecheck
-pnpm db:migrate:test && pnpm test   # Vitest + go test, against the tadpole_test database
-pnpm codegen:check                  # generated migrations, JSON schema and sqlc code are committed
-pnpm smoke                          # starts every service and tests the crawler → worker handoff
+make lint   # go vet, gofmt, no-comments (Go, SQL, TS, CSS), biome
+make test   # go test -race
 ```
 
-## Changing the database
+## License
 
-1. Edit `packages/db/src/schema/*.ts`. Enum values live in `packages/schema/src/enums.ts`.
-2. `pnpm codegen` writes the migration, the JSON schema and the Go query code.
-3. `pnpm db:migrate`, then commit everything it generated.
+[AGPL-3.0](LICENSE).
