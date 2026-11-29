@@ -1,0 +1,24 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "selfRequestsOnly": true}'>
+<title>{{.Title}} · tadpole</title>
+<link rel="stylesheet" href="/static/ui.css">
+<script src="/static/htmx.min.js"></script>
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{.CSRF}}"}'>
+<header>
+<span class="name">tadpole</span>
+<nav>
+<a href="/" {{if eq .Page "jobs"}}aria-current="page"{{end}}>Jobs</a>
+<a href="/companies" {{if eq .Page "companies"}}aria-current="page"{{end}}>Companies</a>
+<a href="/crawls" {{if eq .Page "crawls"}}aria-current="page"{{end}}>Crawls</a>
+</nav>
+</header>
+<main>
+{{template "content" .}}
+</main>
+</body>
+</html>{{end}}

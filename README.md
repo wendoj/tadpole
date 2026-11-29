@@ -1,6 +1,6 @@
 # tadpole
 
-An open-source job crawler your AI agent can drive. tadpole crawls employers' own job boards (Greenhouse, Lever, Ashby and Workday) into a SQLite database on your machine, so you can search them from the command line, and soon from Claude over MCP.
+An open-source job crawler your AI agent can drive. tadpole crawls employers' own job boards (Greenhouse, Lever, Ashby and Workday) into a SQLite database on your machine. Search them from Claude over MCP, from a local dashboard, or from the command line.
 
 It never crawls LinkedIn, Indeed or other aggregators. It reads only public applicant tracking system APIs, with per-host rate limits and conditional requests.
 
@@ -12,7 +12,34 @@ Needs Go 1.27.
 go install github.com/wendoj/tadpole/cmd/tadpole@latest
 ```
 
-## Use
+## Connect your agent
+
+```sh
+tadpole init                          # Claude Code (default)
+tadpole init --client claude-desktop  # or cursor, codex
+```
+
+`init` creates `~/.tadpole`, loads the built-in employer list and registers `tadpole mcp` with the client, backing up any config file it edits. Then ask your agent something like "find London backend roles posted this week that fit my CV".
+
+| Tool                          | What it does                                                         |
+| ----------------------------- | -------------------------------------------------------------------- |
+| `search_jobs`                 | Full-text search with location, country, seniority, type, salary and date filters |
+| `get_job`                     | One posting with its full description and apply link                 |
+| `list_companies`, `add_company` | See the tracked employers, or add one from a careers URL           |
+| `crawl`, `crawl_status`       | Crawl in the background and follow progress                          |
+| `get_profile`, `set_profile`  | Your application profile, which the agent builds from your CV        |
+
+Text that comes from job boards is marked as untrusted in every tool result. `tadpole mcp --http 127.0.0.1:7778` serves the same tools over HTTP on loopback only, with a bearer token kept in `~/.tadpole/mcp-token`.
+
+## Dashboard
+
+```sh
+tadpole ui --open
+```
+
+A local page for jobs, employers and crawls at `127.0.0.1:7777`. It opens only from the link it prints, and refuses requests from other sites.
+
+## Command line
 
 ```sh
 tadpole crawl                                   # first run adds the built-in employer list, then crawls it
@@ -23,6 +50,7 @@ tadpole discover https://jobs.ashbyhq.com/acme  # add an employer from its caree
 tadpole crawl --company acme                    # crawl one employer now
 tadpole crawl --watch                           # keep crawling every 3 hours
 tadpole companies                               # what is tracked, and when it was last crawled
+tadpole profile set profile.json                # save an application profile (JSON Resume plus extras)
 tadpole doctor                                  # check the local setup
 ```
 

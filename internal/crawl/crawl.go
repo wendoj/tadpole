@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -60,8 +61,13 @@ type counters struct {
 	done, notModified, failed, jobsNew, jobsUpdated, jobsClosed atomic.Int64
 }
 
+func NewRunID() string { return "r_" + strings.ToLower(ulid.Make().String()) }
+
 func (c *Crawler) Run(ctx context.Context, trigger string, onlyIDs []string) (Summary, error) {
-	runID := ulid.Make().String()
+	return c.RunWithID(ctx, NewRunID(), trigger, onlyIDs)
+}
+
+func (c *Crawler) RunWithID(ctx context.Context, runID, trigger string, onlyIDs []string) (Summary, error) {
 	if err := c.Store.CreateRun(ctx, runID, trigger); err != nil {
 		return Summary{}, err
 	}
@@ -73,6 +79,9 @@ func (c *Crawler) Run(ctx context.Context, trigger string, onlyIDs []string) (Su
 		Owner: c.Owner, MinAge: minAge, Lease: leaseDuration, OnlyIDs: onlyIDs, Limit: maxPerRun,
 	})
 	if err != nil {
+		return Summary{}, err
+	}
+	if err := c.Store.MarkRunClaimed(ctx, runID, len(due)); err != nil {
 		return Summary{}, err
 	}
 

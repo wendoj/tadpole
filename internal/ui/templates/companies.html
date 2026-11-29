@@ -1,0 +1,26 @@
+{{define "content"}}
+<h1>Companies</h1>
+<form class="filters" hx-post="/companies" hx-target="#companies" hx-swap="outerHTML">
+<label>Careers URL or board slug <input name="source" required placeholder="https://jobs.ashbyhq.com/acme" size="48"></label>
+<label>Name (optional) <input name="name"></label>
+<button type="submit">Add</button>
+</form>
+{{template "companies" .}}
+{{end}}
+
+{{define "companies"}}
+<div id="companies">
+{{if .Error}}<div class="error">{{.Error}}</div>{{end}}
+{{if .Message}}<p>{{.Message}}</p>{{end}}
+<div class="table-wrap">
+<table>
+<thead><tr><th>Name</th><th>ATS</th><th>Board</th><th>Open jobs</th><th>Last crawl</th><th>Status</th><th>Failures</th></tr></thead>
+<tbody>
+{{range .Companies}}
+<tr><td>{{.Name}}</td><td>{{.ATS}}</td><td>{{.BoardSlug}}</td><td>{{.OpenJobs}}</td><td>{{day .LastCrawledAt}}</td><td>{{or .LastStatus "never"}}</td><td>{{.ConsecutiveFailures}}</td></tr>
+{{end}}
+</tbody>
+</table>
+</div>
+</div>
+{{end}}
