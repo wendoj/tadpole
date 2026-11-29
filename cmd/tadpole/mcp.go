@@ -57,6 +57,7 @@ func newMCPServer(e *env, st *store.Store, home string) *tadpolemcp.Server {
 	net := newNetwork(cfg)
 	return &tadpolemcp.Server{
 		Store: st, Home: home, Version: version, NewRunID: crawl.NewRunID,
+		Apply: newApplyKit(e, st, home).service, AgentApproval: agentApproval(e),
 		Discover: func(ctx context.Context, input string) (discover.Found, error) {
 			return discover.Discover(ctx, net.sources, input)
 		},

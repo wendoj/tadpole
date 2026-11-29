@@ -1,0 +1,41 @@
+{{define "content"}}
+<h1>Applications</h1>
+<p class="muted">Nothing is sent until you approve it here. Approved applications are sent one at a time in a visible Chrome window, up to {{.DailyCap}} a day.{{if not .WorkerOn}} The sender is off: start it with tadpole apply run.{{end}}</p>
+{{if .Error}}<div class="error">{{.Error}}</div>{{end}}
+<div id="applications">
+{{range .Groups}}
+{{if .Apps}}
+<h2>{{.Title}}</h2>
+{{range .Apps}}{{template "application" .}}{{end}}
+{{end}}
+{{end}}
+{{if not .Any}}<p class="muted">No applications yet. Ask your agent to prepare one with prepare_application, or run tadpole apply prepare.</p>{{end}}
+</div>
+{{end}}
+
+{{define "application"}}
+<section class="box" id="app-{{.ID}}">
+<p><strong>{{.Title}}</strong> at {{.Company}} · {{.State}}{{if .Outcome}} · {{.Outcome}}{{end}} · <a href="{{.ApplyURL}}" target="_blank" rel="noopener noreferrer">form</a></p>
+{{if .Detail}}<p class="muted">{{.Detail}}</p>{{end}}
+{{if .Reviewable}}
+<form hx-post="/applications/{{.ID}}/approve" hx-target="#app-{{.ID}}" hx-swap="outerHTML">
+<div class="table-wrap"><table>
+<thead><tr><th>Question</th><th>Will send</th></tr></thead>
+<tbody>
+{{range .Rows}}
+<tr><td>{{.Label}}{{if .Required}} *{{end}}<div class="muted">{{.Kind}}</div></td>
+<td>{{if .Consent}}<select name="consent:{{.Key}}" {{if .Required}}required{{end}}><option value="">Choose…</option>{{range .Options}}<option>{{.}}</option>{{end}}</select>{{else}}<div class="description">{{.Value}}</div>{{end}}</td></tr>
+{{end}}
+</tbody></table></div>
+<p><button type="submit">Approve and send</button>
+<button type="button" hx-post="/applications/{{.ID}}/discard" hx-target="#app-{{.ID}}" hx-swap="outerHTML">Discard</button></p>
+</form>
+{{end}}
+{{if .Uncertain}}
+<p>Did this application reach the employer? Check your email or the employer's site.</p>
+<p><button hx-post="/applications/{{.ID}}/resolve?submitted=yes" hx-target="#app-{{.ID}}" hx-swap="outerHTML">Yes, it was sent</button>
+<button hx-post="/applications/{{.ID}}/resolve?submitted=no" hx-target="#app-{{.ID}}" hx-swap="outerHTML">No, it was not sent</button></p>
+{{end}}
+{{if .Screenshots}}<p>{{range .Screenshots}}<a href="/applications/{{$.ID}}/{{.}}" target="_blank">{{.}}</a> {{end}}</p>{{end}}
+</section>
+{{end}}

@@ -29,7 +29,29 @@ tadpole init --client claude-desktop  # or cursor, codex
 | `crawl`, `crawl_status`       | Crawl in the background and follow progress                          |
 | `get_profile`, `set_profile`  | Your application profile, which the agent builds from your CV        |
 
+| `prepare_application`, `queue_application` | Read an employer's form, fill it from your profile, and queue the agent's answers for your approval |
+| `get_application`, `list_applications`, `mark_status`, `discard_application` | Track applications and what happened next |
+
 Text that comes from job boards is marked as untrusted in every tool result. `tadpole mcp --http 127.0.0.1:7778` serves the same tools over HTTP on loopback only, with a bearer token kept in `~/.tadpole/mcp-token`.
+
+## Apply, with you in control
+
+tadpole fills Greenhouse, Lever and Ashby forms, the ones that need no account. Your agent answers the custom questions from your CV, then the application waits in the dashboard showing exactly what will be sent.
+
+- **Nothing is sent without your approval.** Agents cannot approve unless you set `TADPOLE_AGENT_APPROVAL=true`.
+- **Legal agreements are yours to answer.** Arbitration, consent and certification questions are never filled by the agent or by tadpole.
+- **Sent in a visible Chrome window on your machine.** If a CAPTCHA appears, tadpole waits for you to solve it. It never uses solving services or hides that it is a browser.
+- **Guard rails in the database.** A daily cap (`TADPOLE_DAILY_CAP`, default 10, at most 50); no second application to the same job, or to the same role at the same company within 30 days; forms only on the ATS's own hosts; and if the employer changes the form after you approve, it comes back to you.
+- **No silent retries.** If tadpole stops mid-submission, the application is marked unknown until you confirm what happened.
+
+Screenshots of each form before and after sending are kept in `~/.tadpole/applications/`. Workday and other systems that need an account are handed back to you with the link.
+
+```sh
+tadpole apply prepare <job-id>     # the agent normally does this
+tadpole apply approve <app-id>     # or approve in the dashboard
+tadpole apply run                  # send approved applications (tadpole ui also does this)
+tadpole apply run --dry-run <app-id>  # fill the form in Chrome and stop before sending
+```
 
 ## Dashboard
 
@@ -37,7 +59,7 @@ Text that comes from job boards is marked as untrusted in every tool result. `ta
 tadpole ui --open
 ```
 
-A local page for jobs, employers and crawls at `127.0.0.1:7777`. It opens only from the link it prints, and refuses requests from other sites.
+A local page for jobs, applications, employers and crawls at `127.0.0.1:7777`. It also sends approved applications unless you pass `--no-send`. It opens only from the link it prints, and refuses requests from other sites.
 
 ## Command line
 

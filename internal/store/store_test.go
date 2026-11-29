@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -26,7 +27,8 @@ func openTemp(t *testing.T) (*Store, string) {
 func TestOpenMigratesOnceAndRejectsNewerSchema(t *testing.T) {
 	ctx := context.Background()
 	s, path := openTemp(t)
-	if v, err := s.SchemaVersion(ctx); err != nil || v != 1 {
+	names, _ := fs.Glob(migrations, "migrations/*.sql")
+	if v, err := s.SchemaVersion(ctx); err != nil || v != len(names) {
 		t.Fatalf("version = %d, %v", v, err)
 	}
 	again, err := Open(ctx, path)

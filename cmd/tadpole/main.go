@@ -26,6 +26,7 @@ var commands = []command{
 	{"discover", "find the job board behind a careers URL or slug and add it", runDiscover},
 	{"companies", "list the employers being crawled", runCompanies},
 	{"profile", "show, set or validate the application profile", runProfile},
+	{"apply", "prepare, approve and send applications", runApply},
 	{"ui", "open the local dashboard (jobs, companies, crawls)", runUI},
 	{"mcp", "run the MCP server for Claude and other agents (stdio, or --http)", runMCP},
 	{"doctor", "check the local setup", runDoctor},
