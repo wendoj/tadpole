@@ -22,6 +22,51 @@ type Run struct {
 	Trigger    string
 	StartedAt  time.Time
 	FinishedAt *time.Time
+	Done       int
+}
+
+const runColumns = `id, trigger, started_at, finished_at, companies, not_modified, errors, jobs_new, jobs_updated,
+	jobs_closed, (SELECT count(*) FROM crawl_results r WHERE r.crawl_run_id = crawl_runs.id)`
+
+func scanRun(row interface{ Scan(...any) error }) (Run, error) {
+	var r Run
+	var started int64
+	var finished sql.NullInt64
+	err := row.Scan(&r.ID, &r.Trigger, &started, &finished, &r.Companies, &r.NotModified, &r.Errors,
+		&r.JobsNew, &r.JobsUpdated, &r.JobsClosed, &r.Done)
+	r.StartedAt = time.UnixMilli(started).UTC()
+	r.FinishedAt = timeFromMilli(finished)
+	return r, err
+}
+
+func (s *Store) GetRun(ctx context.Context, id string) (Run, error) {
+	r, err := scanRun(s.read.QueryRowContext(ctx, `SELECT `+runColumns+` FROM crawl_runs WHERE id = ?`, id))
+	if errors.Is(err, sql.ErrNoRows) {
+		return Run{}, ErrNotFound
+	}
+	return r, err
+}
+
+func (s *Store) RecentRuns(ctx context.Context, limit int) ([]Run, error) {
+	rows, err := s.read.QueryContext(ctx, `SELECT `+runColumns+` FROM crawl_runs ORDER BY started_at DESC LIMIT ?`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Run
+	for rows.Next() {
+		r, err := scanRun(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) MarkRunClaimed(ctx context.Context, id string, companies int) error {
+	_, err := s.write.ExecContext(ctx, `UPDATE crawl_runs SET companies = ? WHERE id = ?`, companies, id)
+	return err
 }
 
 func (s *Store) CreateRun(ctx context.Context, id, trigger string) error {
@@ -39,22 +84,11 @@ func (s *Store) FinishRun(ctx context.Context, t RunTotals) error {
 }
 
 func (s *Store) LastRun(ctx context.Context) (*Run, error) {
-	var r Run
-	var started int64
-	var finished sql.NullInt64
-	err := s.read.QueryRowContext(ctx, `SELECT id, trigger, started_at, finished_at, companies, not_modified, errors,
-			jobs_new, jobs_updated, jobs_closed
-		FROM crawl_runs ORDER BY started_at DESC LIMIT 1`).Scan(&r.ID, &r.Trigger, &started, &finished,
-		&r.Companies, &r.NotModified, &r.Errors, &r.JobsNew, &r.JobsUpdated, &r.JobsClosed)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, nil
-	}
-	if err != nil {
+	runs, err := s.RecentRuns(ctx, 1)
+	if err != nil || len(runs) == 0 {
 		return nil, err
 	}
-	r.StartedAt = time.UnixMilli(started).UTC()
-	r.FinishedAt = timeFromMilli(finished)
-	return &r, nil
+	return &runs[0], nil
 }
 
 type Counts struct {

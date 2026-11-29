@@ -1,0 +1,28 @@
+{{define "content"}}
+<h1>Crawls</h1>
+<form hx-post="/crawls" hx-target="#runs" hx-swap="afterbegin">
+<button type="submit">Crawl everything due now</button>
+<span class="muted">Employers crawled in the last 3 hours are skipped.</span>
+</form>
+{{if .Error}}<div class="error">{{.Error}}</div>{{end}}
+<div class="table-wrap">
+<table>
+<thead><tr><th>Started</th><th>Trigger</th><th>Progress</th><th>New</th><th>Updated</th><th>Closed</th><th>Errors</th></tr></thead>
+<tbody id="runs">
+{{range .Runs}}{{template "run" .}}{{end}}
+</tbody>
+</table>
+</div>
+{{end}}
+
+{{define "run"}}
+<tr {{if .Running}}hx-get="/crawls/{{.ID}}" hx-trigger="every 2s" hx-swap="outerHTML"{{end}}>
+<td>{{.Started}}</td>
+<td>{{.Trigger}}</td>
+<td>{{if .Starting}}starting…{{else}}{{.Done}} / {{.Companies}}{{if .Running}} running{{end}}{{end}}</td>
+<td>{{.JobsNew}}</td>
+<td>{{.JobsUpdated}}</td>
+<td>{{.JobsClosed}}</td>
+<td>{{.Errors}}</td>
+</tr>
+{{end}}

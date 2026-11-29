@@ -28,6 +28,7 @@ func runCrawl(ctx context.Context, e *env, args []string) error {
 	keepRaw := fs.Bool("keep-raw", false, "save raw ATS responses under ~/.tadpole/raw")
 	asJSON := fs.Bool("json", false, "print the run summary as JSON")
 	verbose := fs.Bool("v", false, "log each failure")
+	runID := fs.String("run-id", "", "use this run id (set by the MCP crawl tool)")
 	if _, err := parseInterleaved(fs, args); err != nil {
 		return err
 	}
@@ -78,7 +79,12 @@ func runCrawl(ctx context.Context, e *env, args []string) error {
 	}
 
 	for {
-		sum, err := c.Run(ctx, "manual", only)
+		id := *runID
+		if id == "" {
+			id = crawl.NewRunID()
+		}
+		*runID = ""
+		sum, err := c.RunWithID(ctx, id, "manual", only)
 		if err != nil {
 			return err
 		}

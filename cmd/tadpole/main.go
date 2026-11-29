@@ -20,10 +20,14 @@ type command struct {
 }
 
 var commands = []command{
+	{"init", "set up ~/.tadpole and register tadpole with an MCP client", runInit},
 	{"crawl", "crawl employer job boards into the local database", runCrawl},
 	{"search", "search crawled jobs", runSearch},
 	{"discover", "find the job board behind a careers URL or slug and add it", runDiscover},
 	{"companies", "list the employers being crawled", runCompanies},
+	{"profile", "show, set or validate the application profile", runProfile},
+	{"ui", "open the local dashboard (jobs, companies, crawls)", runUI},
+	{"mcp", "run the MCP server for Claude and other agents (stdio, or --http)", runMCP},
 	{"doctor", "check the local setup", runDoctor},
 	{"serve", "run the scheduled crawler with health, metrics and admin endpoints", runServe},
 	{"version", "print the version", runVersion},

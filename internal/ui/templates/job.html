@@ -1,0 +1,8 @@
+{{define "job"}}
+<p>
+<a href="{{.ApplyURL}}" target="_blank" rel="noopener noreferrer">Open the application page</a>
+· {{.ATS}} · {{.WorkMode}}{{if .Salary}} · {{salary .Salary}}{{end}}{{if .Rolling}} · rolling{{end}}
+· first seen {{day .FirstSeenAtPtr}}
+</p>
+<div class="description">{{.DescriptionMD}}</div>
+{{end}}

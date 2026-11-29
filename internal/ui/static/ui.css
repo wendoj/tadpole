@@ -1,0 +1,144 @@
+:root {
+  --fg: #111;
+  --muted: #666;
+  --line: #ccc;
+  --fill: #f2f2f2;
+  --bg: #fff;
+  --radius: 4px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #eee;
+    --muted: #999;
+    --line: #444;
+    --fill: #1c1c1c;
+    --bg: #111;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+header,
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+header .name {
+  font-weight: 600;
+  margin-right: auto;
+}
+
+a {
+  color: inherit;
+}
+
+nav a[aria-current="page"] {
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 1.25rem;
+  margin: 24px 0 12px;
+}
+
+form.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 6px 8px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+button {
+  cursor: pointer;
+  border-color: var(--fg);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  padding: 8px 12px;
+  border: 1px solid var(--fg);
+  border-radius: var(--radius);
+}
+
+.description {
+  max-height: 480px;
+  overflow: auto;
+  padding: 12px;
+  white-space: pre-wrap;
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: 13px/1.5 ui-monospace, monospace;
+}
+
+.notice {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}

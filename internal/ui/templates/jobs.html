@@ -1,0 +1,45 @@
+{{define "content"}}
+<h1>Jobs</h1>
+<form class="filters" hx-get="/jobs" hx-target="#results" hx-trigger="submit, input changed delay:300ms from:input[name=q]">
+<label>Search <input type="search" name="q" value="{{.Filters.Query}}" placeholder="rust backend"></label>
+<label>Location <input name="loc" value="{{.Filters.Location}}" placeholder="london"></label>
+<label>Country <input name="country" value="{{.Filters.Country}}" placeholder="GB" size="4"></label>
+<label>Seniority
+<select name="seniority">
+<option value="">Any</option>
+{{range .Seniorities}}<option value="{{.}}" {{if eq . $.Filters.Seniority}}selected{{end}}>{{.}}</option>{{end}}
+</select>
+</label>
+<label>Posted within
+<select name="since">
+<option value="">Any time</option>
+{{range .Windows}}<option value="{{.}}" {{if eq . $.Filters.Since}}selected{{end}}>{{.}}</option>{{end}}
+</select>
+</label>
+<label><span>Remote only</span><input type="checkbox" name="remote" value="1" {{if .Filters.Remote}}checked{{end}}></label>
+<button type="submit">Search</button>
+</form>
+<p class="notice">Titles and descriptions come from employers' job boards.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Title</th><th>Company</th><th>Location</th><th>Posted</th><th>Closes</th></tr></thead>
+<tbody id="results">{{template "rows" .}}</tbody>
+</table>
+</div>
+{{end}}
+
+{{define "rows"}}
+{{if .Error}}<tr><td colspan="5"><div class="error">{{.Error}}</div></td></tr>{{end}}
+{{range .Jobs}}
+<tr>
+<td><a href="#" hx-get="/jobs/{{.ID}}" hx-target="#detail-{{.ID}}" hx-swap="innerHTML">{{.Title}}</a><div class="muted">{{.Type}} · {{.Seniority}}</div></td>
+<td>{{.Company}}</td>
+<td>{{join .Locations "; "}}</td>
+<td>{{day .PostedAt}}</td>
+<td>{{day .ClosesAt}}</td>
+</tr>
+<tr><td colspan="5" id="detail-{{.ID}}" class="muted"></td></tr>
+{{else}}
+{{if not .Error}}<tr><td colspan="5" class="muted">No matching open jobs. Run a crawl from the Crawls page if the database is empty.</td></tr>{{end}}
+{{end}}
+{{end}}
