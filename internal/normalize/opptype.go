@@ -7,7 +7,7 @@ type Classification struct {
 	Confidence float32
 }
 
-const LLMThreshold = 0.8
+const ConfidentAtOrAbove = 0.8
 
 type rule struct {
 	re        *regexp.Regexp

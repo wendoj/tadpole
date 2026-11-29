@@ -30,3 +30,15 @@ func TestPerHostIsolation(t *testing.T) {
 		}
 	})
 }
+
+func TestClusterGroupsWorkdayTenantsByDataCentre(t *testing.T) {
+	for host, want := range map[string]string{
+		"blackrock.wd1.myworkdayjobs.com": "wd1.myworkdayjobs.com",
+		"citi.wd5.myworkdayjobs.com":      "wd5.myworkdayjobs.com",
+		"boards-api.greenhouse.io":        "boards-api.greenhouse.io",
+	} {
+		if got := Cluster(host); got != want {
+			t.Errorf("Cluster(%q) = %q, want %q", host, got, want)
+		}
+	}
+}

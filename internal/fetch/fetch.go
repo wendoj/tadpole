@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -15,9 +16,10 @@ const (
 )
 
 type Response struct {
-	Status int
-	ETag   string
-	Body   []byte
+	Status     int
+	ETag       string
+	RetryAfter time.Duration
+	Body       []byte
 }
 
 type Client struct {
@@ -57,7 +59,7 @@ func (c *Client) do(req *http.Request) (Response, error) {
 	}
 	defer res.Body.Close()
 
-	out := Response{Status: res.StatusCode, ETag: res.Header.Get("ETag")}
+	out := Response{Status: res.StatusCode, ETag: res.Header.Get("ETag"), RetryAfter: RetryAfter(res.Header.Get("Retry-After"), time.Now())}
 	if res.StatusCode != http.StatusOK {
 		_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 64<<10))
 		return out, nil
@@ -70,4 +72,17 @@ func (c *Client) do(req *http.Request) (Response, error) {
 		return out, fmt.Errorf("response from %s exceeds %d bytes", req.URL.Host, maxBodyBytes)
 	}
 	return out, nil
+}
+
+func RetryAfter(header string, now time.Time) time.Duration {
+	if header == "" {
+		return 0
+	}
+	if seconds, err := strconv.Atoi(header); err == nil && seconds > 0 {
+		return time.Duration(seconds) * time.Second
+	}
+	if at, err := http.ParseTime(header); err == nil && at.After(now) {
+		return at.Sub(now)
+	}
+	return 0
 }

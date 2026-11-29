@@ -15,7 +15,7 @@ import (
 )
 
 type Pinger interface {
-	Ping(ctx context.Context) (int32, error)
+	Ping(ctx context.Context) error
 }
 
 type Runner interface {
@@ -45,7 +45,7 @@ func (s *Server) Handler() http.Handler {
 func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
-	_, err := s.DB.Ping(ctx)
+	err := s.DB.Ping(ctx)
 	code := http.StatusOK
 	if err != nil {
 		code = http.StatusServiceUnavailable

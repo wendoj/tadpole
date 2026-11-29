@@ -20,6 +20,7 @@ type Job struct {
 	WorkMode           string
 	RuleType           string
 	RuleTypeConfidence float32
+	Seniority          string
 	Salary             *Salary
 	PostedAt           *time.Time
 	ClosesAt           *time.Time
@@ -68,6 +69,7 @@ func Normalize(companyID string, raw source.RawJob, now time.Time) (Job, error) 
 		WorkMode:           WorkMode(raw.WorkplaceHint, loc),
 		RuleType:           cls.Type,
 		RuleTypeConfidence: cls.Confidence,
+		Seniority:          Seniority(title),
 		Salary:             ParseSalary(raw.SalaryText, md, loc.Countries),
 		PostedAt:           raw.PostedAt,
 		ClosesAt:           closes,

@@ -45,9 +45,8 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go vet ./...
-      - run: test -z "$(gofmt -l cmd internal tools)"
+      - run: test -z "$(gofmt -l cmd internal seeds tools)"
       - run: go run ./tools/nocomments
-      - run: go tool sqlc diff
       - run: go test -race ./...
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
       - run: CGO_ENABLED=0 go build -o bin/tadpole ./cmd/tadpole

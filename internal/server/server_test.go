@@ -16,13 +16,13 @@ import (
 
 type fakeDB struct{ err error }
 
-func (f fakeDB) Ping(context.Context) (int32, error) { return 1, f.err }
+func (f fakeDB) Ping(context.Context) error { return f.err }
 
 type fakeRunner struct{ ids []string }
 
 func (f *fakeRunner) Run(_ context.Context, _ string, ids []string) (crawl.Summary, error) {
 	f.ids = ids
-	return crawl.Summary{RunID: "r1", Companies: int32(len(ids))}, nil
+	return crawl.Summary{RunID: "r1", Companies: len(ids)}, nil
 }
 
 func newServer(dbErr error, r *fakeRunner) http.Handler {

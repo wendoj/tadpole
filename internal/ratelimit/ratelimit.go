@@ -2,6 +2,8 @@ package ratelimit
 
 import (
 	"context"
+	"regexp"
+	"strings"
 	"sync"
 
 	"golang.org/x/time/rate"
@@ -31,4 +33,13 @@ func (h *HostLimiter) limiter(host string) *rate.Limiter {
 		h.hosts[host] = l
 	}
 	return l
+}
+
+var workdayTenantHost = regexp.MustCompile(`^[a-z0-9-]+\.(wd\d+\.myworkdayjobs\.com)$`)
+
+func Cluster(host string) string {
+	if m := workdayTenantHost.FindStringSubmatch(strings.ToLower(host)); m != nil {
+		return m[1]
+	}
+	return host
 }

@@ -1,1 +1,0 @@
-ALTER TABLE "profiles" ADD COLUMN "alerts_enabled" boolean DEFAULT false NOT NULL;
