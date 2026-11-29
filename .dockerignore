@@ -1,10 +1,8 @@
-**/node_modules
-**/.next
-**/.turbo
-**/dist
-.blobs
+.git
 .env
 .env.*
-!.env.example
-.git
-services/crawler/bin
+bin
+web
+docs
+seeds
+tools
