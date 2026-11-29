@@ -147,40 +147,12 @@ func ParseLocations(raw []string) Locations {
 		if hybridWord.MatchString(s) {
 			out.Hybrid = true
 		}
-		tokens := splitLocation.Split(s, -1)
-		hasCanada := strings.Contains(strings.ToLower(s), "canada")
-		for _, tok := range tokens {
-			tok = strings.TrimSpace(tok)
-			if tok == "" {
-				continue
-			}
-			if len(tok) == 2 && tok == strings.ToUpper(tok) && tok != "UK" && tok != "US" {
-				switch {
-				case tok == "CA" && hasCanada:
-					countries["CA"] = true
-				case usStates[tok]:
-					countries["US"] = true
-				case caProvs[tok]:
-					countries["CA"] = true
-				}
-				continue
-			}
-			key := strings.ToLower(strings.Trim(tok, ". "))
-			for _, affix := range []string{"remote ", "remote", "greater "} {
-				key = strings.TrimPrefix(key, affix)
-			}
-			for _, affix := range []string{" remote", " locations", " location", " area", " metro"} {
-				key = strings.TrimSuffix(key, affix)
-			}
-			key = strings.TrimSpace(key)
-			if cc, ok := extraPlaces[key]; ok {
-				countries[cc] = true
-				continue
-			}
-			if p, ok := gazetteer[key]; ok {
-				ids[p.id] = true
-				countries[p.country] = true
-			}
+		local := parseOneLocation(s)
+		for id := range local.ids {
+			ids[id] = true
+		}
+		for cc := range local.countries {
+			countries[cc] = true
 		}
 	}
 	dropCountriesCoveredByCities(ids)
@@ -236,4 +208,72 @@ func dropCountriesCoveredByCities(ids map[string]bool) {
 			delete(ids, cc)
 		}
 	}
+}
+
+type oneLocation struct {
+	ids       map[string]bool
+	countries map[string]bool
+}
+
+func parseOneLocation(s string) oneLocation {
+	out := oneLocation{ids: map[string]bool{}, countries: map[string]bool{}}
+	gbCityIDs := map[string]bool{}
+	saysGB := false
+	qualifiedAbroad := false
+	hasCanada := strings.Contains(strings.ToLower(s), "canada")
+	for _, tok := range splitLocation.Split(s, -1) {
+		tok = strings.TrimSpace(tok)
+		if tok == "" {
+			continue
+		}
+		if len(tok) == 2 && tok == strings.ToUpper(tok) && tok != "UK" && tok != "US" {
+			switch {
+			case tok == "CA" && hasCanada:
+				out.countries["CA"] = true
+				qualifiedAbroad = true
+			case usStates[tok]:
+				out.countries["US"] = true
+				qualifiedAbroad = true
+			case caProvs[tok]:
+				out.countries["CA"] = true
+				qualifiedAbroad = true
+			}
+			continue
+		}
+		key := strings.ToLower(strings.Trim(tok, ". "))
+		for _, affix := range []string{"remote ", "remote", "greater "} {
+			key = strings.TrimPrefix(key, affix)
+		}
+		for _, affix := range []string{" remote", " locations", " location", " area", " metro"} {
+			key = strings.TrimSuffix(key, affix)
+		}
+		key = strings.TrimSpace(key)
+		if cc, ok := extraPlaces[key]; ok {
+			out.countries[cc] = true
+			continue
+		}
+		p, ok := gazetteer[key]
+		if !ok {
+			continue
+		}
+		_, isCountryName := countryAliases[key]
+		switch {
+		case p.id == "gb":
+			saysGB = true
+			out.countries["GB"] = true
+		case strings.HasPrefix(p.id, "gb:"):
+			gbCityIDs[p.id] = true
+		default:
+			out.ids[p.id] = true
+			out.countries[p.country] = true
+			qualifiedAbroad = qualifiedAbroad || isCountryName
+		}
+	}
+	if saysGB || !qualifiedAbroad {
+		for id := range gbCityIDs {
+			out.ids[id] = true
+			out.countries["GB"] = true
+		}
+	}
+	return out
 }
