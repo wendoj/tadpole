@@ -60,3 +60,19 @@ func TestWorkMode(t *testing.T) {
 		}
 	}
 }
+
+func TestUKCityNamesAbroadAreNotTheUK(t *testing.T) {
+	for raw, want := range map[string][]string{
+		"US, NC, Durham":                {"US"},
+		"Cambridge, MA":                 {"US"},
+		"Birmingham, AL, United States": {"US"},
+		"Durham, United Kingdom":        {"GB"},
+		"Cambridge":                     {"GB"},
+		"London or New York":            {"GB", "US"},
+	} {
+		got := ParseLocations([]string{raw}).Countries
+		if !slices.Equal(got, want) {
+			t.Errorf("%q: countries %v, want %v", raw, got, want)
+		}
+	}
+}
