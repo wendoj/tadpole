@@ -3,3 +3,8 @@
 .env.*
 !.env.example
 .DS_Store
+/docs/
+/PRODUCT.md
+/AGENTS.md
+/CLAUDE.md
+node_modules/
