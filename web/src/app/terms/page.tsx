@@ -6,10 +6,10 @@ const contact = "support@tadpole.work";
 
 export default function Terms() {
   return (
-    <section>
-      <h1>Terms of Service</h1>
-      <p className="muted">Last updated: 30 November 2026</p>
-      <p>
+    <article className="prose">
+      <h1 className="page-title">Terms of Service</h1>
+      <p className="date">Last updated: 30 November 2026</p>
+      <p className="intro-text">
         These terms govern your use of tadpole, a job crawler you run on your own computer, and the paid
         hosted feed that keeps it supplied with jobs. tadpole is operated by SNOWPANDA LIMITED, a company
         registered in the United Kingdom (&ldquo;we&rdquo;, &ldquo;us&rdquo;).
@@ -159,13 +159,13 @@ export default function Terms() {
       </p>
 
       <h2>18. Contact</h2>
-      <p>
+      <address>
         SNOWPANDA LIMITED
         <br />
         2nd Floor College House, 17 King Edwards Road, Ruislip, London, HA4 7AE, United Kingdom
         <br />
         <a href={`mailto:${contact}`}>{contact}</a>
-      </p>
-    </section>
+      </address>
+    </article>
   );
 }

@@ -6,11 +6,18 @@ export const metadata: Metadata = { title: "Your license" };
 
 export default function LicensePage() {
   return (
-    <section>
-      <h1>Your license</h1>
-      <Suspense fallback={<p className="muted">Loading…</p>}>
-        <Manage />
-      </Suspense>
+    <section className="wrap account">
+      <aside>
+        <h1>Your license</h1>
+        <p>
+          Each key works on up to 3 machines with <code className="inline-code">tadpole sync --key</code>.
+        </p>
+      </aside>
+      <div className="account-main">
+        <Suspense fallback={<p className="notice">Loading…</p>}>
+          <Manage />
+        </Suspense>
+      </div>
     </section>
   );
 }

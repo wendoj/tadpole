@@ -6,9 +6,8 @@ export const metadata: Metadata = { title: "Thank you" };
 
 export default function Success() {
   return (
-    <section>
-      <h1>Thank you</h1>
-      <Suspense fallback={<p className="muted">Loading…</p>}>
+    <section className="narrow-page">
+      <Suspense fallback={<p className="notice">Loading…</p>}>
         <Reveal />
       </Suspense>
     </section>

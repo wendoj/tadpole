@@ -15,6 +15,11 @@ import (
 
 var artifactFiles = []string{"before.png", "after.png", "failed.png"}
 
+const (
+	waitingGroup = "Waiting for your approval"
+	unknownGroup = "Did these reach the employer?"
+)
+
 type appRow struct {
 	Key, Label, Kind, Value string
 	Required, Consent       bool
@@ -34,13 +39,50 @@ type appGroup struct {
 	Apps  []appView
 }
 
+type summaryTile struct {
+	Label string
+	Count int
+	Note  string
+}
+
 type applicationsData struct {
 	layout
-	Groups   []appGroup
-	Any      bool
-	DailyCap int
-	WorkerOn bool
-	Error    string
+	Groups []appGroup
+	Tiles  []summaryTile
+	Any    bool
+	Error  string
+}
+
+func summarise(groups []appGroup) []summaryTile {
+	count := func(title string) int {
+		for _, g := range groups {
+			if g.Title == title {
+				return len(g.Apps)
+			}
+		}
+		return 0
+	}
+	var sent, interviewing, offers int
+	for _, g := range groups {
+		for _, a := range g.Apps {
+			switch {
+			case a.Outcome == "offer":
+				offers++
+			case a.Outcome == "interviewing":
+				interviewing++
+			}
+			if a.State == store.Submitted {
+				sent++
+			}
+		}
+	}
+	return []summaryTile{
+		{"Waiting for you", count(waitingGroup), "Nothing is sent until you approve"},
+		{"Needs a check", count(unknownGroup), "Confirm whether these were sent"},
+		{"Sent", sent, "Submitted in a visible browser"},
+		{"Interviewing", interviewing, "Marked by you or your agent"},
+		{"Offers", offers, "Marked by you or your agent"},
+	}
 }
 
 func (s *Server) viewApplication(a store.Application) appView {
@@ -65,13 +107,13 @@ func (s *Server) viewApplication(a store.Application) appView {
 }
 
 func (s *Server) applicationsPage(w http.ResponseWriter, r *http.Request) {
-	d := applicationsData{layout: s.layout("Applications", "applications"), DailyCap: s.DailyCap, WorkerOn: s.WorkerOn}
+	d := applicationsData{layout: s.layout(r.Context(), "Applications", "applications")}
 	groups := []struct {
 		title  string
 		states []store.AppState
 	}{
-		{"Waiting for your approval", []store.AppState{store.AwaitingApproval}},
-		{"Did these reach the employer?", []store.AppState{store.Unknown}},
+		{waitingGroup, []store.AppState{store.AwaitingApproval}},
+		{unknownGroup, []store.AppState{store.Unknown}},
 		{"Needs you", []store.AppState{store.NeedsHuman, store.FormChanged, store.Draft}},
 		{"Sending", []store.AppState{store.Approved, store.Submitting}},
 		{"History", []store.AppState{store.Submitted, store.Failed, store.Discarded}},
@@ -89,6 +131,7 @@ func (s *Server) applicationsPage(w http.ResponseWriter, r *http.Request) {
 		d.Any = d.Any || len(apps) > 0
 		d.Groups = append(d.Groups, group)
 	}
+	d.Tiles = summarise(d.Groups)
 	s.render(w, "applications", "layout", d)
 }
 

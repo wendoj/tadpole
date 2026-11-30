@@ -5,21 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "selfRequestsOnly": true}'>
 <title>{{.Title}} · tadpole</title>
+<link rel="preload" href="/static/fonts/allo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/ui.css">
 <script src="/static/htmx.min.js"></script>
+<script src="/static/ui.js" defer></script>
 </head>
 <body hx-headers='{"X-CSRF-Token": "{{.CSRF}}"}'>
-<header>
-<span class="name">tadpole</span>
-<nav>
-<a href="/" {{if eq .Page "jobs"}}aria-current="page"{{end}}>Jobs</a>
-<a href="/companies" {{if eq .Page "companies"}}aria-current="page"{{end}}>Companies</a>
-<a href="/applications" {{if eq .Page "applications"}}aria-current="page"{{end}}>Applications</a>
-<a href="/crawls" {{if eq .Page "crawls"}}aria-current="page"{{end}}>Crawls</a>
+<div class="app">
+<aside class="sidebar">
+<div class="sidebar-top">
+<a class="logo" href="/">{{template "mascot" "still"}}<span>tadpole</span></a>
+<span class="host">{{.Host}}</span>
+</div>
+<nav class="nav" aria-label="Dashboard">
+<a href="/" {{if eq .Page "jobs"}}aria-current="page"{{end}}><span class="icon icon-jobs"></span>Jobs</a>
+<a href="/applications" {{if eq .Page "applications"}}aria-current="page"{{end}}><span class="icon icon-applications"></span>Applications{{if .Waiting}}<span class="count">{{.Waiting}}</span>{{end}}</a>
+<a href="/companies" {{if eq .Page "companies"}}aria-current="page"{{end}}><span class="icon icon-employers"></span>Employers</a>
+<a href="/crawls" {{if eq .Page "crawls"}}aria-current="page"{{end}}><span class="icon icon-crawls"></span>Crawls</a>
 </nav>
+<div class="sidebar-foot">
+<p class="sender" data-on="{{.WorkerOn}}"><span class="dot"></span>{{if .WorkerOn}}Sender on{{else}}Sender off{{end}}</p>
+<p>Up to {{.DailyCap}} applications a day</p>
+</div>
+</aside>
+<div class="main-column">
+<header class="topbar">
+<form class="search" action="/" method="get" role="search">
+<label class="input"><span class="icon icon-search"></span><span class="sr-only">Search postings</span><input id="q" type="search" name="q" value="{{.Query}}" placeholder="Search postings, employers, skills" {{if eq .Page "jobs"}}form="filters"{{end}}><kbd>/</kbd></label>
+</form>
+<p class="topbar-note">Only this machine can open this dashboard.</p>
 </header>
-<main>
+<main class="content">
+{{if and .Waiting (ne .Page "applications")}}
+<div class="banner">
+{{template "mascot" "waiting"}}
+<p><strong>{{.WaitingText}}</strong> <span>{{if eq .Waiting 1}}is{{else}}are{{end}} waiting for your approval. Nothing is sent until you approve it.</span></p>
+<a class="button" data-tone="solid" data-size="sm" href="/applications">Review</a>
+</div>
+{{end}}
 {{template "content" .}}
 </main>
+</div>
+</div>
 </body>
 </html>{{end}}
