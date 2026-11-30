@@ -78,7 +78,7 @@ const upsertJobSQL = `INSERT INTO jobs (
 	RETURNING rowid, first_seen_at`
 
 type ingestStatements struct {
-	upsert, ftsDelete, ftsInsert, candidates, setDuplicate *sql.Stmt
+	upsert, ftsDelete, ftsInsert, candidates, setDuplicate, change *sql.Stmt
 }
 
 func prepareIngest(ctx context.Context, tx *sql.Tx) (*ingestStatements, error) {
@@ -97,11 +97,12 @@ func prepareIngest(ctx context.Context, tx *sql.Tx) (*ingestStatements, error) {
 			AND first_seen_at <= ? AND dedup_key = ?
 		ORDER BY first_seen_at, id`)
 	prepare(&s.setDuplicate, `UPDATE jobs SET duplicate_of = ? WHERE id = ?`)
+	prepare(&s.change, `INSERT INTO job_changes (job_id, op, observed_at) VALUES (?, ?, ?)`)
 	return &s, errors.Join(errs...)
 }
 
 func (s *ingestStatements) close() {
-	for _, stmt := range []*sql.Stmt{s.upsert, s.ftsDelete, s.ftsInsert, s.candidates, s.setDuplicate} {
+	for _, stmt := range []*sql.Stmt{s.upsert, s.ftsDelete, s.ftsInsert, s.candidates, s.setDuplicate, s.change} {
 		if stmt != nil {
 			stmt.Close()
 		}
@@ -135,7 +136,7 @@ func (s *Store) RecordCrawl(ctx context.Context, o CrawlOutcome) (IngestStats, e
 			return err
 		case "ok":
 			var err error
-			stats, err = ingest(ctx, tx, o, now)
+			stats, err = ingest(ctx, tx, o, now, s.recordChanges)
 			return err
 		}
 		return nil
@@ -143,7 +144,7 @@ func (s *Store) RecordCrawl(ctx context.Context, o CrawlOutcome) (IngestStats, e
 	return stats, err
 }
 
-func ingest(ctx context.Context, tx *sql.Tx, o CrawlOutcome, now int64) (IngestStats, error) {
+func ingest(ctx context.Context, tx *sql.Tx, o CrawlOutcome, now int64, recordChanges bool) (IngestStats, error) {
 	var stats IngestStats
 	known, err := knownJobs(ctx, tx, o.CompanyID)
 	if err != nil {
@@ -192,6 +193,11 @@ func ingest(ctx context.Context, tx *sql.Tx, o CrawlOutcome, now int64) (IngestS
 				return stats, err
 			}
 		}
+		if recordChanges {
+			if _, err := stmts.change.ExecContext(ctx, id, "upsert", now); err != nil {
+				return stats, err
+			}
+		}
 	}
 
 	if err := markSeen(ctx, tx, o.CompanyID, unchanged, now); err != nil {
@@ -211,6 +217,13 @@ func ingest(ctx context.Context, tx *sql.Tx, o CrawlOutcome, now int64) (IngestS
 		return stats, err
 	}
 	stats.Closed = len(closed)
+	if recordChanges {
+		for _, id := range closed {
+			if _, err := stmts.change.ExecContext(ctx, id, "close", now); err != nil {
+				return stats, err
+			}
+		}
+	}
 	if len(closed) > 0 {
 		closedIDs, err := json.Marshal(closed)
 		if err != nil {

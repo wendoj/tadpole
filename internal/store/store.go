@@ -19,11 +19,15 @@ import (
 var migrations embed.FS
 
 type Store struct {
-	write *sql.DB
-	read  *sql.DB
-	path  string
-	now   func() time.Time
+	write         *sql.DB
+	read          *sql.DB
+	path          string
+	now           func() time.Time
+	recordChanges bool
+	vectorCache   vectorCache
 }
+
+func (s *Store) RecordChanges(on bool) { s.recordChanges = on }
 
 var ErrSchemaTooNew = errors.New("database schema is newer than this tadpole; upgrade tadpole")
 

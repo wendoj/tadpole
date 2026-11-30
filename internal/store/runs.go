@@ -108,3 +108,31 @@ func (s *Store) Counts(ctx context.Context) (Counts, error) {
 		Scan(&c.Companies, &c.EnabledCompanies, &c.OpenJobs, &c.ClosedJobs)
 	return c, err
 }
+
+type Health struct {
+	Freshness       float64
+	LastFinishedAge time.Duration
+	ChangelogRows   int
+}
+
+func (s *Store) Health(ctx context.Context, window time.Duration) (Health, error) {
+	var h Health
+	var fresh, enabled, changes int
+	var lastFinished sql.NullInt64
+	err := s.read.QueryRowContext(ctx, `SELECT
+			(SELECT count(*) FROM companies WHERE enabled = 1 AND last_crawled_at >= ?),
+			(SELECT count(*) FROM companies WHERE enabled = 1),
+			(SELECT max(finished_at) FROM crawl_runs),
+			(SELECT count(*) FROM job_changes)`, unixMilli(s.now().Add(-window))).Scan(&fresh, &enabled, &lastFinished, &changes)
+	if err != nil {
+		return h, err
+	}
+	if enabled > 0 {
+		h.Freshness = float64(fresh) / float64(enabled)
+	}
+	if lastFinished.Valid {
+		h.LastFinishedAge = s.now().Sub(time.UnixMilli(lastFinished.Int64))
+	}
+	h.ChangelogRows = changes
+	return h, nil
+}

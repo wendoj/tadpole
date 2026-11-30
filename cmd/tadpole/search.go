@@ -28,6 +28,7 @@ func runSearch(ctx context.Context, e *env, args []string) error {
 	currency := fs.String("currency", "", "salary currency for --salary-min: GBP, USD or CAD")
 	limit := fs.Int("limit", 20, "results to show (at most 50)")
 	asJSON := fs.Bool("json", false, "print results as JSON")
+	mode := fs.String("mode", "", "keyword, semantic or hybrid (default hybrid when the feed's vectors are synced)")
 	positional, err := parseInterleaved(fs, args)
 	if err != nil {
 		return err
@@ -70,6 +71,14 @@ func runSearch(ctx context.Context, e *env, args []string) error {
 	defer st.Close()
 	if p.CompanyIDs, err = resolveCompanies(ctx, st, *company); err != nil {
 		return err
+	}
+	home, err := e.home()
+	if err != nil {
+		return err
+	}
+	degraded := ""
+	if p.Mode, p.QueryVector, p.VectorModel, degraded = semanticQuery(ctx, e, st, home, *mode, p.Query); degraded != "" {
+		fmt.Fprintln(e.stderr, "semantic search unavailable, using keyword search:", degraded)
 	}
 	jobs, err := st.SearchJobs(ctx, p)
 	if err != nil {
@@ -133,4 +142,32 @@ func nonNilJobs(jobs []store.JobSummary) []store.JobSummary {
 		return []store.JobSummary{}
 	}
 	return jobs
+}
+
+func semanticQuery(ctx context.Context, e *env, st *store.Store, home, mode, query string) (string, []byte, string, string) {
+	models, err := st.VectorModels(ctx)
+	if err != nil || len(models) == 0 || strings.TrimSpace(query) == "" {
+		if mode == "semantic" || mode == "hybrid" {
+			return "keyword", nil, "", "no synced vectors; semantic search comes with the hosted feed (tadpole sync)"
+		}
+		return "keyword", nil, "", ""
+	}
+	if mode == "" {
+		mode = "hybrid"
+	}
+	if mode == "keyword" {
+		return mode, nil, "", ""
+	}
+	client, err := feedClient(e, home)
+	if err != nil {
+		return "keyword", nil, "", err.Error()
+	}
+	vec, model, err := client.Embed(ctx, query)
+	if err != nil {
+		return "keyword", nil, "", err.Error()
+	}
+	if _, ok := models[model]; !ok {
+		return "keyword", nil, "", "the local vectors are from another model; run tadpole sync"
+	}
+	return mode, vec, model, ""
 }

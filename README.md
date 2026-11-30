@@ -53,6 +53,21 @@ tadpole apply run                  # send approved applications (tadpole ui also
 tadpole apply run --dry-run <app-id>  # fill the form in Chrome and stop before sending
 ```
 
+## The hosted feed
+
+The crawler is free and does everything above on its own. The paid feed, a one-time lifetime license from [tadpole.work](https://tadpole.work), adds:
+
+- a curated employer list crawled around the clock, so your copy is fresh without running `tadpole crawl --watch`
+- job history, such as when a role was first seen, and closed jobs
+- semantic search, so "SWE" finds "Software Engineer" and "quant dev" finds "trading systems engineer"
+
+```sh
+tadpole sync --key tp_live_...   # first sync downloads a snapshot, later ones fetch only changes
+tadpole search "backend roles in fintech" --mode hybrid
+```
+
+A license works on up to three of your machines, with one sync every 15 minutes per machine. Semantic search sends only your search text to the feed server to turn it into a vector. It is not stored or logged, and your CV never leaves your machine. Without the feed, search falls back to keyword matching.
+
 ## Dashboard
 
 ```sh
@@ -112,6 +127,18 @@ Measured on an Apple Silicon MacBook with `tadpole bench`, which you can rerun y
 **Real boards.** The 73 built-in employers: 21,876 jobs on the first crawl with no errors, in 17 minutes, almost all of it the 14 Workday tenants under their shared rate budget. Recrawling the 59 Greenhouse, Lever and Ashby boards took 23 s, and 58 of them answered 304 Not Modified.
 
 With the real per-host limit of 2 requests per second, the limiter rather than the engine sets the pace, which is the point.
+
+## Run your own feed
+
+The feed server is the same binary. `deploy/` has a compose file that runs `tadpole serve`, continuous SQLite backups with Litestream, and a CPU embedding server for semantic search:
+
+```sh
+cp deploy/.env.example deploy/.env    # fill in the secrets
+docker compose -f deploy/compose.yaml up -d
+deploy/restore-drill.sh               # restore the latest backup into a scratch file and check it
+```
+
+With `TADPOLE_SERVER_SECRET` set, `tadpole serve` also serves the feed (`/v1/feed`, `/v1/snapshot`, `/v1/embed`), Stripe one-time checkout and webhooks, and license recovery by email. It writes a snapshot every hour, embeds new and changed jobs every minute, and exposes `feed_freshness_ratio` and `crawl_last_finished_age_seconds` on `/metrics` for alerting.
 
 ## Develop
 

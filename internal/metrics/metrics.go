@@ -8,6 +8,9 @@ type Metrics struct {
 	CrawlDuration *prometheus.HistogramVec
 	JobsUpserted  *prometheus.CounterVec
 	JobsUnlocated prometheus.Counter
+	Freshness     prometheus.Gauge
+	LastRunAge    prometheus.Gauge
+	FeedChanges   prometheus.Gauge
 }
 
 func New() *Metrics {
@@ -26,8 +29,17 @@ func New() *Metrics {
 		JobsUnlocated: prometheus.NewCounter(prometheus.CounterOpts{
 			Name: "jobs_unlocated_total", Help: "Jobs whose location matched no gazetteer entry.",
 		}),
+		Freshness: prometheus.NewGauge(prometheus.GaugeOpts{
+			Name: "feed_freshness_ratio", Help: "Share of enabled employers crawled within the last 3 hours.",
+		}),
+		LastRunAge: prometheus.NewGauge(prometheus.GaugeOpts{
+			Name: "crawl_last_finished_age_seconds", Help: "Seconds since the last crawl run finished.",
+		}),
+		FeedChanges: prometheus.NewGauge(prometheus.GaugeOpts{
+			Name: "feed_changelog_rows", Help: "Rows kept in the feed changelog.",
+		}),
 	}
-	m.Registry.MustRegister(m.Requests, m.CrawlDuration, m.JobsUpserted, m.JobsUnlocated,
+	m.Registry.MustRegister(m.Requests, m.CrawlDuration, m.JobsUpserted, m.JobsUnlocated, m.Freshness, m.LastRunAge, m.FeedChanges,
 		prometheus.NewGoCollector(), prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
 	return m
 }

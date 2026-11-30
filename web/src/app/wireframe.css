@@ -161,3 +161,26 @@ dt {
 dd {
   margin: 4px 0 0;
 }
+
+.box {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+input {
+  font: inherit;
+  padding: 8px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: var(--fg);
+  background: var(--bg);
+}

@@ -2,12 +2,14 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"text/tabwriter"
 	"time"
 
 	"github.com/wendoj/tadpole/internal/config"
+	"github.com/wendoj/tadpole/internal/store"
 )
 
 const privateDirMode = 0o700
@@ -64,6 +66,7 @@ func doctorChecks(ctx context.Context, e *env) []check {
 		check{"employers", fmt.Sprintf("%d (%d enabled)", counts.Companies, counts.EnabledCompanies), true},
 		check{"jobs", fmt.Sprintf("%d open, %d closed", counts.OpenJobs, counts.ClosedJobs), true},
 	)
+	checks = append(checks, feedCheck(ctx, e, st, home))
 	last, err := st.LastRun(ctx)
 	switch {
 	case err != nil:
@@ -93,4 +96,35 @@ func homeCheck(home string) check {
 		return check{"home", fmt.Sprintf("%s is %o; run chmod 700 %s", home, perm, home), false}
 	}
 	return check{"home", home, true}
+}
+
+func feedCheck(ctx context.Context, e *env, st *store.Store, home string) check {
+	client, err := feedClient(e, home)
+	if err != nil {
+		return check{"feed", err.Error(), false}
+	}
+	if client.Key == "" {
+		return check{"feed", "no license key (optional); the free crawler works without one", true}
+	}
+	models, _ := st.VectorModels(ctx)
+	vectors := 0
+	for _, n := range models {
+		vectors += n
+	}
+	detail := fmt.Sprintf("key set, %d job vectors", vectors)
+	if last := lastSync(ctx, st); last != "" {
+		var summary struct {
+			At     time.Time `json:"at"`
+			Result struct {
+				Upserted     int  `json:"upserted"`
+				FromSnapshot bool `json:"fromSnapshot"`
+			} `json:"result"`
+		}
+		if json.Unmarshal([]byte(last), &summary) == nil {
+			detail += fmt.Sprintf(", last sync %s ago (%d jobs)", time.Since(summary.At).Round(time.Minute), summary.Result.Upserted)
+		}
+	} else {
+		detail += ", never synced; run tadpole sync"
+	}
+	return check{"feed", detail, true}
 }

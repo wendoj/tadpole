@@ -33,6 +33,8 @@ type Server struct {
 	NewRunID      func() string
 	Apply         *apply.Service
 	AgentApproval bool
+	Embed         func(ctx context.Context, query string) ([]byte, string, error)
+	StartSync     func() error
 }
 
 func (s *Server) MCP() *sdk.Server {
@@ -65,6 +67,11 @@ func (s *Server) MCP() *sdk.Server {
 	if s.Apply != nil {
 		s.addApplyTools(srv)
 	}
+	if s.StartSync != nil {
+		sdk.AddTool(srv, &sdk.Tool{Name: "sync_feed", Annotations: &sdk.ToolAnnotations{DestructiveHint: ptr(false)},
+			Description: "Pull the latest jobs from the hosted tadpole feed (needs a license key). Runs in the background; " +
+				"returns the result of the previous sync."}, s.syncFeed)
+	}
 	return srv
 }
 
@@ -84,10 +91,13 @@ type SearchJobsInput struct {
 	ClosesWithinDays int      `json:"closesWithinDays,omitempty"`
 	Limit            int      `json:"limit,omitempty" jsonschema:"rows to return, default 20, at most 50"`
 	Cursor           string   `json:"cursor,omitempty" jsonschema:"nextCursor from a previous call"`
+	Mode             string   `json:"mode,omitempty" jsonschema:"keyword, semantic or hybrid; defaults to hybrid when the hosted feed's vectors are synced. Semantic modes send only the query text to the feed server, so never put CV text in query"`
 }
 
 type SearchJobsOutput struct {
 	Notice     string             `json:"notice"`
+	Mode       string             `json:"mode"`
+	Degraded   string             `json:"degraded,omitempty"`
 	Jobs       []store.JobSummary `json:"jobs"`
 	NextCursor string             `json:"nextCursor,omitempty"`
 }
@@ -125,11 +135,13 @@ func (s *Server) searchJobs(ctx context.Context, _ *sdk.CallToolRequest, in Sear
 		t := now.Add(time.Duration(in.ClosesWithinDays) * day)
 		p.ClosesBefore = &t
 	}
+	p.Mode, p.QueryVector, p.VectorModel = "keyword", nil, ""
+	degraded := s.semantic(ctx, in, &p)
 	jobs, err := s.Store.SearchJobs(ctx, p)
 	if err != nil {
 		return nil, SearchJobsOutput{}, err
 	}
-	out := SearchJobsOutput{Notice: UntrustedNotice, Jobs: jobs}
+	out := SearchJobsOutput{Notice: UntrustedNotice, Mode: p.Mode, Degraded: degraded, Jobs: jobs}
 	if len(jobs) > limit {
 		out.Jobs = jobs[:limit]
 		out.NextCursor = strconv.Itoa(offset + limit)
@@ -320,4 +332,44 @@ func (s *Server) setProfile(_ context.Context, _ *sdk.CallToolRequest, in SetPro
 		return nil, SetProfileOutput{}, err
 	}
 	return nil, SetProfileOutput{Saved: true, Path: profile.Path(s.Home)}, nil
+}
+
+func (s *Server) semantic(ctx context.Context, in SearchJobsInput, p *store.SearchParams) string {
+	if in.Mode == "keyword" || in.Query == "" {
+		return ""
+	}
+	models, err := s.Store.VectorModels(ctx)
+	if err != nil || len(models) == 0 || s.Embed == nil {
+		if in.Mode == "semantic" || in.Mode == "hybrid" {
+			return "no_vectors: semantic search comes with the hosted feed"
+		}
+		return ""
+	}
+	embedCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	vec, model, err := s.Embed(embedCtx, in.Query)
+	if err != nil {
+		return "embed_unavailable"
+	}
+	if _, ok := models[model]; !ok {
+		return "model_mismatch: run sync_feed"
+	}
+	p.Mode, p.QueryVector, p.VectorModel = "hybrid", vec, model
+	if in.Mode == "semantic" {
+		p.Mode = "semantic"
+	}
+	return ""
+}
+
+type SyncFeedOutput struct {
+	State    string `json:"state"`
+	LastSync string `json:"lastSync,omitempty"`
+}
+
+func (s *Server) syncFeed(ctx context.Context, _ *sdk.CallToolRequest, _ struct{}) (*sdk.CallToolResult, SyncFeedOutput, error) {
+	last, _ := s.Store.Setting(ctx, "feed_last_sync")
+	if err := s.StartSync(); err != nil {
+		return nil, SyncFeedOutput{}, err
+	}
+	return nil, SyncFeedOutput{State: "started in the background; search sees new jobs as they arrive", LastSync: last}, nil
 }

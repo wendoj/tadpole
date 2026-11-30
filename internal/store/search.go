@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -23,6 +24,12 @@ type SearchParams struct {
 	ClosesBefore   *time.Time
 	Limit          int
 	Offset         int
+	Mode           string
+	QueryVector    []byte
+	VectorModel    string
+
+	onlyIDs  []string
+	rawLimit int
 }
 
 type Salary struct {
@@ -55,7 +62,72 @@ const (
 	snippetRunes       = 240
 )
 
+const (
+	semanticCandidates = 1000
+	fusionDepth        = 200
+	rrfK               = 60
+)
+
 func (s *Store) SearchJobs(ctx context.Context, p SearchParams) ([]JobSummary, error) {
+	if (p.Mode == "semantic" || p.Mode == "hybrid") && len(p.QueryVector) > 0 && p.VectorModel != "" {
+		return s.vectorSearch(ctx, p)
+	}
+	return s.keywordSearch(ctx, p)
+}
+
+func (s *Store) vectorSearch(ctx context.Context, p SearchParams) ([]JobSummary, error) {
+	nearest, err := s.nearest(ctx, p.VectorModel, p.QueryVector, semanticCandidates)
+	if err != nil {
+		return nil, err
+	}
+	filtered := p
+	filtered.Query, filtered.onlyIDs, filtered.rawLimit, filtered.Offset = "", nonNil(nearest), fusionDepth, 0
+	semantic, err := s.keywordSearch(ctx, filtered)
+	if err != nil {
+		return nil, err
+	}
+	ranked := semantic
+	if p.Mode == "hybrid" && ftsQuery(p.Query) != "" {
+		keyword := p
+		keyword.rawLimit, keyword.Offset = fusionDepth, 0
+		lexical, err := s.keywordSearch(ctx, keyword)
+		if err != nil {
+			return nil, err
+		}
+		ranked = fuse(lexical, semantic)
+	}
+	start := min(max(p.Offset, 0), len(ranked))
+	end := min(start+clampLimit(p.Limit), len(ranked))
+	return ranked[start:end], nil
+}
+
+func fuse(lists ...[]JobSummary) []JobSummary {
+	score := map[string]float64{}
+	byID := map[string]JobSummary{}
+	for _, list := range lists {
+		for rank, j := range list {
+			score[j.ID] += 1 / float64(rrfK+rank+1)
+			byID[j.ID] = j
+		}
+	}
+	out := make([]JobSummary, 0, len(byID))
+	for _, j := range byID {
+		out = append(out, j)
+	}
+	slices.SortFunc(out, func(a, b JobSummary) int {
+		switch {
+		case score[a.ID] > score[b.ID]:
+			return -1
+		case score[a.ID] < score[b.ID]:
+			return 1
+		default:
+			return strings.Compare(a.ID, b.ID)
+		}
+	})
+	return out
+}
+
+func (s *Store) keywordSearch(ctx context.Context, p SearchParams) ([]JobSummary, error) {
 	q, args := buildSearch(p)
 	rows, err := s.read.QueryContext(ctx, q, args...)
 	if err != nil {
@@ -123,6 +195,11 @@ func buildSearch(p SearchParams) (string, []any) {
 	anyOf("j.opportunity_type", p.Types)
 	anyOf("j.seniority", p.Seniorities)
 	anyOf("j.company_id", p.CompanyIDs)
+	if p.onlyIDs != nil {
+		encoded, _ := json.Marshal(p.onlyIDs)
+		b.WriteString(` AND j.id IN (SELECT value FROM json_each(?))`)
+		args = append(args, string(encoded))
+	}
 	if p.RemoteOnly {
 		b.WriteString(` AND j.work_mode = 'remote'`)
 	}
@@ -142,13 +219,22 @@ func buildSearch(p SearchParams) (string, []any) {
 		b.WriteString(` AND j.closes_at IS NOT NULL AND j.closes_at <= ?`)
 		args = append(args, p.ClosesBefore.UnixMilli())
 	}
-	if match != "" {
+	switch {
+	case p.onlyIDs != nil:
+		encoded, _ := json.Marshal(p.onlyIDs)
+		b.WriteString(` ORDER BY (SELECT key FROM json_each(?) WHERE value = j.id)`)
+		args = append(args, string(encoded))
+	case match != "":
 		b.WriteString(` ORDER BY bm25(jobs_fts, 10.0, 4.0, 2.0, 1.0), j.first_seen_at DESC`)
-	} else {
+	default:
 		b.WriteString(` ORDER BY COALESCE(j.posted_at, j.first_seen_at) DESC`)
 	}
+	limit := clampLimit(p.Limit)
+	if p.rawLimit > 0 {
+		limit = p.rawLimit
+	}
 	b.WriteString(` LIMIT ? OFFSET ?`)
-	args = append(args, clampLimit(p.Limit), max(p.Offset, 0))
+	args = append(args, limit, max(p.Offset, 0))
 	return b.String(), args
 }
 
