@@ -77,6 +77,7 @@ func (s Stripe) CreateCheckout(ctx context.Context, tier Tier, successURL, cance
 		"cancel_url":                                    {cancelURL},
 		"customer_creation":                             {"always"},
 		"metadata[price]":                               {strconv.FormatInt(tier.PriceMinor, 10)},
+		"metadata[product]":                             {checkoutProduct},
 		"allow_promotion_codes":                         {"false"},
 	}
 	base := s.BaseURL
@@ -115,12 +116,15 @@ type Event struct {
 	} `json:"data"`
 }
 
+const checkoutProduct = "tadpole"
+
 type checkoutCompleted struct {
-	ID              string `json:"id"`
-	PaymentStatus   string `json:"payment_status"`
-	AmountTotal     int64  `json:"amount_total"`
-	Currency        string `json:"currency"`
-	PaymentIntent   string `json:"payment_intent"`
+	ID              string            `json:"id"`
+	Metadata        map[string]string `json:"metadata"`
+	PaymentStatus   string            `json:"payment_status"`
+	AmountTotal     int64             `json:"amount_total"`
+	Currency        string            `json:"currency"`
+	PaymentIntent   string            `json:"payment_intent"`
 	CustomerDetails struct {
 		Email string `json:"email"`
 	} `json:"customer_details"`

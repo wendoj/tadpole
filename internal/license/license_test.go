@@ -136,7 +136,20 @@ func (e *env) event(t *testing.T, id, typ string, object map[string]any) int {
 
 func paid(session string) map[string]any {
 	return map[string]any{"id": session, "payment_status": "paid", "amount_total": 4900, "currency": "gbp",
-		"payment_intent": "pi_" + session, "customer_details": map[string]any{"email": "Buyer@Example.com"}}
+		"payment_intent": "pi_" + session, "customer_details": map[string]any{"email": "Buyer@Example.com"},
+		"metadata": map[string]any{"product": "tadpole"}}
+}
+
+func TestIgnoresCheckoutsForOtherProducts(t *testing.T) {
+	e := newEnv(t)
+	other := paid("cs_other")
+	other["metadata"] = map[string]any{}
+	if code := e.event(t, "evt_other", "checkout.session.completed", other); code != 200 {
+		t.Fatalf("webhook: %d", code)
+	}
+	if sold, _ := e.store.LicensesSold(context.Background()); sold != 0 {
+		t.Fatalf("another product's checkout created %d licenses", sold)
+	}
 }
 
 var keyPattern = regexp.MustCompile(`tp_live_[a-z2-7]{52}`)

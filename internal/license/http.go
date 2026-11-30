@@ -195,7 +195,7 @@ func (s *Server) handleEvent(ctx context.Context, ev Event) error {
 		if err := json.Unmarshal(ev.Data.Object, &o); err != nil {
 			return err
 		}
-		if o.PaymentStatus != "paid" {
+		if o.PaymentStatus != "paid" || o.Metadata["product"] != checkoutProduct {
 			return s.markProcessed(ctx, ev)
 		}
 		if err := s.issue(ctx, o); err != nil {
