@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Saved public ATS application pages used as form fixtures"
+paths = ['''^internal/apply/testdata/.*\.html$''']
