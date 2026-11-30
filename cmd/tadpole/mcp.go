@@ -58,6 +58,14 @@ func newMCPServer(e *env, st *store.Store, home string) *tadpolemcp.Server {
 	return &tadpolemcp.Server{
 		Store: st, Home: home, Version: version, NewRunID: crawl.NewRunID,
 		Apply: newApplyKit(e, st, home).service, AgentApproval: agentApproval(e),
+		Embed: func(ctx context.Context, query string) ([]byte, string, error) {
+			client, err := feedClient(e, home)
+			if err != nil {
+				return nil, "", err
+			}
+			return client.Embed(ctx, query)
+		},
+		StartSync: func() error { return startDetached(home, "sync", []string{"sync"}) },
 		Discover: func(ctx context.Context, input string) (discover.Found, error) {
 			return discover.Discover(ctx, net.sources, input)
 		},
@@ -68,6 +76,14 @@ func newMCPServer(e *env, st *store.Store, home string) *tadpolemcp.Server {
 }
 
 func startCrawlProcess(home, runID string, companyIDs []string) error {
+	args := []string{"crawl", "--run-id", runID}
+	if len(companyIDs) > 0 {
+		args = append(args, "--company", strings.Join(companyIDs, ","))
+	}
+	return startDetached(home, "crawl-"+runID, args)
+}
+
+func startDetached(home, logName string, args []string) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
@@ -76,13 +92,9 @@ func startCrawlProcess(home, runID string, companyIDs []string) error {
 	if err := os.MkdirAll(logDir, 0o700); err != nil {
 		return err
 	}
-	logFile, err := os.OpenFile(filepath.Join(logDir, "crawl-"+runID+".log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	logFile, err := os.OpenFile(filepath.Join(logDir, logName+".log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return err
-	}
-	args := []string{"crawl", "--run-id", runID}
-	if len(companyIDs) > 0 {
-		args = append(args, "--company", strings.Join(companyIDs, ","))
 	}
 	cmd := exec.Command(exe, args...)
 	cmd.Stdout, cmd.Stderr = logFile, logFile

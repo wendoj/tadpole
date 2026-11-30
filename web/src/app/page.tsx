@@ -1,8 +1,4 @@
-const tiers = [
-  { seats: "First 25", price: "£49" },
-  { seats: "Next 50", price: "£79" },
-  { seats: "After that", price: "£129" },
-];
+import { Pricing } from "@/components/pricing";
 
 const faq = [
   {
@@ -89,23 +85,8 @@ export default function Home() {
 
       <section id="pricing">
         <h2>Pay once</h2>
-        <p className="muted">Free and open source forever. Pay once for the feed. Not on sale yet.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Licenses</th>
-              <th>Price</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tiers.map((tier) => (
-              <tr key={tier.seats}>
-                <td>{tier.seats}</td>
-                <td>{tier.price}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <p className="muted">Free and open source forever. Pay once for the feed.</p>
+        <Pricing />
       </section>
 
       <section id="faq">

@@ -27,6 +27,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <footer className="bar">
           <a href="https://github.com/wendoj/tadpole">GitHub</a>
           <a href="/bot">Crawler</a>
+          <a href="/license">License</a>
+          <a href="/terms">Terms</a>
+          <a href="/privacy">Privacy</a>
           <span>AGPL-3.0</span>
         </footer>
       </body>
