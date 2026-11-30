@@ -1,11 +1,14 @@
+snapshot:
+  interval: 24h
+  retention: 720h
+
 dbs:
   - path: /data/tadpole.db
-    replicas:
-      - type: s3
-        bucket: ${LITESTREAM_BUCKET}
-        path: tadpole
-        endpoint: ${LITESTREAM_ENDPOINT}
-        access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
-        secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
-        retention: 720h
-        snapshot-interval: 24h
+    replica:
+      type: s3
+      bucket: ${LITESTREAM_BUCKET}
+      path: tadpole
+      endpoint: ${LITESTREAM_ENDPOINT}
+      region: auto
+      access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+      secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}

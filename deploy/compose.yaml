@@ -9,12 +9,12 @@ services:
       EMBEDDER_URL: http://embedder:80
     volumes:
       - data:/data
-    ports:
-      - "127.0.0.1:8081:8081"
+    expose:
+      - "8081"
     restart: unless-stopped
 
   litestream:
-    image: litestream/litestream:0.3.13
+    image: litestream/litestream:0.5.17
     command: ["replicate"]
     env_file: .env
     volumes:
@@ -23,7 +23,7 @@ services:
     restart: unless-stopped
 
   embedder:
-    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.5
+    image: ghcr.io/huggingface/text-embeddings-inference:${EMBEDDER_TAG:-cpu-1.10}
     command: ["--model-id", "BAAI/bge-small-en-v1.5", "--port", "80"]
     volumes:
       - models:/data
