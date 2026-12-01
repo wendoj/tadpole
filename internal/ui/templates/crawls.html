@@ -1,13 +1,17 @@
 {{define "content"}}
+<div class="page-header">
+<div>
 <h1>Crawls</h1>
+<p class="page-note">Employers crawled in the last 3 hours are skipped.</p>
+</div>
 <form hx-post="/crawls" hx-target="#runs" hx-swap="afterbegin">
-<button type="submit">Crawl everything due now</button>
-<span class="muted">Employers crawled in the last 3 hours are skipped.</span>
+<button type="submit" class="button" data-tone="solid">Crawl everything due now</button>
 </form>
+</div>
 {{if .Error}}<div class="error">{{.Error}}</div>{{end}}
 <div class="table-wrap">
-<table>
-<thead><tr><th>Started</th><th>Trigger</th><th>Progress</th><th>New</th><th>Updated</th><th>Closed</th><th>Errors</th></tr></thead>
+<table class="data">
+<thead><tr><th>Started</th><th>Trigger</th><th class="col-progress">Progress</th><th class="num">New</th><th class="num">Updated</th><th class="num">Closed</th><th class="num">Errors</th></tr></thead>
 <tbody id="runs">
 {{range .Runs}}{{template "run" .}}{{end}}
 </tbody>
@@ -17,12 +21,12 @@
 
 {{define "run"}}
 <tr {{if .Running}}hx-get="/crawls/{{.ID}}" hx-trigger="every 2s" hx-swap="outerHTML"{{end}}>
-<td>{{.Started}}</td>
-<td>{{.Trigger}}</td>
-<td>{{if .Starting}}starting…{{else}}{{.Done}} / {{.Companies}}{{if .Running}} running{{end}}{{end}}</td>
-<td>{{.JobsNew}}</td>
-<td>{{.JobsUpdated}}</td>
-<td>{{.JobsClosed}}</td>
-<td>{{.Errors}}</td>
+<td class="tabular">{{.Started}}</td>
+<td><span class="chip">{{label .Trigger}}</span></td>
+<td class="col-progress">{{if .Starting}}<span class="muted">Starting…</span>{{else}}<span class="progress">{{if .Companies}}<progress value="{{.Done}}" max="{{.Companies}}"></progress>{{end}}<span class="tabular">{{.Done}} / {{.Companies}}</span>{{if .Running}}<span class="status" data-status="running">Running</span>{{end}}</span>{{end}}</td>
+<td class="num">{{.JobsNew}}</td>
+<td class="num">{{.JobsUpdated}}</td>
+<td class="num">{{.JobsClosed}}</td>
+<td class="num {{if .Errors}}danger{{else}}muted{{end}}">{{.Errors}}</td>
 </tr>
 {{end}}

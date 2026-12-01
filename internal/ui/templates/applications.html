@@ -1,41 +1,86 @@
 {{define "content"}}
+<div class="page-header">
+<div>
 <h1>Applications</h1>
-<p class="muted">Nothing is sent until you approve it here. Approved applications are sent one at a time in a visible Chrome window, up to {{.DailyCap}} a day.{{if not .WorkerOn}} The sender is off: start it with tadpole apply run.{{end}}</p>
+<p class="page-note">Nothing is sent until you approve it here. Approved applications are sent one at a time in a visible Chrome window, up to {{.DailyCap}} a day.</p>
+</div>
+</div>
+{{if not .WorkerOn}}<p class="warning">The sender is off: start it with <code>tadpole apply run</code>.</p>{{end}}
 {{if .Error}}<div class="error">{{.Error}}</div>{{end}}
-<div id="applications">
+{{if .Any}}
+<div class="tiles">
+{{range .Tiles}}<div class="tile"><span class="tile-label">{{.Label}}</span><span class="tile-count">{{.Count}}</span><span class="tile-note">{{.Note}}</span></div>{{end}}
+</div>
+{{end}}
+<div id="applications" class="stack">
 {{range .Groups}}
 {{if .Apps}}
+<section class="group">
 <h2>{{.Title}}</h2>
+<div class="group-list">
 {{range .Apps}}{{template "application" .}}{{end}}
+</div>
+</section>
 {{end}}
 {{end}}
-{{if not .Any}}<p class="muted">No applications yet. Ask your agent to prepare one with prepare_application, or run tadpole apply prepare.</p>{{end}}
+{{if not .Any}}
+<div class="empty empty-boxed">
+{{template "mascot" "idle"}}
+<h3>No applications yet.</h3>
+<p>Ask your agent to prepare one with <code>prepare_application</code>, or run <code>tadpole apply prepare</code>. It waits here, showing every answer, until you approve it.</p>
+<a class="button" data-tone="secondary" href="/">Browse jobs</a>
+</div>
+{{end}}
 </div>
 {{end}}
 
 {{define "application"}}
-<section class="box" id="app-{{.ID}}">
-<p><strong>{{.Title}}</strong> at {{.Company}} · {{.State}}{{if .Outcome}} · {{.Outcome}}{{end}} · <a href="{{.ApplyURL}}" target="_blank" rel="noopener noreferrer">form</a></p>
-{{if .Detail}}<p class="muted">{{.Detail}}</p>{{end}}
 {{if .Reviewable}}
+<section class="approval" id="app-{{.ID}}">
+<header>
+<div class="approval-title">
+<h3>{{.Title}}</h3>
+<p class="meta"><span>{{.Company}}</span><span class="dot-separator">·</span><span>via {{label .ATS}}</span><span class="dot-separator">·</span><a href="{{.ApplyURL}}" target="_blank" rel="noopener noreferrer">Open the form</a></p>
+</div>
+{{with statusChip .State .Outcome}}<span class="status" data-status="{{.Tone}}">{{.Label}}</span>{{end}}
+</header>
+{{if .Detail}}<p class="approval-detail">{{.Detail}}</p>{{end}}
 <form hx-post="/applications/{{.ID}}/approve" hx-target="#app-{{.ID}}" hx-swap="outerHTML">
-<div class="table-wrap"><table>
-<thead><tr><th>Question</th><th>Will send</th></tr></thead>
-<tbody>
 {{range .Rows}}
-<tr><td>{{.Label}}{{if .Required}} *{{end}}<div class="muted">{{.Kind}}</div></td>
-<td>{{if .Consent}}<select name="consent:{{.Key}}" {{if .Required}}required{{end}}><option value="">Choose…</option>{{range .Options}}<option>{{.}}</option>{{end}}</select>{{else}}<div class="description">{{.Value}}</div>{{end}}</td></tr>
+<div class="field" data-kind="{{if .Consent}}legal{{else}}filled{{end}}">
+<div class="question"><span>{{.Label}}{{if .Required}} *{{end}}</span><span class="source">{{label .Kind}}</span></div>
+{{if .Consent}}
+<div class="legal"><span class="yours">Yours to answer</span><label class="select"><span class="sr-only">{{.Label}}</span><select name="consent:{{.Key}}" {{if .Required}}required{{end}}><option value="">Choose…</option>{{range .Options}}<option>{{.}}</option>{{end}}</select></label><span class="legal-note">tadpole never fills legal agreements.</span></div>
+{{else}}
+<p class="answer">{{.Value}}</p>
 {{end}}
-</tbody></table></div>
-<p><button type="submit">Approve and send</button>
-<button type="button" hx-post="/applications/{{.ID}}/discard" hx-target="#app-{{.ID}}" hx-swap="outerHTML">Discard</button></p>
+</div>
+{{end}}
+<footer>
+<p class="note">Sends in a visible Chrome window on this machine. If a CAPTCHA appears, tadpole waits for you.</p>
+<div class="actions">
+<button type="button" class="button" data-tone="danger" hx-post="/applications/{{.ID}}/discard" hx-target="#app-{{.ID}}" hx-swap="outerHTML">Discard</button>
+<button type="submit" class="button" data-tone="primary">Approve and send</button>
+</div>
+</footer>
 </form>
-{{end}}
-{{if .Uncertain}}
-<p>Did this application reach the employer? Check your email or the employer's site.</p>
-<p><button hx-post="/applications/{{.ID}}/resolve?submitted=yes" hx-target="#app-{{.ID}}" hx-swap="outerHTML">Yes, it was sent</button>
-<button hx-post="/applications/{{.ID}}/resolve?submitted=no" hx-target="#app-{{.ID}}" hx-swap="outerHTML">No, it was not sent</button></p>
-{{end}}
-{{if .Screenshots}}<p>{{range .Screenshots}}<a href="/applications/{{$.ID}}/{{.}}" target="_blank">{{.}}</a> {{end}}</p>{{end}}
 </section>
+{{else}}
+<article class="app-row" id="app-{{.ID}}">
+<div class="app-row-main">
+<p class="app-row-title"><strong>{{.Title}}</strong> <span>{{.Company}}</span></p>
+{{with statusChip .State .Outcome}}<span class="status" data-status="{{.Tone}}">{{.Label}}</span>{{end}}
+<span class="muted">{{label .ATS}}</span>
+<span class="app-row-detail">{{if .Detail}}{{.Detail}}{{else}}-{{end}}</span>
+<span class="app-row-links"><a href="{{.ApplyURL}}" target="_blank" rel="noopener noreferrer">Form</a>{{range .Screenshots}}<a href="/applications/{{$.ID}}/{{.}}" target="_blank">{{.}}</a>{{end}}</span>
+</div>
+{{if .Uncertain}}
+<div class="resolve">
+<p>Did this application reach the employer? Check your email or the employer's site.</p>
+<button type="button" class="button" data-tone="secondary" data-size="sm" hx-post="/applications/{{.ID}}/resolve?submitted=yes" hx-target="#app-{{.ID}}" hx-swap="outerHTML">Yes, it was sent</button>
+<button type="button" class="button" data-tone="ghost" data-size="sm" hx-post="/applications/{{.ID}}/resolve?submitted=no" hx-target="#app-{{.ID}}" hx-swap="outerHTML">No, it was not sent</button>
+</div>
+{{end}}
+</article>
+{{end}}
 {{end}}

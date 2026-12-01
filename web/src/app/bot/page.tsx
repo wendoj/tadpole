@@ -4,9 +4,9 @@ export const metadata: Metadata = { title: "Crawler" };
 
 export default function Bot() {
   return (
-    <section>
-      <h1>The tadpole crawler</h1>
-      <p>
+    <article className="prose">
+      <h1 className="page-title">The tadpole crawler</h1>
+      <p className="intro-text">
         Requests with the user agent <code>tadpole/&lt;version&gt; (+https://tadpole.work/bot)</code> come
         from tadpole, an open-source job crawler.
       </p>
@@ -19,6 +19,6 @@ export default function Bot() {
         To ask for changes or report a problem, open an issue at{" "}
         <a href="https://github.com/wendoj/tadpole/issues">github.com/wendoj/tadpole/issues</a>.
       </p>
-    </section>
+    </article>
   );
 }

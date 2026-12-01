@@ -56,7 +56,11 @@ var funcs = template.FuncMap{
 		}
 		return t.Format("2006-01-02")
 	},
-	"join": strings.Join,
+	"join":       strings.Join,
+	"age":        age,
+	"money":      shortSalary,
+	"label":      label,
+	"statusChip": statusChip,
 	"salary": func(s *store.Salary) string {
 		if s.MinMinor == s.MaxMinor {
 			return fmt.Sprintf("%s %d per %s", s.Currency, s.MinMinor/100, s.Period)
@@ -68,11 +72,11 @@ var funcs = template.FuncMap{
 func (s *Server) Handler() (http.Handler, error) {
 	s.pages = map[string]*template.Template{}
 	for page, files := range map[string][]string{
-		"jobs":         {"layout.html", "jobs.html", "job.html"},
-		"companies":    {"layout.html", "companies.html"},
-		"crawls":       {"layout.html", "crawls.html"},
-		"applications": {"layout.html", "applications.html"},
-		"denied":       {"denied.html"},
+		"jobs":         {"layout.html", "mascot.html", "jobs.html", "job.html"},
+		"companies":    {"layout.html", "mascot.html", "companies.html"},
+		"crawls":       {"layout.html", "mascot.html", "crawls.html"},
+		"applications": {"layout.html", "mascot.html", "applications.html"},
+		"denied":       {"denied.html", "mascot.html"},
 	} {
 		paths := make([]string, len(files))
 		for i, f := range files {
@@ -166,13 +170,25 @@ func (s *Server) render(w http.ResponseWriter, page, name string, data any) {
 }
 
 type layout struct {
-	Title string
-	Page  string
-	CSRF  string
+	Title       string
+	Page        string
+	CSRF        string
+	Host        string
+	Query       string
+	Waiting     int
+	WaitingText string
+	DailyCap    int
+	WorkerOn    bool
 }
 
-func (s *Server) layout(title, page string) layout {
-	return layout{Title: title, Page: page, CSRF: s.CSRF}
+func (s *Server) layout(ctx context.Context, title, page string) layout {
+	l := layout{Title: title, Page: page, CSRF: s.CSRF, Host: fmt.Sprintf("127.0.0.1:%d", s.Port), DailyCap: s.DailyCap, WorkerOn: s.WorkerOn}
+	waiting, err := s.Store.ListApplications(ctx, []store.AppState{store.AwaitingApproval}, 100)
+	if err == nil {
+		l.Waiting = len(waiting)
+		l.WaitingText = countLabel(l.Waiting, "application", "applications")
+	}
+	return l
 }
 
 type jobFilters struct {
@@ -198,7 +214,8 @@ func (s *Server) searchFromRequest(r *http.Request) (jobsData, store.SearchParam
 	q := r.URL.Query()
 	f := jobFilters{Query: q.Get("q"), Location: q.Get("loc"), Country: strings.ToUpper(strings.TrimSpace(q.Get("country"))),
 		Seniority: q.Get("seniority"), Since: q.Get("since"), Remote: q.Get("remote") == "1"}
-	d := jobsData{layout: s.layout("Jobs", "jobs"), Filters: f, Seniorities: seniorities, Windows: []string{"24h", "7d", "30d"}}
+	d := jobsData{layout: s.layout(r.Context(), "Jobs", "jobs"), Filters: f, Seniorities: seniorities, Windows: []string{"24h", "7d", "30d"}}
+	d.Query = f.Query
 	p := store.SearchParams{Query: f.Query, RemoteOnly: f.Remote, Limit: 50}
 	if f.Country != "" {
 		p.Countries = []string{f.Country}
@@ -277,13 +294,13 @@ func (s *Server) companies(ctx context.Context, d companiesData) companiesData {
 }
 
 func (s *Server) companiesPage(w http.ResponseWriter, r *http.Request) {
-	s.render(w, "companies", "layout", s.companies(r.Context(), companiesData{layout: s.layout("Companies", "companies")}))
+	s.render(w, "companies", "layout", s.companies(r.Context(), companiesData{layout: s.layout(r.Context(), "Employers", "companies")}))
 }
 
 func (s *Server) addCompany(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), toolTimeout)
 	defer cancel()
-	d := companiesData{layout: s.layout("Companies", "companies")}
+	d := companiesData{layout: s.layout(ctx, "Employers", "companies")}
 	found, err := s.Discover(ctx, r.FormValue("source"))
 	switch {
 	case err != nil:
@@ -324,7 +341,7 @@ type crawlsData struct {
 }
 
 func (s *Server) crawlsPage(w http.ResponseWriter, r *http.Request) {
-	d := crawlsData{layout: s.layout("Crawls", "crawls")}
+	d := crawlsData{layout: s.layout(r.Context(), "Crawls", "crawls")}
 	runs, err := s.Store.RecentRuns(r.Context(), recentRuns)
 	if err != nil {
 		d.Error = err.Error()

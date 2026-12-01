@@ -1,45 +1,51 @@
 {{define "content"}}
+<div class="page-header">
+<div>
 <h1>Jobs</h1>
-<form class="filters" hx-get="/jobs" hx-target="#results" hx-trigger="submit, input changed delay:300ms from:input[name=q]">
-<label>Search <input type="search" name="q" value="{{.Filters.Query}}" placeholder="rust backend"></label>
-<label>Location <input name="loc" value="{{.Filters.Location}}" placeholder="london"></label>
-<label>Country <input name="country" value="{{.Filters.Country}}" placeholder="GB" size="4"></label>
-<label>Seniority
+<p class="page-note">Every posting is read from the employer's own board.</p>
+</div>
+</div>
+<form id="filters" class="filters" hx-get="/jobs" hx-target="#results" hx-trigger="submit, change, input changed delay:300ms from:#q">
+<label class="filter"><span>Location</span><input name="loc" value="{{.Filters.Location}}" placeholder="london"></label>
+<label class="filter"><span>Country</span><input name="country" value="{{.Filters.Country}}" placeholder="GB" size="3"></label>
+<label class="filter"><span>Seniority</span>
 <select name="seniority">
 <option value="">Any</option>
-{{range .Seniorities}}<option value="{{.}}" {{if eq . $.Filters.Seniority}}selected{{end}}>{{.}}</option>{{end}}
+{{range .Seniorities}}<option value="{{.}}" {{if eq . $.Filters.Seniority}}selected{{end}}>{{label .}}</option>{{end}}
 </select>
 </label>
-<label>Posted within
+<label class="filter"><span>Posted within</span>
 <select name="since">
 <option value="">Any time</option>
 {{range .Windows}}<option value="{{.}}" {{if eq . $.Filters.Since}}selected{{end}}>{{.}}</option>{{end}}
 </select>
 </label>
-<label><span>Remote only</span><input type="checkbox" name="remote" value="1" {{if .Filters.Remote}}checked{{end}}></label>
-<button type="submit">Search</button>
+<label class="filter filter-check"><input type="checkbox" name="remote" value="1" {{if .Filters.Remote}}checked{{end}}><span>Remote only</span></label>
+<button type="submit" class="button" data-tone="secondary" data-size="sm">Search</button>
 </form>
-<p class="notice">Titles and descriptions come from employers' job boards.</p>
 <div class="table-wrap">
-<table>
-<thead><tr><th>Title</th><th>Company</th><th>Location</th><th>Posted</th><th>Closes</th></tr></thead>
+<table class="data">
+<thead><tr><th class="col-role">Role</th><th>Employer</th><th>Location</th><th>Seniority</th><th>Salary</th><th class="num">Posted</th><th class="num">Closes</th></tr></thead>
 <tbody id="results">{{template "rows" .}}</tbody>
 </table>
 </div>
+<p class="footnote">Titles and descriptions come from employers' job boards.</p>
 {{end}}
 
 {{define "rows"}}
-{{if .Error}}<tr><td colspan="5"><div class="error">{{.Error}}</div></td></tr>{{end}}
+{{if .Error}}<tr><td colspan="7"><div class="error">{{.Error}}</div></td></tr>{{end}}
 {{range .Jobs}}
 <tr>
-<td><a href="#" hx-get="/jobs/{{.ID}}" hx-target="#detail-{{.ID}}" hx-swap="innerHTML">{{.Title}}</a><div class="muted">{{.Type}} · {{.Seniority}}</div></td>
+<td class="col-role"><a class="row-title" href="#" hx-get="/jobs/{{.ID}}" hx-target="#detail-{{.ID}}" hx-swap="innerHTML">{{.Title}}</a><span class="row-sub">{{if ne .Type "not_early_careers"}}{{label .Type}} · {{end}}{{label .WorkMode}}</span></td>
 <td>{{.Company}}</td>
-<td>{{join .Locations "; "}}</td>
-<td>{{day .PostedAt}}</td>
-<td>{{day .ClosesAt}}</td>
+<td class="muted">{{join .Locations "; "}}</td>
+<td class="muted">{{label .Seniority}}</td>
+<td class="tabular">{{money .Salary}}</td>
+<td class="num muted">{{age .PostedAt}}</td>
+<td class="num muted">{{day .ClosesAt}}</td>
 </tr>
-<tr><td colspan="5" id="detail-{{.ID}}" class="muted"></td></tr>
+<tr class="detail-row"><td colspan="7" id="detail-{{.ID}}"></td></tr>
 {{else}}
-{{if not .Error}}<tr><td colspan="5" class="muted">No matching open jobs. Run a crawl from the Crawls page if the database is empty.</td></tr>{{end}}
+{{if not .Error}}<tr><td colspan="7" class="empty-row">No matching open jobs. Run a crawl from the Crawls page if the database is empty.</td></tr>{{end}}
 {{end}}
 {{end}}

@@ -1,8 +1,13 @@
 {{define "job"}}
-<p>
-<a href="{{.ApplyURL}}" target="_blank" rel="noopener noreferrer">Open the application page</a>
-· {{.ATS}} · {{.WorkMode}}{{if .Salary}} · {{salary .Salary}}{{end}}{{if .Rolling}} · rolling{{end}}
-· first seen {{day .FirstSeenAtPtr}}
+<div class="job-detail">
+<p class="job-meta">
+<a class="button" data-tone="secondary" data-size="sm" href="{{.ApplyURL}}" target="_blank" rel="noopener noreferrer">Open the application page</a>
+<span class="chip">{{label .ATS}}</span>
+<span>{{label .WorkMode}}</span>
+{{if .Salary}}<span class="dot-separator">·</span><span>{{salary .Salary}}</span>{{end}}
+{{if .Rolling}}<span class="dot-separator">·</span><span>Rolling</span>{{end}}
+<span class="dot-separator">·</span><span>First seen {{day .FirstSeenAtPtr}}</span>
 </p>
 <div class="description">{{.DescriptionMD}}</div>
+</div>
 {{end}}

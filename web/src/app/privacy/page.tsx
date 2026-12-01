@@ -6,10 +6,10 @@ const contact = "support@tadpole.work";
 
 export default function Privacy() {
   return (
-    <section>
-      <h1>Privacy Policy</h1>
-      <p className="muted">Effective: 30 November 2026</p>
-      <p>
+    <article className="prose">
+      <h1 className="page-title">Privacy Policy</h1>
+      <p className="date">Effective: 30 November 2026</p>
+      <p className="intro-text">
         This policy explains what personal data tadpole collects and why. SNOWPANDA LIMITED, a company
         registered in the United Kingdom, is the data controller. We follow the UK GDPR and the Data
         Protection Act 2018.
@@ -123,17 +123,17 @@ export default function Privacy() {
       </p>
 
       <h2>12. Contact and complaints</h2>
-      <p>
+      <address>
         SNOWPANDA LIMITED
         <br />
         2nd Floor College House, 17 King Edwards Road, Ruislip, London, HA4 7AE, United Kingdom
         <br />
         <a href={`mailto:${contact}`}>{contact}</a>
-      </p>
+      </address>
       <p>
         You can also complain to the Information Commissioner&rsquo;s Office at{" "}
         <a href="https://ico.org.uk">ico.org.uk</a>.
       </p>
-    </section>
+    </article>
   );
 }

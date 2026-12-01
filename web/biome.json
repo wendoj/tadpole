@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/.next", "!**/out", "!**/next-env.d.ts"]
+    "includes": ["**", "!**/.next", "!**/out", "!**/next-env.d.ts", "!public", "!.impeccable"]
   },
   "formatter": {
     "indentStyle": "space",
@@ -16,7 +16,13 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "performance": {
+        "noImgElement": "off"
+      },
+      "style": {
+        "noDescendingSpecificity": "off"
+      }
     }
   },
   "assist": {

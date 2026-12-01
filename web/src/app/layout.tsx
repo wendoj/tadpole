@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import "./wireframe.css";
+import { SiteFooter, SiteNav } from "@/components/site";
+import "./site.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://tadpole.work"),
@@ -12,26 +13,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-GB">
+      <head>
+        <link rel="preload" href="/fonts/allo.woff2" as="font" type="font/woff2" crossOrigin="" />
+      </head>
       <body>
-        <header className="bar">
-          <a href="/" className="name">
-            tadpole
-          </a>
-          <nav>
-            <a href="#pricing">Pricing</a>
-            <a href="#faq">FAQ</a>
-            <a href="https://github.com/wendoj/tadpole">GitHub</a>
-          </nav>
-        </header>
-        <main>{children}</main>
-        <footer className="bar">
-          <a href="https://github.com/wendoj/tadpole">GitHub</a>
-          <a href="/bot">Crawler</a>
-          <a href="/license">License</a>
-          <a href="/terms">Terms</a>
-          <a href="/privacy">Privacy</a>
-          <span>AGPL-3.0</span>
-        </footer>
+        <div className="page">
+          <SiteNav />
+          <main>{children}</main>
+          <SiteFooter />
+        </div>
       </body>
     </html>
   );
