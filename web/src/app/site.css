@@ -1534,6 +1534,76 @@ select {
   }
 }
 
+@keyframes glow-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(var(--rise-blur, 2px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-glow {
+    animation: glow-in 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .intro,
+    .manifesto-text > p,
+    .source > .eyebrow,
+    .source h2,
+    .steps > *,
+    .source-stats > *,
+    .trust-list > *,
+    .control-card,
+    .chart,
+    .stats > *,
+    .tools,
+    .pricing-cards > *,
+    .price-ladder,
+    .faq > div,
+    .final-cta > * {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--n, 0) * 40px) entry calc(220px + var(--n, 0) * 40px);
+    }
+
+    .steps > *,
+    .source-stats > *,
+    .control-card,
+    .chart,
+    .tools,
+    .pricing-cards > *,
+    .price-ladder {
+      --rise-blur: 4px;
+    }
+
+    :is(.steps, .source-stats, .stats, .pricing-cards) > :nth-child(2) {
+      --n: 1;
+    }
+
+    :is(.steps, .source-stats, .stats) > :nth-child(3) {
+      --n: 2;
+    }
+  }
+}
+
 @keyframes slide-up {
   from {
     opacity: 0;
