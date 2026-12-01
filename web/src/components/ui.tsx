@@ -56,18 +56,23 @@ export function DotSeparator() {
 export function SectionIntro({
   eyebrow,
   title,
+  tail,
   lead,
   align = "left",
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
-  lead?: string;
+  tail?: string;
+  lead?: ReactNode;
   align?: "left" | "center";
 }) {
   return (
     <div className="intro" data-align={align}>
-      <p className="eyebrow">{eyebrow}</p>
-      <h2>{title}</h2>
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <h2>
+        {title}
+        {tail && <span className="tail"> {tail}</span>}
+      </h2>
       {lead && <p className="lead">{lead}</p>}
     </div>
   );

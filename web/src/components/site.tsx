@@ -35,7 +35,7 @@ export function SiteFooter() {
       <footer className="site-footer">
         <div className="brand">
           <Logo size="sm" />
-          <p>Crawls employers&rsquo; public job boards only. Never LinkedIn, never Indeed.</p>
+          <p>The open-source job crawler your agent can drive.</p>
         </div>
         <div className="columns">
           <div>
@@ -43,6 +43,7 @@ export function SiteFooter() {
             <a href="/#how-it-works">Features</a>
             <a href="/#pricing">Pricing</a>
             <a href={docs}>Docs</a>
+            <a href={`${repo}#run-your-own-feed`}>Self-host the feed</a>
             <a href="/license">Your license</a>
           </div>
           <div>
@@ -50,12 +51,12 @@ export function SiteFooter() {
             <a href={repo}>GitHub</a>
             <a href={`${repo}/blob/main/LICENSE`}>License (AGPL-3.0)</a>
             <a href={`${repo}/releases`}>Changelog</a>
-            <a href="/bot">The crawler</a>
           </div>
           <div>
             <h2>Legal</h2>
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
+            <a href="/bot">The crawler</a>
           </div>
         </div>
       </footer>

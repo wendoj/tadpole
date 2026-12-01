@@ -47,28 +47,7 @@
   --leading-body: 1.55;
   --tracking-display: -0.03em;
   --tracking-tight: -0.015em;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-paper: #0f1115;
-    --color-surface: #16191f;
-    --color-sunken: #0b0d10;
-    --color-ink: #ecedef;
-    --color-muted: #9da1a9;
-    --color-line: #262a31;
-    --color-line-strong: #363b43;
-    --color-accent: #5ea3f7;
-    --color-accent-ink: #071629;
-    --color-accent-soft: #132a47;
-    --color-warn: #e3a94a;
-    --color-warn-soft: #33270f;
-    --color-danger: #f0726a;
-    --color-danger-soft: #3a1714;
-    --color-info: #a89bf0;
-    --color-info-soft: #231e3d;
-  }
+  color-scheme: light;
 }
 
 *,

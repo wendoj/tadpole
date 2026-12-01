@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { CommandBlock } from "@/components/copy";
-import { LogoTile, StatBlock, StepCard, TrustItem } from "@/components/marketing";
+import { DitherGlow, LogoTile, StatBlock, StepCard, TabItem, TrustItem } from "@/components/marketing";
 import { Mascot } from "@/components/mascot";
 import { Pricing } from "@/components/pricing";
 import {
@@ -12,8 +12,8 @@ import {
   ToolCallRow,
   UserBubble,
 } from "@/components/product";
-import { docs, installCommand } from "@/components/site";
-import { Button, ButtonLink, SectionIntro, StatusChip } from "@/components/ui";
+import { docs, installCommand, repo } from "@/components/site";
+import { Button, ButtonLink, Icon, SectionIntro, StatusChip } from "@/components/ui";
 
 const sources = [
   { name: "Greenhouse", logo: "/logos/greenhouse.svg" },
@@ -22,28 +22,34 @@ const sources = [
   { name: "Workday", logo: "/logos/workday.png" },
 ];
 
-const postings: Posting[] = [
-  {
-    logo: "/logos/monzo.png",
-    title: "Backend Engineer, Payments",
-    company: "Monzo",
-    location: "London",
-    seniority: "Mid–Senior",
-    salary: "£75k–£95k",
-    posted: "2d ago",
-    source: "Greenhouse",
-  },
-  {
-    logo: "/logos/incident.svg",
-    title: "Product Engineer, On-call",
-    company: "incident.io",
-    location: "London · Hybrid",
-    seniority: "Senior",
-    salary: "£90k–£120k",
-    posted: "4d ago",
-    source: "Ashby",
-  },
+const agents: { name: string; logo?: string; mark?: string }[] = [
+  { name: "Claude Code", logo: "/logos/claude.svg" },
+  { name: "Claude Desktop", logo: "/logos/claude.svg" },
+  { name: "Cursor", mark: "cursor" },
+  { name: "Codex", mark: "openai" },
 ];
+
+const monzo: Posting = {
+  logo: "/logos/monzo.png",
+  title: "Backend Engineer, Payments",
+  company: "Monzo",
+  location: "London",
+  seniority: "Mid–Senior",
+  salary: "£75k–£95k",
+  posted: "2d ago",
+  source: "Greenhouse",
+};
+
+const incident: Posting = {
+  logo: "/logos/incident.svg",
+  title: "Product Engineer, On-call",
+  company: "incident.io",
+  location: "London · Hybrid",
+  seniority: "Senior",
+  salary: "£90k–£120k",
+  posted: "4d ago",
+  source: "Ashby",
+};
 
 const heroFields: Field[] = [
   {
@@ -81,12 +87,12 @@ const trustRules = [
   {
     icon: "hand",
     title: "Nothing is sent without your yes.",
-    text: "Every application waits in your dashboard, showing exactly what will be sent.",
+    text: "Applications wait in your dashboard with each answer shown.",
   },
   {
     icon: "signature",
     title: "Legal questions are yours.",
-    text: "Arbitration, consent and certification are never filled by the agent.",
+    text: "The agent never fills arbitration, consent or certification.",
   },
   {
     icon: "monitor",
@@ -96,26 +102,26 @@ const trustRules = [
   {
     icon: "gauge",
     title: "10 a day, no duplicates.",
-    text: "A daily cap you can raise to 50. No second application to the same role within 30 days.",
+    text: "Raise the cap to 50. One application per role every 30 days.",
   },
   {
     icon: "circle-help",
     title: "No silent retries.",
-    text: "An interrupted submission is marked unknown until you confirm what happened.",
+    text: "An interrupted submission stays unknown until you confirm what happened.",
   },
   {
     icon: "lock",
     title: "Your CV stays on your machine.",
-    text: "Semantic search sends only the words you search for.",
+    text: "Semantic search sends only your search text.",
   },
 ];
 
 const tools = [
   { name: "search_jobs", text: "Location, country, seniority, type, salary and date filters." },
-  { name: "get_job", text: "The full posting, as the employer wrote it." },
-  { name: "prepare_application", text: "Fills the form from your profile, then waits for your approval." },
+  { name: "get_job", text: "The posting as the employer wrote it." },
+  { name: "prepare_application", text: "Fills the form from your profile and waits for your approval." },
   { name: "list_applications", text: "Where you applied and what happened, with screenshots." },
-  { name: "mark_status", text: "Interview, rejected, offer. You keep the record." },
+  { name: "mark_status", text: "Set interview, rejected or offer." },
 ];
 
 const recrawl = Array.from({ length: 59 }, (_, index) => ({ board: index + 1, changed: index === 41 }));
@@ -142,78 +148,129 @@ const faq = [
 
 function Hero() {
   return (
-    <section className="wrap hero">
-      <div className="hero-copy">
-        <p className="kicker">Free and open source · AGPL-3.0</p>
+    <section className="hero">
+      <div className="hero-glow wide-only">
+        <DitherGlow anchor="edges" />
+      </div>
+      <div className="hero-glow narrow-only">
+        <DitherGlow anchor="phone" />
+      </div>
+      <div className="wrap hero-copy">
+        <div className="hero-badge">
+          <span className="wide-only">
+            <Mascot label="" />
+          </span>
+          <p className="kicker">Free and open source · AGPL-3.0</p>
+        </div>
         <h1>
           The job crawler
           <br />
-          <span className="highlight">your agent can drive.</span>
+          <span className="highlight">
+            <span>your agent</span> <span>can drive.</span>
+          </span>
         </h1>
         <p className="subcopy">
-          tadpole reads employers&rsquo; own job boards into a database on your machine. Your agent searches
-          it, fills the forms, and waits for your yes.
+          tadpole crawls employers&rsquo; job boards into a database on your machine. Your agent searches it,
+          fills the forms, and waits for your yes.
         </p>
-        <div className="hero-actions">
+        <div className="hero-actions wide-only">
+          <CommandBlock command={installCommand} />
+          <ButtonLink tone="secondary" size="lg" href={`${repo}#connect-your-agent`}>
+            Connect your agent
+          </ButtonLink>
+        </div>
+        <div className="hero-actions-stack narrow-only">
           <ButtonLink tone="solid" size="lg" href={docs}>
-            Install tadpole — it&rsquo;s free
+            Install tadpole
           </ButtonLink>
           <CommandBlock command={installCommand} />
         </div>
-        <div className="sources">
+        <div className="works-with wide-only">
+          <span>Works with</span>
+          {agents.map((agent) => (
+            <span key={agent.name} className="agent">
+              {agent.logo && <img src={agent.logo} alt="" width={16} height={16} />}
+              {agent.mark && <Icon name={agent.mark} />}
+              {agent.name}
+            </span>
+          ))}
+        </div>
+        <div className="sources narrow-only">
           <span>Straight from</span>
           {sources.map((source) => (
             <span key={source.name}>
-              <img src={source.logo} alt="" width={18} height={18} />
+              <img src={source.logo} alt="" width={16} height={16} />
               {source.name}
             </span>
           ))}
         </div>
       </div>
-      <div className="product">
-        <Mascot label="" />
-        <div className="product-frame">
-          <div className="conversation">
-            <div className="reveal-in delay-1">
-              <UserBubble>find London backend roles posted this week that fit my CV</UserBubble>
-            </div>
-            <div className="reveal-in delay-2 stack">
-              <ToolCallRow tool="search_jobs" result="London · backend · 7d · 23 results" time="0.4s" />
-              <ToolCallRow tool="get_job ×5" result="read 5 postings" time="0.2s" />
-            </div>
-            <div className="reveal-in delay-3">
-              <AgentText>
-                23 roles from 14 employers, all straight from their own boards. These two fit your CV best:
-              </AgentText>
-            </div>
-            <div className="reveal-in delay-4 stack-roomy">
-              {postings.map((job) => (
-                <JobCard key={job.title} job={job} />
-              ))}
-            </div>
-            <div className="reveal-in delay-5">
-              <UserBubble>apply to the Monzo one</UserBubble>
-            </div>
-            <div className="reveal-in delay-6">
-              <ToolCallRow
-                tool="prepare_application"
-                result="6 of 7 fields filled · waiting for you"
-                time="1.8s"
-              />
-            </div>
+      <div className="wrap product">
+        <span className="narrow-only product-mascot">
+          <Mascot label="" />
+        </span>
+        <div className="product-shell">
+          <div className="tabs wide-only" aria-hidden="true">
+            <TabItem icon="search" label="Search" active />
+            <TabItem icon="check-check" label="Approve" />
+            <TabItem icon="list-checks" label="Track" />
+            <TabItem icon="refresh-cw" label="Crawl" />
           </div>
-          <div className="approval-pane">
-            <div className="slide-up">
-              <ApprovalCard
-                logo="/logos/monzo.png"
-                title="Backend Engineer, Payments"
-                company="Monzo"
-                location="London"
-                ats="Greenhouse"
-                fields={heroFields}
-                attachment="cv-backend-2026.pdf"
-                note="Sends in a visible Chrome window on this machine. 3 of 10 today."
-              />
+          <div className="product-frame">
+            <div className="window-bar">
+              <span className="window-dots wide-only">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="window-title">
+                <img src="/logos/claude.svg" alt="" width={14} height={14} />
+                Claude · London backend roles
+              </span>
+              <span className="window-status wide-only">tadpole mcp · connected</span>
+            </div>
+            <div className="product-body">
+              <div className="conversation">
+                <div className="reveal-in delay-1">
+                  <UserBubble>find London backend roles posted this week that fit my CV</UserBubble>
+                </div>
+                <div className="reveal-in delay-2 stack">
+                  <ToolCallRow tool="search_jobs" result="London · backend · 7d · 23 results" time="0.4s" />
+                  <div className="wide-only">
+                    <ToolCallRow tool="get_job ×5" result="read 5 postings" time="0.2s" />
+                  </div>
+                </div>
+                <div className="reveal-in delay-3 wide-only">
+                  <AgentText>23 roles from 14 employers. These two fit your CV best:</AgentText>
+                </div>
+                <div className="reveal-in delay-4 stack-roomy">
+                  <JobCard job={monzo} />
+                  <div className="wide-only">
+                    <JobCard job={incident} />
+                  </div>
+                </div>
+                <div className="reveal-in delay-5">
+                  <UserBubble>apply to the Monzo one</UserBubble>
+                </div>
+                <div className="reveal-in delay-6">
+                  <ToolCallRow tool="prepare_application" result="6 of 7 fields filled" time="1.8s" />
+                </div>
+              </div>
+              <div className="approval-pane">
+                <p className="pane-label wide-only">tadpole dashboard · 1 waiting</p>
+                <div className="slide-up">
+                  <ApprovalCard
+                    logo="/logos/monzo.png"
+                    title="Backend Engineer, Payments"
+                    company="Monzo"
+                    location="London"
+                    ats="Greenhouse"
+                    fields={heroFields}
+                    attachment="cv-backend-2026.pdf"
+                    note="Sends in a visible Chrome window. 3 of 10 today."
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -224,16 +281,17 @@ function Hero() {
 
 function Manifesto() {
   return (
-    <section className="wrap-text manifesto">
-      <SectionIntro eyebrow="Why tadpole" title="Job search is noise." />
+    <section className="manifesto">
       <div className="manifesto-text">
         <p>
-          The same role reposted ten times. Listings that closed weeks ago. Forms you fill in from scratch,
-          again, for every company.
+          Job search is noise.{" "}
+          <span>
+            Aggregators repost the same role ten times and leave listings up for weeks after they close.
+          </span>
         </p>
         <p>
-          <strong>tadpole goes to the employer&rsquo;s own board and does the boring part for you.</strong>{" "}
-          Your agent searches, reads and fills. Nothing leaves without your yes.
+          tadpole reads the employer&rsquo;s board directly,{" "}
+          <span>and your agent fills the forms. Nothing is sent until you approve it.</span>
         </p>
       </div>
     </section>
@@ -243,7 +301,7 @@ function Manifesto() {
 function HowItWorks() {
   return (
     <section className="wrap section" id="how-it-works">
-      <SectionIntro eyebrow="How it works" title="Connect, search, approve." />
+      <SectionIntro align="center" eyebrow="How it works" title="Connect, search, approve." />
       <div className="steps">
         <StepCard
           number="01"
@@ -251,12 +309,12 @@ function HowItWorks() {
           text="One command crawls 73 employers and adds tadpole to Claude Code, Claude Desktop, Cursor or Codex."
         >
           <CommandBlock command="tadpole init" />
-          <ToolCallRow tool="crawl" result="21,876 jobs, 0 errors" time="done" />
+          <ToolCallRow tool="crawl" result="21,876 jobs" time="73 boards" />
         </StepCard>
         <StepCard
           number="02"
           title="Search"
-          text="Ask in plain words. Your agent filters by location, seniority, salary and date, then reads the full posting."
+          text="Your agent filters by location, seniority, salary and date, then reads the posting."
         >
           <UserBubble>senior platform roles in Berlin, over €90k</UserBubble>
           <ToolCallRow tool="search_jobs" result="11 results" time="0.3s" />
@@ -264,10 +322,10 @@ function HowItWorks() {
         <StepCard
           number="03"
           title="Approve"
-          text="Your agent fills the form. You read every answer, then press send, and watch it go in a Chrome window."
+          text="Read each answer, then press send. It goes out in a Chrome window you can watch."
         >
           <div className="approve-snippet">
-            <StatusChip status="waiting">Waiting for you</StatusChip>
+            <StatusChip status="waiting">Waiting</StatusChip>
             <Button tone="primary" size="sm" tabIndex={-1}>
               Approve and send
             </Button>
@@ -281,23 +339,30 @@ function HowItWorks() {
 function StraightFromTheSource() {
   return (
     <section className="section-band">
-      <div className="wrap split">
-        <div>
-          <SectionIntro
-            eyebrow="Straight from the source"
-            title="Never from LinkedIn. Never from Indeed."
-            lead="tadpole reads only the public APIs of employers' applicant tracking systems. Every posting comes from the employer, not a repost."
-          />
-          <p className="detail">
-            Each host gets its own rate limit, and recrawls ask first whether anything changed. On the last
-            recrawl, <strong>58 of 59 boards answered 304 Not Modified.</strong>
-          </p>
-        </div>
-        <div className="tile-grid">
-          {sources.map((source) => (
-            <LogoTile key={source.name} name={source.name} logo={source.logo} size="lg" />
-          ))}
-          <p className="footnote">Not crawled: LinkedIn · Indeed · Glassdoor · any aggregator</p>
+      <div className="wrap source">
+        <p className="eyebrow">Straight from the source</p>
+        <h2>
+          Postings from{" "}
+          <span className="inline-logos">
+            {sources.map((source) => (
+              <span key={source.name} className="inline-logo">
+                <img src={source.logo} alt={source.name} width={24} height={24} />
+              </span>
+            ))}
+          </span>{" "}
+          employers&rsquo; own boards.
+          <span className="tail"> Never LinkedIn or Indeed.</span>
+        </h2>
+        <div className="source-stats">
+          <div>
+            <StatBlock number="58 of 59" label="boards answered 304 Not Modified on the last recrawl" />
+          </div>
+          <div>
+            <StatBlock number="23 s" label="to recrawl 59 boards, each host on its own rate limit" />
+          </div>
+          <div>
+            <StatBlock number="0" label="aggregators crawled. Greenhouse, Lever, Ashby and Workday only." />
+          </div>
         </div>
       </div>
     </section>
@@ -310,7 +375,8 @@ function InControl() {
       <div>
         <SectionIntro
           eyebrow="Apply, with you in control"
-          title="Your agent fills the form. You press send."
+          title="Your agent fills the form."
+          tail="You press send."
         />
         <div className="trust-list">
           {trustRules.map((rule) => (
@@ -327,7 +393,7 @@ function InControl() {
           ats="Lever"
           fields={controlFields}
           attachment="cv-backend-2026.pdf"
-          note="Sends in a visible Chrome window on this machine. 4 of 10 today."
+          note="Sends in a visible Chrome window. 4 of 10 today."
         />
       </div>
     </section>
@@ -338,18 +404,18 @@ function Performance() {
   return (
     <section className="section-band">
       <div className="wrap">
-        <SectionIntro eyebrow="Performance" title="Polite by design. Fast anyway." />
+        <SectionIntro eyebrow="Performance" title="Polite by design." tail="Fast anyway." />
         <figure className="chart">
           <div className="chart-head">
             <h3>Recrawl of 59 boards in 23 s</h3>
             <div className="legend">
               <span>
                 <i />
-                304 Not Modified · nothing downloaded
+                304 Not Modified
               </span>
               <span>
                 <i data-hit="true" />
-                200 · board changed, re-read
+                200, re-read
               </span>
             </div>
           </div>
@@ -359,7 +425,8 @@ function Performance() {
             ))}
             <span className="bar-label">1 board changed</span>
           </div>
-          <div className="bars-axis">
+          <p className="bars-caption narrow-only">58 answered 304 Not Modified. 1 changed and was re-read.</p>
+          <div className="bars-axis wide-only">
             <span>board 1</span>
             <span>board 59</span>
           </div>
@@ -367,7 +434,7 @@ function Performance() {
         <div className="stats">
           <StatBlock number="21,876" label="jobs from 73 employers on the first crawl, no errors" />
           <StatBlock number="5,573/s" label="jobs parsed per second, offline benchmark" />
-          <StatBlock number="<16 MB" label="of memory while it does it" />
+          <StatBlock number="<16 MB" label="peak memory" />
         </div>
       </div>
     </section>
@@ -376,21 +443,25 @@ function Performance() {
 
 function Agents() {
   return (
-    <section className="wrap section agents">
+    <section className="wrap section agents" id="agents">
       <div>
-        <SectionIntro eyebrow="Works with your agent" title="Any agent that speaks MCP." />
-        <p className="detail">
-          <code className="inline-code">tadpole init</code> finds your agent and adds the server for you. Or
-          add it by hand:
-        </p>
+        <SectionIntro
+          eyebrow="Works with your agent"
+          title="Any agent that speaks MCP."
+          lead={
+            <>
+              <code className="inline-code">tadpole init</code> finds your agent and adds the server. Or add
+              it by hand:
+            </>
+          }
+        />
         <div className="narrow">
           <CommandBlock command="tadpole mcp" />
         </div>
-        <div className="tile-grid">
-          <LogoTile name="Claude Code" logo="/logos/claude.svg" />
-          <LogoTile name="Claude Desktop" logo="/logos/claude.svg" />
-          <LogoTile name="Cursor" mark="cursor" />
-          <LogoTile name="Codex" mark="openai" />
+        <div className="tile-grid narrow-only">
+          {agents.map((agent) => (
+            <LogoTile key={agent.name} name={agent.name} logo={agent.logo} mark={agent.mark} />
+          ))}
         </div>
       </div>
       <div className="tools">
@@ -415,8 +486,9 @@ function PricingSection() {
         <SectionIntro
           align="center"
           eyebrow="Pricing"
-          title="Free to run. Pay once for the feed."
-          lead="Everything that runs on your machine is open source. The feed is a lifetime license, and the price goes up as seats go."
+          title="Free to run."
+          tail="Pay once for the feed."
+          lead="Everything that runs on your machine is open source. The feed is a one-off payment, and the price rises as seats sell."
         />
         <Pricing />
       </div>
@@ -426,7 +498,7 @@ function PricingSection() {
 
 function Faq() {
   return (
-    <section className="wrap section" id="faq">
+    <section className="wrap section faq-section" id="faq">
       <SectionIntro eyebrow="FAQ" title="Questions people ask first." />
       <dl className="faq">
         {faq.map((item) => (
@@ -442,7 +514,7 @@ function Faq() {
 
 function FinalCallToAction() {
   return (
-    <section className="section-band">
+    <section className="final-band">
       <div className="wrap final-cta">
         <Mascot state="searching" size="md" label="" />
         <h2>Start crawling.</h2>

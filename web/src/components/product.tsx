@@ -79,7 +79,6 @@ export function FieldRow({ field }: { field: Field }) {
       ) : (
         <div className="legal">
           <span className="yours">Yours to answer</span>
-          <span>tadpole never fills legal agreements.</span>
         </div>
       )}
     </div>
@@ -94,6 +93,7 @@ export function ApprovalCard({
   ats,
   fields,
   attachment,
+  attachmentNote = "CV · 142 KB",
   note,
 }: {
   logo: string;
@@ -103,6 +103,7 @@ export function ApprovalCard({
   ats: string;
   fields: Field[];
   attachment: string;
+  attachmentNote?: string;
   note: string;
 }) {
   return (
@@ -129,7 +130,7 @@ export function ApprovalCard({
       <div className="attachment">
         <Icon name="file-text" />
         <code>{attachment}</code>
-        <span>CV · 142 KB</span>
+        <span>{attachmentNote}</span>
       </div>
       <footer>
         <p className="note">{note}</p>

@@ -9,3 +9,5 @@
 /CLAUDE.md
 node_modules/
 deploy/.env
+
+.impeccable/

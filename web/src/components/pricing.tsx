@@ -105,9 +105,9 @@ export function Pricing() {
             <span className="amount">£0</span>
             <span className="cadence">AGPL-3.0</span>
           </div>
-          <p className="description">Crawl the 73 built-in employers yourself, whenever you like.</p>
+          <p className="description">Crawl the 73 built-in employers yourself.</p>
           <ul>
-            <li>Crawling, on your schedule</li>
+            <li>Crawling on your schedule</li>
             <li>Local search over SQLite</li>
             <li>MCP server for your agent</li>
             <li>Dashboard and applying</li>
@@ -118,7 +118,7 @@ export function Pricing() {
         </article>
         <article className="price-card" data-emphasis="featured">
           <div className="top">
-            <h3>Feed · lifetime</h3>
+            <h3>Feed</h3>
             {seats && remaining !== undefined && (
               <span className="seats">
                 {remaining} of {seats} left at {price}
@@ -127,7 +127,7 @@ export function Pricing() {
           </div>
           <div className="price">
             <span className="amount">{price}</span>
-            <span className="cadence">once, for life</span>
+            <span className="cadence">one-off</span>
           </div>
           <p className="description">
             A curated employer list crawled around the clock, synced with one command.
@@ -135,7 +135,7 @@ export function Pricing() {
           <ul>
             <li>Fresh data around the clock</li>
             <li>Job history: first seen, closed roles</li>
-            <li>Semantic search (sends only your search text)</li>
+            <li>Semantic search</li>
             <li>Up to 3 machines</li>
           </ul>
           <Button tone="solid" onClick={buy} disabled={busy}>
